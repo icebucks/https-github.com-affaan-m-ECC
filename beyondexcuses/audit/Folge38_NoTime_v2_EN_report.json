@@ -1,0 +1,46 @@
+{
+ "video": "Folge38_NoTime_v2_EN",
+ "duration": 12.5,
+ "ui_overlap": {
+  "top tabs": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  },
+  "right buttons": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  },
+  "bottom caption": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  }
+ },
+ "motion_per_second": [
+  9.97,
+  3.82,
+  6.11,
+  4.35,
+  4.63,
+  3.8,
+  5.32,
+  3.77,
+  4.36,
+  7.47,
+  5.22,
+  6.88
+ ],
+ "dead_seconds": [],
+ "first_second": {
+  "brightness": 134.82522583007812,
+  "contrast": 60.69020462036133,
+  "colourfulness": 43.73935890197754
+ },
+ "loop_difference": 17.1,
+ "font_sizes": [],
+ "audio": {
+  "first_half_s_db": -10.909355163574219,
+  "median_db": -14.362494468688965,
+  "silent_windows": 0,
+  "lufs": -14.3
+ }
+}

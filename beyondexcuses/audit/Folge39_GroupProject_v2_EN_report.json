@@ -1,0 +1,65 @@
+{
+ "video": "Folge39_GroupProject_v2_EN",
+ "duration": 12.5,
+ "ui_overlap": {
+  "top tabs": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  },
+  "right buttons": {
+   "share_of_frames": 0.36,
+   "seconds": [
+    0.0,
+    0.25,
+    1.0,
+    1.75,
+    2.0,
+    2.25,
+    2.5,
+    2.75,
+    3.0,
+    8.75,
+    9.0,
+    9.5,
+    9.75,
+    10.0,
+    10.25,
+    10.5,
+    11.25,
+    12.25
+   ]
+  },
+  "bottom caption": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  }
+ },
+ "motion_per_second": [
+  9.41,
+  2.06,
+  3.52,
+  2.1,
+  1.74,
+  1.56,
+  4.14,
+  1.6,
+  2.5,
+  4.61,
+  3.76,
+  7.42
+ ],
+ "dead_seconds": [],
+ "first_second": {
+  "brightness": 139.1551513671875,
+  "contrast": 55.55376052856445,
+  "colourfulness": 45.67225360870361
+ },
+ "loop_difference": 20.1,
+ "font_sizes": [],
+ "audio": {
+  "first_half_s_db": -11.38377571105957,
+  "median_db": -14.484678268432617,
+  "silent_windows": 0,
+  "lufs": -14.3
+ }
+}

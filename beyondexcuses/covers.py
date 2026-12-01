@@ -50,6 +50,9 @@ EPS_V2 = {
     34: ("ep34_v2", 3.6, "ALL-OUT START", "STEADY PACE", "SAME 5K.|WHO WINS?", 31, 80, 0),
     35: ("ep35_v2", 4.4, "I'LL TEXT BACK", "REPLIES", "SAME CHAT.|WHO'S LEFT OUT?", 32, 80, 0),
     36: ("ep36_v2", 3.0, "ONE MORE REP", "GOOD FORM", "8 WEEKS.|WHO DOES 10?", 33, 80, 0),
+    37: ("ep37_v2", 4.6, "STARTS MONDAY", "STARTS TODAY", "8 WEEKS.|WHO STARTED?", 34, 80, 0),
+    38: ("ep38_v2", 4.6, "NO TIME", "20 MIN A DAY", "30 DAYS.|WHO HAD NO TIME?", 35, 80, 0),
+    39: ("ep39_v2", 4.6, "PROJECT GHOST", "CARRIER", "SAME GRADE.|WHO DID THE WORK?", 36, 80, 0),
 }
 
 
