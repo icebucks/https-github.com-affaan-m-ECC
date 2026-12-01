@@ -52,7 +52,8 @@ Stand 24.11.: #31 = Part 28 Phone at Dinner vs Present (`ep31_v2.py`, teilbar/Pa
 Stand 25.11.: #33 = Part 30 Dishes Tomorrow vs Dishes Now (`ep33_v2.py`, teilbar/Mitbewohner, Tellerturm DIRTY 3 → 41, Wendung: Schrank leer, Loop: Teller fällt = Frame 0), #34 = Part 31 All-Out Start vs Steady Pace (`ep34_v2.py`, Sport/5K, Loop: nächster Start mit Startschuss); retention_qa ✅, Entwürfe hochgeladen, Tagespaket 26.11.
 Stand 26.11.: #35 = Part 32 "I'll Text Back" vs Replies (`ep35_v2.py`, teilbar/Freunde, Split-Screen, UNREAD 1 → 99, Wendung: Trip ohne ihn gebucht), #36 = Part 33 One More Rep vs Good Form (`ep36_v2.py`, Sport/Klimmzüge, Hände per IK an der Stange); retention_qa ✅, Entwürfe hochgeladen, Tagespaket 27.11.
 Stand 01.12. (nach Pause 28.–30.11.): #37 = Part 34 Diet Starts Monday vs Starts Today (`ep37_v2.py`, teilbar, Haftnotizen-Lawine; Di 19:00), #38 = Part 35 No Time to Train vs 20 Min a Day (`ep38_v2.py`, Sport, Kniebeugen mit Füßen per IK), #39 = Part 36 Group Project Ghost vs Carrier (`ep39_v2.py`, teilbar, Beamer-Leinwand); alle retention_qa ✅, Entwürfe hochgeladen, Tagespakete 01.12./02.12.
-**Versprochen in Part 36:** „Part 37 next: the 'I'll start at 11 pm' guy“ → nächste Folge = intern **#40**, **Part 37 – Starts at 11 PM vs Starts Now** (Prokrastination). Danach ein teilbares Thema (Liste: Borrower vs Lender, …).
+Stand 01.12. abends: #40 = Part 37 "I'll Start at 11 PM" vs Starts Now (`ep40_v2.py`, Split-Screen, Update 0 %), #41 = Part 38 Borrower vs Lender (`ep41_v2.py`, teilbar/Geschwister, $20-Scheine fliegen, Notizbuch); retention_qa ✅, Entwürfe hochgeladen, Tagespaket 03.12.
+**Versprochen in Part 38:** „Part 39 next: the gym bag that never leaves the car“ → nächste Folge = intern **#42**, **Part 39 – Gym Bag in the Car vs Goes In** (Sport). Danach teilbar.
 
 ## Retention-Standard v2 (PFLICHT ab Part 26, freigegeben von der Person am 22.11.2026)
 **Beleg (TikTok Studio, Part 19 Waiter vs Builder):** nach 3 s nur noch **53 %** der Zuschauer, danach Abfall ~2–3 %/s,
@@ -89,7 +90,6 @@ graue Figur visuell wartend (1 Blase) · 5,2–6,2 Spannung (Zeitlupe, Stille) �
 ## Ideas (not made yet)
 
 **Teilbar (Priorität ab 23.11. – man schickt es EINER Person):**
-- **Borrower vs Lender** (Geschwister): „Can I borrow $20?“ – Zähler läuft.
 
 
 

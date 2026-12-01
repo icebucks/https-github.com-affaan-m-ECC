@@ -1,0 +1,89 @@
+{
+ "video": "Folge41_Borrower_v2_EN",
+ "duration": 12.5,
+ "ui_overlap": {
+  "top tabs": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  },
+  "right buttons": {
+   "share_of_frames": 1.0,
+   "seconds": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0,
+    2.25,
+    2.5,
+    2.75,
+    3.0,
+    3.25,
+    3.5,
+    3.75,
+    4.0,
+    4.25,
+    4.5,
+    4.75,
+    5.0,
+    5.25,
+    5.5,
+    5.75,
+    6.0,
+    6.25,
+    6.5,
+    6.75,
+    7.0,
+    7.25,
+    7.5,
+    7.75,
+    8.0,
+    8.25,
+    8.5,
+    8.75,
+    9.0,
+    9.25,
+    9.5,
+    9.75
+   ]
+  },
+  "bottom caption": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  }
+ },
+ "motion_per_second": [
+  8.24,
+  2.49,
+  3.47,
+  1.33,
+  1.11,
+  3.31,
+  3.1,
+  1.84,
+  1.8,
+  3.21,
+  1.22,
+  4.97
+ ],
+ "dead_seconds": [
+  4
+ ],
+ "first_second": {
+  "brightness": 172.21780395507812,
+  "contrast": 54.45850372314453,
+  "colourfulness": 25.522559642791748
+ },
+ "loop_difference": 17.3,
+ "font_sizes": [],
+ "audio": {
+  "first_half_s_db": -14.632637977600098,
+  "median_db": -14.501558303833008,
+  "silent_windows": 0,
+  "lufs": -14.2
+ }
+}

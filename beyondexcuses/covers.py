@@ -53,6 +53,8 @@ EPS_V2 = {
     37: ("ep37_v2", 4.6, "STARTS MONDAY", "STARTS TODAY", "8 WEEKS.|WHO STARTED?", 34, 80, 0),
     38: ("ep38_v2", 4.6, "NO TIME", "20 MIN A DAY", "30 DAYS.|WHO HAD NO TIME?", 35, 80, 0),
     39: ("ep39_v2", 4.6, "PROJECT GHOST", "CARRIER", "SAME GRADE.|WHO DID THE WORK?", 36, 80, 0),
+    40: ("ep40_v2", 4.6, "START AT 11", "STARTS NOW", "DUE AT MIDNIGHT.|WHO MAKES IT?", 37, 80, 0),
+    41: ("ep41_v2", 4.6, "BORROWER", "LENDER", "\"JUST 20.\"|HOW MUCH NOW?", 38, 80, 0),
 }
 
 
