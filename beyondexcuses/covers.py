@@ -55,6 +55,8 @@ EPS_V2 = {
     39: ("ep39_v2", 4.6, "PROJECT GHOST", "CARRIER", "SAME GRADE.|WHO DID THE WORK?", 36, 80, 0),
     40: ("ep40_v2", 4.6, "START AT 11", "STARTS NOW", "DUE AT MIDNIGHT.|WHO MAKES IT?", 37, 80, 0),
     41: ("ep41_v2", 4.6, "BORROWER", "LENDER", "\"JUST 20.\"|HOW MUCH NOW?", 38, 80, 0),
+    42: ("ep42_v2", 4.6, "BAG IN THE CAR", "GOES IN", "SAME GYM.|WHO WENT IN?", 39, 80, 0),
+    43: ("ep43_v2", 4.6, "ALWAYS CANCELS", "SHOWS UP", "9 DINNERS.|WHO'S IN THE PHOTO?", 40, 80, 0),
 }
 
 
