@@ -1,0 +1,87 @@
+{
+ "video": "Folge45_Speaker_v2_EN",
+ "duration": 12.5,
+ "ui_overlap": {
+  "top tabs": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  },
+  "right buttons": {
+   "share_of_frames": 1.0,
+   "seconds": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0,
+    2.25,
+    2.5,
+    2.75,
+    3.0,
+    3.25,
+    3.5,
+    3.75,
+    4.0,
+    4.25,
+    4.5,
+    4.75,
+    5.0,
+    5.25,
+    5.5,
+    5.75,
+    6.0,
+    6.25,
+    6.5,
+    6.75,
+    7.0,
+    7.25,
+    7.5,
+    7.75,
+    8.0,
+    8.25,
+    8.5,
+    8.75,
+    9.0,
+    9.25,
+    9.5,
+    9.75
+   ]
+  },
+  "bottom caption": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  }
+ },
+ "motion_per_second": [
+  11.15,
+  3.46,
+  4.5,
+  2.87,
+  2.81,
+  2.61,
+  4.32,
+  2.63,
+  4.71,
+  4.23,
+  2.37,
+  5.61
+ ],
+ "dead_seconds": [],
+ "first_second": {
+  "brightness": 159.16616821289062,
+  "contrast": 55.193077087402344,
+  "colourfulness": 33.35657501220703
+ },
+ "loop_difference": 19.4,
+ "font_sizes": [],
+ "audio": {
+  "first_half_s_db": -14.016797065734863,
+  "median_db": -14.448127746582031,
+  "silent_windows": 0,
+  "lufs": -14.3
+ }
+}
