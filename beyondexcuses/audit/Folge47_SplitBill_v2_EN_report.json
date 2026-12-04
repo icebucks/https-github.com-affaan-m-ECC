@@ -1,0 +1,46 @@
+{
+ "video": "Folge47_SplitBill_v2_EN",
+ "duration": 12.5,
+ "ui_overlap": {
+  "top tabs": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  },
+  "right buttons": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  },
+  "bottom caption": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  }
+ },
+ "motion_per_second": [
+  9.82,
+  2.07,
+  7.56,
+  5.61,
+  5.08,
+  4.71,
+  2.83,
+  2.06,
+  2.33,
+  3.18,
+  1.29,
+  3.43
+ ],
+ "dead_seconds": [],
+ "first_second": {
+  "brightness": 83.74385070800781,
+  "contrast": 38.448917388916016,
+  "colourfulness": 41.2012939453125
+ },
+ "loop_difference": 18.3,
+ "font_sizes": [],
+ "audio": {
+  "first_half_s_db": -11.055522918701172,
+  "median_db": -14.441232681274414,
+  "silent_windows": 0,
+  "lufs": -14.3
+ }
+}
