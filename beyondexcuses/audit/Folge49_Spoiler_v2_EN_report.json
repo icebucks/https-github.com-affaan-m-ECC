@@ -1,0 +1,46 @@
+{
+ "video": "Folge49_Spoiler_v2_EN",
+ "duration": 12.5,
+ "ui_overlap": {
+  "top tabs": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  },
+  "right buttons": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  },
+  "bottom caption": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  }
+ },
+ "motion_per_second": [
+  6.9,
+  1.62,
+  4.03,
+  1.52,
+  1.42,
+  2.28,
+  5.62,
+  4.79,
+  5.53,
+  3.22,
+  2.66,
+  3.6
+ ],
+ "dead_seconds": [],
+ "first_second": {
+  "brightness": 84.26937103271484,
+  "contrast": 36.485145568847656,
+  "colourfulness": 32.44866895675659
+ },
+ "loop_difference": 11.6,
+ "font_sizes": [],
+ "audio": {
+  "first_half_s_db": -14.596051216125488,
+  "median_db": -14.47490119934082,
+  "silent_windows": 0,
+  "lufs": -14.2
+ }
+}

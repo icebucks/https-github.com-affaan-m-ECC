@@ -56,7 +56,8 @@ Stand 01.12. abends: #40 = Part 37 "I'll Start at 11 PM" vs Starts Now (`ep40_v2
 Stand 02.12.: #42 = Part 39 Gym Bag in the Car vs Goes In (`ep42_v2.py`, Sport, Auto mit Fenster-Ausschnitt, Loop per Schnitt auf DAY 31), #43 = Part 40 Always Cancels vs Shows Up (`ep43_v2.py`, teilbar, Restaurant, Gruppenfoto-Blitz); retention_qa ✅, Entwürfe hochgeladen, Tagespaket 04.12.
 Stand 03.12.: #44 = Part 41 Stretch Later vs Stretches Now (`ep44_v2.py`, Sport, Vorbeuge mit Händen per IK, Loop per Schnitt „nächster Lauf“), #45 = Part 42 Always on Speaker vs Headphones (`ep45_v2.py`, teilbar, Zug, Sprachnachricht von Mama); retention_qa ✅, Entwürfe hochgeladen (Part 41 zweimal – CTA korrigiert), Tagespaket 05.12.
 Stand 04.12.: #46 = Part 43 Skips Leg Day vs Trains Legs (`ep46_v2.py`, Sport, Kniebeuge mit Hantelscheibe an der Schulter, Füße per IK, Spotting mit Händen an der Stange), #47 = Part 44 Never Splits the Bill vs Pays Her Share (`ep47_v2.py`, teilbar, Motten aus dem Portemonnaie); retention_qa ✅, Entwürfe hochgeladen, Tagespaket 06.12.
-**Versprochen in Part 44:** „Part 45 next: the 'I'll drink water tomorrow' guy“ → nächste Folge = intern **#48**, **Part 45 – Drinks Water Tomorrow vs Drinks Now** (Gesundheit; anders als Part 26 Soda vs Water: Kopfschmerz/Training, Trinkflasche). Danach teilbar.
+Stand 05.12.: #48 = Part 45 Drinks Water Tomorrow vs Drinks Now (`ep48_v2.py`, Büro, 3-PM-Crash), #49 = Part 46 Spoils Every Show vs Keeps It Quiet (`ep49_v2.py`, teilbar, Couch, Popcorn); retention_qa ✅, Entwürfe hochgeladen, Tagespaket 07.12.
+**Versprochen in Part 46:** „Part 47 next: the 'one more episode' guy“ → nächste Folge = intern **#50**, **Part 47 – One More Episode vs Goes to Bed** (Schlaf/Disziplin). Danach teilbar.
 
 ## Retention-Standard v2 (PFLICHT ab Part 26, freigegeben von der Person am 22.11.2026)
 **Beleg (TikTok Studio, Part 19 Waiter vs Builder):** nach 3 s nur noch **53 %** der Zuschauer, danach Abfall ~2–3 %/s,
