@@ -1,0 +1,51 @@
+{
+ "video": "Folge51_Hoodie_v2_EN",
+ "duration": 12.5,
+ "ui_overlap": {
+  "top tabs": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  },
+  "right buttons": {
+   "share_of_frames": 0.04,
+   "seconds": [
+    0.0,
+    12.25
+   ]
+  },
+  "bottom caption": {
+   "share_of_frames": 0.02,
+   "seconds": [
+    12.25
+   ]
+  }
+ },
+ "motion_per_second": [
+  9.77,
+  1.66,
+  9.48,
+  7.65,
+  8.0,
+  2.84,
+  6.2,
+  3.12,
+  2.11,
+  5.11,
+  2.58,
+  3.83
+ ],
+ "dead_seconds": [],
+ "first_second": {
+  "brightness": 163.369140625,
+  "contrast": 56.29068374633789,
+  "colourfulness": 38.89302921295166
+ },
+ "loop_difference": 19.0,
+ "font_sizes": [],
+ "audio": {
+  "first_half_s_db": -11.546867370605469,
+  "median_db": -14.398543357849121,
+  "silent_windows": 0,
+  "lufs": -14.3
+ }
+}
