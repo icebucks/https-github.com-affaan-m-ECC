@@ -12,6 +12,7 @@ F_SANS = skia.Typeface.MakeFromFile("/usr/share/fonts/opentype/inter/InterDispla
 INK = (28, 26, 34)
 WHITE = (250, 250, 246)
 YELLOW = (255, 214, 64)
+OUTL = (34, 30, 40)
 SKIN = (255, 214, 178)
 SKIN2 = (226, 170, 128)
 SKIN3 = (150, 98, 70)
@@ -209,7 +210,7 @@ class Guy:
 
     def draw(self, c, x, y, s=1.0, t=0.0, expr="smile", talk=0.0, look=(0, 0), arms=(10, 10, 10, 10), walk=None,
              brow=0.0, blink=True, sweat=0.0, hold=None, lean=0.0, sit=False, tilt=0.0, bob=True, shadow=True):
-        R = 128 * s
+        R = 128 * s; ow = 4.2 * s
         by = math.sin(t * 2.2 + self.seed) * 3 * s if bob else 0
         hipy = y - 150 * s; shy = y - 268 * s + by
         hx = x + lean * 40 * s; hy = shy - R * 0.86
@@ -219,9 +220,11 @@ class Guy:
             for side in (-1, 1):
                 hp = (x + side * 22 * s, hipy); kn = (x + side * 30 * s, hipy + 10 * s - 0 * s); ft = (x + side * 34 * s, y)
                 kn = (x + side * 26 * s + 0, hipy + 4 * s)
-                c.drawLine(*hp, *(x + side * 30 * s, hipy + 70 * s), P(self.pants, stroke=19 * s))
-                c.drawLine(x + side * 30 * s, hipy + 70 * s, x + side * 32 * s, y - 8 * s, P(self.pants, stroke=19 * s))
-                c.drawOval(skia.Rect.MakeXYWH(x + side * 32 * s - 22 * s + side * 8 * s, y - 16 * s, 44 * s, 20 * s), P(self.shoes))
+                k1 = (x + side * 30 * s, hipy + 70 * s); k2 = (x + side * 32 * s, y - 8 * s)
+                for col, w in ((OUTL, 19 * s + 2 * ow), (self.pants, 19 * s)):
+                    c.drawLine(*hp, *k1, P(col, stroke=w)); c.drawLine(*k1, *k2, P(col, stroke=w))
+                r_ = skia.Rect.MakeXYWH(x + side * 32 * s - 22 * s + side * 8 * s, y - 16 * s, 44 * s, 20 * s)
+                c.drawOval(r_, P(self.shoes)); c.drawOval(r_, P(OUTL, stroke=ow))
         else:
             ph = walk if walk is not None else None
             for side in (-1, 1):
@@ -230,8 +233,10 @@ class Guy:
                 hp = (x + side * 22 * s, hipy)
                 ft = (x + side * 26 * s + sw * 26 * s, y - lift)
                 kn = (lerp(hp[0], ft[0], 0.5) + side * 3 * s, lerp(hp[1], ft[1], 0.5) - lift * 0.3)
-                c.drawLine(*hp, *kn, P(self.pants, stroke=19 * s)); c.drawLine(*kn, *ft, P(self.pants, stroke=19 * s))
-                c.drawOval(skia.Rect.MakeXYWH(ft[0] - 22 * s + side * 8 * s, ft[1] - 15 * s, 44 * s, 20 * s), P(self.shoes))
+                for col, w in ((OUTL, 19 * s + 2 * ow), (self.pants, 19 * s)):
+                    c.drawLine(*hp, *kn, P(col, stroke=w)); c.drawLine(*kn, *ft, P(col, stroke=w))
+                r_ = skia.Rect.MakeXYWH(ft[0] - 22 * s + side * 8 * s, ft[1] - 15 * s, 44 * s, 20 * s)
+                c.drawOval(r_, P(self.shoes)); c.drawOval(r_, P(OUTL, stroke=ow))
         # ---- arms behind? (drawn after torso so hands are in front)
         # ---- torso
         tx = x + lean * 20 * s
@@ -240,6 +245,7 @@ class Guy:
             fill_grad(c, body, shy, hipy + 40 * s, shade(self.suit, 1.12), shade(self.suit, 0.9))
         else:
             rr = skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(tx - 54 * s, shy - 4 * s, tx + 54 * s, hipy + 14 * s), 34 * s, 34 * s)
+            c.drawRRect(rr, P(OUTL, stroke=2 * ow))
             c.drawRRect(rr, skia.Paint(AntiAlias=True, Shader=grad_v(shy, hipy, shade(self.suit, 1.14), shade(self.suit, 0.9))))
             if self.collar:
                 c.drawPath(poly([(tx - 22 * s, shy - 2 * s), (tx + 22 * s, shy - 2 * s), (tx, shy + 56 * s)]), P(self.shirt))
@@ -255,8 +261,9 @@ class Guy:
             E, Hh = _arm_pts(S, a, e, side, L)
             sleeve = shade(self.suit, 0.95)
             def arm(S=S, E=E, Hh=Hh, sleeve=sleeve):
+                c.drawLine(*S, *E, P(OUTL, stroke=20 * s + 2 * ow)); c.drawLine(*E, *Hh, P(OUTL, stroke=18 * s + 2 * ow))
                 c.drawLine(*S, *E, P(sleeve, stroke=20 * s)); c.drawLine(*E, *Hh, P(sleeve, stroke=18 * s))
-                c.drawCircle(*Hh, 14 * s, P(self.skin)); c.drawCircle(*Hh, 14 * s, P(shade(self.skin, 0.75), 0.5, stroke=2 * s))
+                c.drawCircle(*Hh, 15 * s, P(self.skin)); c.drawCircle(*Hh, 15 * s, P(OUTL, stroke=ow))
             if a > 95 or Hh[1] < shy - 20 * s: late.append(arm)
             else: arm()
             joints["hand_l" if side < 0 else "hand_r"] = Hh
@@ -268,8 +275,10 @@ class Guy:
             c.drawPath(poly([(hx - R * 1.02, hy - R * 0.2), (hx + R * 1.02, hy - R * 0.2), (hx + R * 1.08, hy + R * 1.05), (hx - R * 1.08, hy + R * 1.05)]), P(shade(hc, 0.9)))
         for side in (-1, 1):   # ears
             c.drawCircle(hx + side * R * 0.97, hy + R * 0.08, R * 0.17, P(shade(self.skin, 0.93)))
+            c.drawCircle(hx + side * R * 0.97, hy + R * 0.08, R * 0.17, P(OUTL, stroke=ow))
         sh = skia.GradientShader.MakeRadial((hx - R * 0.35, hy - R * 0.4), R * 1.5, [CI(shade(self.skin, 1.08)), CI(self.skin), CI(shade(self.skin, 0.86))], [0, 0.5, 1])
         c.drawCircle(hx, hy, R, skia.Paint(AntiAlias=True, Shader=sh))
+        c.drawCircle(hx, hy, R, P(OUTL, stroke=ow * 1.3))
         self._hair(c, hx, hy, R)
         # eyes
         ex = R * 0.36; ey = hy - R * 0.02; er = R * 0.235
@@ -358,7 +367,7 @@ class Guy:
             p.quadTo(hx + R * 0.82, hy - R * 0.55, hx + R * 0.35, hy - R * 0.62)
             p.quadTo(hx - R * 0.2, hy - R * 0.4, hx - R * 0.55, hy - R * 0.62)
             p.quadTo(hx - R * 0.86, hy - R * 0.5, hx - R * 1.0, hy - R * 0.05); p.close()
-            c.drawPath(p, P(hc)); c.drawPath(p, P(shade(hc, 1.3), 0.25, stroke=R * 0.03))
+            c.drawPath(p, P(hc)); c.drawPath(p, P(OUTL, stroke=R * 0.035))
         elif st == "curly":
             for i in range(11):
                 a = math.radians(200 + i * 14)

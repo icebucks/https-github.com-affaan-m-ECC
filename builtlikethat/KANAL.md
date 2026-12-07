@@ -25,6 +25,8 @@ python3 epNN_xxx.py render    # out/<NAME>.mp4 (Video + Stimme + Musik + SFX, -1
 python3 ../clips/tiktok_upload.py --account builtlikethat draft out/<NAME>.mp4
 ```
 - `voice.py`: Piper-TTS pro Zeile, Wort-Zeitstempel per faster-whisper (Audio auf 16 kHz). `say=` dient für die Aussprache (z. B. „I. B. M.“).
+- **3D-Kulissen** (`sets/scenes.js`): three.js-Szenen (garage, livingroom, doorstep, seal, greenhouse, computer_room, road, factory, globe). Mit Licht, weichen Schatten, Holz-, Fliesen- und Glas-Materialien gerendert in Headless-Chromium (`sets/run.js`, ~0,4 s pro Bild). Einmalig `cd sets && npm install` (three@0.170.0).
+- `blt3d.py`: `Shot3D(t0, set, (Cam von, Cam nach), state, draw)`. Die Kamera fährt in 3D. `place(cam, x, z)` stellt die 2D-Figuren perspektivisch korrekt auf den 3D-Boden. Hintergrundbilder liegen in `out/frames_epNN/` (Cache; nach Änderungen an Szenen oder Kamera löschen).
 - `blt.py`: Figuren (`Guy`: Ausdrücke, Arme, Gehen, Sitzen), Kulissen-Bausteine (`wall`/`floor`/`window`/`box3d` in Ein-Punkt-Perspektive), Requisiten, Untertitel, Shot-Liste mit Kamerafahrt pro Shot.
 - Neue Folge: `epNN_lines.py` (Erzähltext) plus `epNN_xxx.py` (Shots über `wt(zeile, wort)`).
 

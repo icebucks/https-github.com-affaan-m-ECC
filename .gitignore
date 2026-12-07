@@ -41,3 +41,6 @@ builtlikethat/out/*.part.mp4
 builtlikethat/out/*.wav
 builtlikethat/qa/f/
 builtlikethat/__pycache__/
+builtlikethat/out/frames_*/
+builtlikethat/out/job_*.json
+builtlikethat/sets/node_modules/
