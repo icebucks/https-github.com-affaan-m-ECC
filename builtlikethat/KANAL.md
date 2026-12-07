@@ -1,13 +1,16 @@
-# Built Like That – TikTok-Kanal (Englisch)
+# Wait, That's Why?! – TikTok-Kanal (Englisch, Arbeitsname „Built Like That“)
 
 **Format:** 40–60 s Cartoon-Story-Explainer. Figuren mit großen Köpfen in einfachen 3D-artigen Räumen. Ein Erzähler (Piper „ryan-high“, lokal und kostenlos) und Wort-für-Wort-Untertitel im unteren Drittel. Etwa alle 1,5–3 s ein Schnitt.
 **Wechsel:** abwechselnd 🛠 *Why it's built like that* (versteckter Design-Grund) und 💡 *Inventor story* (Erfindung, Fehlschlag, Wendung).
 
-## Profil
-- **Name:** Built Like That
-- **Handle (Vorschläge):** `@builtlikethat.why` · `@builtlikethat_stories` · `@whyitsbuiltlikethat`
-- **Bio:** `The weird stories behind everyday things 🧠 New story every day`
-- **Profilbild:** Kopf von „Al“ (Figur aus Folge 1) auf gelbem Hintergrund. Dafür `python3 builtlikethat/avatar.py`.
+## Profil (neu 07.12.: läuft auf dem bisherigen GTA-TikTok-Konto → `tiktok_upload.py --account virlix`)
+- **Name:** **Wait, That's Why?!** (die Reaktion, die jede Folge auslösen soll – merkt man sich, und „Follow for the next WAIT, THAT'S WHY?!“ steht am Ende jeder Folge)
+- **Handle:** `@waitthatswhy` (falls vergeben: `@wait.thatswhy`, `@waitthatswhy.daily`)
+- **Bio TikTok (≤ 80 Zeichen):** `The secret stories behind everyday things 🤯 New cartoon story every day 👇`
+- **Ausführliche Beschreibung (YouTube/Instagram/Linktree):**
+  > Why does your pen cap have a tiny hole? Why was bubble wrap supposed to be wallpaper? Every day we tell one short cartoon story about the hidden reason behind something you use all the time – the failed inventions, the lucky accidents and the clever design tricks nobody told you about. Real facts, under a minute, one "wait, that's why?!" moment. Follow so you never miss the next one.
+- **Profilbild:** `out/avatar.png` (Al auf gelbem Bubble-Wrap-Hintergrund) – `python3 builtlikethat/avatar.py`
+- Ordner und Code heißen weiter `builtlikethat/` (Arbeitsname).
 
 ## Erzählregeln (aus dem Referenzvideo abgeleitet)
 1. **Satz 1 = Hook mit Widerspruch** („Two engineers glued two shower curtains together and tried to sell it as wallpaper.“). Bild 0 zeigt sofort das Kernbild. Oben steht 3 s lang ein Hook-Text.

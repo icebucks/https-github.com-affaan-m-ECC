@@ -55,8 +55,8 @@ def d_wallpaper(c, lt, d, t, cam):
 
 
 def d_1957(c, lt, d, t, cam):
-    put(MARC, c, cam, -0.9, -1.2, t, expr="smile", arms=(14, 10, 40, 60), look=(0.8, -0.6))
-    put(AL, c, cam, -1.55, -1.0, t, expr="smile", arms=(14, 10, 14, 10), look=(0.8, -0.6))
+    put(MARC, c, cam, -1.5, -2.4, t, expr="smile", arms=(14, 10, 40, 60), look=(0.8, -0.6))
+    put(AL, c, cam, -2.2, -2.2, t, expr="smile", arms=(14, 10, 14, 10), look=(0.8, -0.6))
 
 
 def d_names(c, lt, d, t, cam):
@@ -200,7 +200,11 @@ def overlay(c, t):
         c.restore()
     if t > TOTAL - 2.6:
         a2 = seg(t, TOTAL - 2.6, TOTAL - 2.3)
-        text(c, "Follow for more weird origins", 540, 300, F_SANS, 54, WHITE, a2, stroke=9, scol=(10, 10, 14))
+        u2 = back(clamp((t - (TOTAL - 2.6)) / 0.3))
+        c.save(); c.translate(540, 300); c.scale(u2, u2)
+        text(c, "Follow for the next", 0, 0, F_CAP, 54, WHITE, a2, stroke=11, scol=(10, 10, 14))
+        text(c, "WAIT, THAT'S WHY?!", 0, 76, F_CAP, 70, YELLOW, a2, stroke=13, scol=(10, 10, 14))
+        c.restore()
 
 
 FRAME = build_frame3d(SHOTS, CHUNKS, TOTAL, FRAMES, overlay)

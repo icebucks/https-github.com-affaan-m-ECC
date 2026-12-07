@@ -7,9 +7,11 @@ description: Tägliche Produktion und Veröffentlichung für Virlix (YouTube, GT
 
 **Auftrag der Person (neu 22.11.2026, ersetzt 21.11.):** Ziel ist **Monetarisierung** von Virlix, bei schonendem Umgang
 mit dem Claude-Wochenlimit („nur das Nötigste“, keine Doppelarbeit, kein Blackout durch zu viel auf einmal):
-- **BeyondExcuses (TikTok):** **2 Folgen pro Tag** (Entwürfe; ab 23.11. – bei 3/Tag teilten sich die Folgen das Tageskontingent: ~2.000 Aufrufe/Tag blieben gleich, pro Folge nur ~700).
+- **Neu 07.12.:** **BeyondExcuses nur noch 1 Folge pro Tag** (Person hängt mit dem Posten hinterher; Stand 07.12.: Part 39 gepostet, Part 40 erneut in die Inbox geschickt). Fertige Folgen Part 41–48 (`Folge44…51_*_v2_EN.mp4`) liegen auf Halde → jeder Tageslauf schickt **die nächste Part-Nummer erneut als Entwurf** + Caption/Pin-Kommentar aus dem alten Tagespaket; **neue Folgen erst bauen, wenn weniger als 3 auf Halde sind**.
+- **Neu 07.12.: Das GTA-TikTok-Konto (`--account virlix`) wird zum Story-Kanal „Wait, That's Why?!“** (`builtlikethat/KANAL.md`): keine GTA-Shorts mehr dorthin, stattdessen 1 Cartoon-Story-Folge pro Tag (3D-Pipeline, ca. 20 min Rechenzeit) – abwechselnd Design-Grund / Erfinder-Geschichte.
+- ~~**BeyondExcuses (TikTok):** **2 Folgen pro Tag** (Entwürfe; ab 23.11. – bei 3/Tag teilten sich die Folgen das Tageskontingent: ~2.000 Aufrufe/Tag blieben gleich, pro Folge nur ~700).~~
 - **Virlix (YouTube):** 1–2 Shorts pro Tag · **Compilations 2× pro Woche** · **Walkthroughs 3× pro Woche** · **Ambient 1× pro Woche**.
-- **VirlixYT (TikTok):** 1–2 GTA-Shorts pro Tag (Entwürfe).
+- ~~**VirlixYT (TikTok):** 1–2 GTA-Shorts pro Tag (Entwürfe).~~ → ab 07.12. Story-Kanal (siehe oben).
 Laufen lassen, Resonanz beobachten, nebenbei verbessern. Antworten und Protokolle auf Deutsch.
 
 **Budget-Regeln (Wochenlimit):** pro Lauf nur das, was laut Wochenplan heute fällig ist. Kontaktbögen klein (≤ 1600 px breit)
