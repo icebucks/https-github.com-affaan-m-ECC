@@ -4,9 +4,13 @@ import hashlib, json, os, re, wave
 import numpy as np
 import soundfile as sf
 
+ENGINE = os.environ.get("BLT_TTS", "kokoro")                         # kokoro (natürlicher) | piper
+KOKORO_VOICE = os.environ.get("BLT_KOKORO_VOICE", "am_michael")
+KOKORO_SPEED = float(os.environ.get("BLT_KOKORO_SPEED", "1.08"))
+KOKORO_PY = "/home/user/.venv-clipsai/bin/python"
 VOICE = os.environ.get("BLT_VOICE", "/root/.cache/piper-en/en_US-ryan-high.onnx")
 SPEED = float(os.environ.get("BLT_SPEED", "0.9"))      # piper length_scale (<1 = faster)
-SR = 22050
+SR = 24000 if os.environ.get("BLT_TTS", "kokoro") == "kokoro" else 22050
 
 
 def _tok(s): return [w for w in re.split(r"\s+", s.strip()) if w]
@@ -27,24 +31,32 @@ def _trim(x, thr=0.01):
 
 def narrate(lines, out_dir, name):
     os.makedirs(out_dir, exist_ok=True)
-    key = hashlib.md5(json.dumps([lines, VOICE, SPEED]).encode()).hexdigest()[:10]
+    key = hashlib.md5(json.dumps([lines, ENGINE, VOICE, SPEED, KOKORO_VOICE, KOKORO_SPEED]).encode()).hexdigest()[:10]
     jpath = f"{out_dir}/{name}_voice.json"; wpath = f"{out_dir}/{name}_voice.wav"
     if os.path.exists(jpath) and os.path.exists(wpath):
         d = json.load(open(jpath))
         if d.get("key") == key: return d
-    from piper import PiperVoice
     from faster_whisper import WhisperModel
-    voice = PiperVoice.load(VOICE)
+    import subprocess
+    if ENGINE == "kokoro":
+        job = dict(voice=KOKORO_VOICE, speed=KOKORO_SPEED, items=[dict(text=ln.get("say", ln["text"]), out=f"{out_dir}/_l{i}.wav") for i, ln in enumerate(lines)])
+        json.dump(job, open(f"{out_dir}/_tts.json", "w"))
+        subprocess.run([KOKORO_PY, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tts_kokoro.py"), f"{out_dir}/_tts.json"], check=True)
+    else:
+        from piper import PiperVoice
+        voice = PiperVoice.load(VOICE)
     model = WhisperModel("small.en", device="cpu", compute_type="int8")
     t = 0.15; chunks = [np.zeros(int(0.15 * SR))]; out_lines = []; words = []
     for i, ln in enumerate(lines):
         tmp = f"{out_dir}/_l{i}.wav"
-        _tts(voice, ln.get("say", ln["text"]), tmp)
+        if ENGINE != "kokoro": _tts(voice, ln.get("say", ln["text"]), tmp)
         x, sr = sf.read(tmp, dtype="float32"); os.remove(tmp)
-        assert sr == SR, sr
+        if sr != SR:
+            from scipy.signal import resample_poly
+            g = np.gcd(SR, sr); x = resample_poly(x, SR // g, sr // g).astype("float32")
         x = _trim(x); dur = len(x) / SR
         from scipy.signal import resample_poly
-        x16 = resample_poly(x, 320, 441).astype("float32")   # whisper expects 16 kHz
+        g16 = np.gcd(16000, SR); x16 = resample_poly(x, 16000 // g16, SR // g16).astype("float32")   # whisper expects 16 kHz
         segs, _ = model.transcribe(x16, language="en", word_timestamps=True, beam_size=1)
         ww = [w for s in segs for w in s.words]
         toks = _tok(ln["text"]); says = _tok(ln.get("say", ln["text"]))

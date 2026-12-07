@@ -1,6 +1,13 @@
 # Wait, That's Why?! – TikTok-Kanal (Englisch, Arbeitsname „Built Like That“)
 
-**Format:** 40–60 s Cartoon-Story-Explainer. Figuren mit großen Köpfen in einfachen 3D-artigen Räumen. Ein Erzähler (Piper „ryan-high“, lokal und kostenlos) und Wort-für-Wort-Untertitel im unteren Drittel. Etwa alle 1,5–3 s ein Schnitt.
+**Format:** 40–60 s Cartoon-Story-Explainer. Figuren mit großen Köpfen in einfachen 3D-artigen Räumen. Ein Erzähler (Kokoro „am_michael“, Tempo 1.08, lokal und kostenlos; Fallback Piper mit `BLT_TTS=piper`) und Wort-für-Wort-Untertitel im unteren Drittel. Etwa alle 1,5 s ein Schnitt (rund 30 Shots pro Folge).
+
+**Viral-Regeln (seit v2 von #1):**
+1. Der Hook ist ein Konflikt, kein Fakt: Satz 1 bringt die absurde Idee, Satz 2 „Everyone laughed“, Satz 3 den heutigen Riesenerfolg (konkrete Zahl). Das alles in den ersten 9 s.
+2. Der Hook-Text steht ab Bild 0 im Bild, ohne Einblenden.
+3. Es gibt Gegenspieler (die Lacher, Zweifler) mit eigenen Großaufnahmen und Reaktionen.
+4. Etwa alle 1,5 s ein Schnitt, abwechselnd Totale und Großaufnahme. Jeder Schlüsselbegriff bekommt ein SFX.
+5. Das Ende ist ein Callback auf die Gegenspieler und spielt im selben Set wie Bild 0, damit der Loop nahtlos ist.
 **Wechsel:** abwechselnd 🛠 *Why it's built like that* (versteckter Design-Grund) und 💡 *Inventor story* (Erfindung, Fehlschlag, Wendung).
 
 ## Profil (neu 07.12.: läuft auf dem bisherigen GTA-TikTok-Konto → `tiktok_upload.py --account virlix`)
@@ -27,7 +34,7 @@ python3 epNN_xxx.py still     # Kontaktbogen qa/<NAME>_sheet.jpg (1 Bild pro Sho
 python3 epNN_xxx.py render    # out/<NAME>.mp4 (Video + Stimme + Musik + SFX, -14 LUFS)
 python3 ../clips/tiktok_upload.py --account builtlikethat draft out/<NAME>.mp4
 ```
-- `voice.py`: Piper-TTS pro Zeile, Wort-Zeitstempel per faster-whisper (Audio auf 16 kHz). `say=` dient für die Aussprache (z. B. „I. B. M.“).
+- `voice.py`: Kokoro-TTS (venv `~/.venv-clipsai`, `tts_kokoro.py`; Piper per `BLT_TTS=piper`) pro Zeile, Wort-Zeitstempel per faster-whisper (Audio auf 16 kHz). `say=` dient für die Aussprache (z. B. „I. B. M.“).
 - **3D-Kulissen** (`sets/scenes.js`): three.js-Szenen (garage, livingroom, doorstep, seal, greenhouse, computer_room, road, factory, globe). Mit Licht, weichen Schatten, Holz-, Fliesen- und Glas-Materialien gerendert in Headless-Chromium (`sets/run.js`, ~0,4 s pro Bild). Einmalig `cd sets && npm install` (three@0.170.0).
 - `blt3d.py`: `Shot3D(t0, set, (Cam von, Cam nach), state, draw)`. Die Kamera fährt in 3D. `place(cam, x, z)` stellt die 2D-Figuren perspektivisch korrekt auf den 3D-Boden. Hintergrundbilder liegen in `out/frames_epNN/` (Cache; nach Änderungen an Szenen oder Kamera löschen).
 - `blt.py`: Figuren (`Guy`: Ausdrücke, Arme, Gehen, Sitzen), Kulissen-Bausteine (`wall`/`floor`/`window`/`box3d` in Ein-Punkt-Perspektive), Requisiten, Untertitel, Shot-Liste mit Kamerafahrt pro Shot.

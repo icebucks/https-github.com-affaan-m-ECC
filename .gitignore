@@ -44,3 +44,5 @@ builtlikethat/__pycache__/
 builtlikethat/out/frames_*/
 builtlikethat/out/job_*.json
 builtlikethat/sets/node_modules/
+builtlikethat/out/_tts.json
+builtlikethat/out/*.log
