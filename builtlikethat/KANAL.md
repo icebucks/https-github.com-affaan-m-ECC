@@ -1,0 +1,53 @@
+# Built Like That – TikTok-Kanal (Englisch)
+
+**Format:** 40–60 s Cartoon-Story-Explainer. Figuren mit großen Köpfen in einfachen 3D-artigen Räumen. Ein Erzähler (Piper „ryan-high“, lokal und kostenlos) und Wort-für-Wort-Untertitel im unteren Drittel. Etwa alle 1,5–3 s ein Schnitt.
+**Wechsel:** abwechselnd 🛠 *Why it's built like that* (versteckter Design-Grund) und 💡 *Inventor story* (Erfindung, Fehlschlag, Wendung).
+
+## Profil
+- **Name:** Built Like That
+- **Handle (Vorschläge):** `@builtlikethat.why` · `@builtlikethat_stories` · `@whyitsbuiltlikethat`
+- **Bio:** `The weird stories behind everyday things 🧠 New story every day`
+- **Profilbild:** Kopf von „Al“ (Figur aus Folge 1) auf gelbem Hintergrund. Dafür `python3 builtlikethat/avatar.py`.
+
+## Erzählregeln (aus dem Referenzvideo abgeleitet)
+1. **Satz 1 = Hook mit Widerspruch** („Two engineers glued two shower curtains together and tried to sell it as wallpaper.“). Bild 0 zeigt sofort das Kernbild. Oben steht 3 s lang ein Hook-Text.
+2. **Außenseiter + Spott/Fehlschlag:** Niemand will es, es floppt, jemand lacht.
+3. **Wendung:** Ein unerwartetes Problem, für das genau das „Falsche“ die Lösung ist.
+4. **Auflösung + Rückbezug auf Satz 1** (Loop: Das letzte Bild ≈ das erste Bild).
+5. **Nur echte, nachprüfbare Fakten.** Personen werden nicht frei erfunden. Gespielte Szenen ja, erfundene Zitate nein. Ist eine Quelle unsicher, wird es weggelassen oder als „legend“ gekennzeichnet.
+6. Schlüsselwörter in `*…*` erscheinen in den Untertiteln gelb.
+
+## Pipeline
+```
+cd builtlikethat
+python3 epNN_xxx.py still     # Kontaktbogen qa/<NAME>_sheet.jpg (1 Bild pro Shot)
+python3 epNN_xxx.py render    # out/<NAME>.mp4 (Video + Stimme + Musik + SFX, -14 LUFS)
+python3 ../clips/tiktok_upload.py --account builtlikethat draft out/<NAME>.mp4
+```
+- `voice.py`: Piper-TTS pro Zeile, Wort-Zeitstempel per faster-whisper (Audio auf 16 kHz). `say=` dient für die Aussprache (z. B. „I. B. M.“).
+- `blt.py`: Figuren (`Guy`: Ausdrücke, Arme, Gehen, Sitzen), Kulissen-Bausteine (`wall`/`floor`/`window`/`box3d` in Ein-Punkt-Perspektive), Requisiten, Untertitel, Shot-Liste mit Kamerafahrt pro Shot.
+- Neue Folge: `epNN_lines.py` (Erzähltext) plus `epNN_xxx.py` (Shots über `wt(zeile, wort)`).
+
+## Themenliste (✅ = Fakten geprüft, 🔎 = vor dem Bau prüfen)
+| # | Art | Thema | Kern |
+|---|---|---|---|
+| 1 | 💡 | ✅ Bubble Wrap | 1957 als Tapete gedacht, dann Gewächshaus-Isolierung, dann IBM-Computer-Versand |
+| 2 | 🛠 | ✅ Loch in der Kugelschreiberkappe | Erstickungsschutz, ISO 11540 (min. 8 l/min Luft) |
+| 3 | 💡 | 🔎 Mikrowelle | Percy Spencer, geschmolzener Schokoriegel am Radar-Magnetron (1945) |
+| 4 | 🛠 | 🔎 Loch unten im Vorhängeschloss | Wasser läuft ab, friert nicht ein |
+| 5 | 💡 | 🔎 Post-it | „Misslungener“ schwacher Kleber (Silver, 1968) + Lesezeichen im Gesangbuch (Fry, 1974) |
+| 6 | 🛠 | 🔎 Stoppschild achteckig | Form von hinten erkennbar, 1920er-Regel „mehr Ecken = mehr Gefahr“ |
+| 7 | 💡 | 🔎 Play-Doh | War Tapetenreiniger, wurde Spielzeug |
+| 8 | 🛠 | 🔎 Rillen am Münzrand | Gegen das Abschneiden von Silber (Newton als Münzmeister) |
+| 9 | 💡 | 🔎 Sekundenkleber | Harry Coover, zweimal als „zu klebrig“ verworfen |
+| 10 | 🛠 | 🔎 Nieten an Jeans | Jacob Davis + Levi Strauss, Patent 1873 |
+| 11 | 💡 | 🔎 Klettverschluss | George de Mestral, Kletten im Hundefell |
+| 12 | 🛠 | 🔎 Pfeil an der Tankanzeige | Zeigt die Tankseite |
+| 13 | 💡 | 🔎 Herzschrittmacher | Greatbatch, falscher Widerstand eingebaut (1956) |
+| 14 | 🛠 | 🔎 Ampel: Rot oben | Erkennbarkeit auch bei Farbenblindheit |
+| 15 | 💡 | 🔎 Sicherheitsglas | Bénédictus, heruntergefallener Kolben (1903) |
+
+## Posten
+- 1 Folge/Tag (Start: 3–4 pro Woche, bis sich die Pipeline eingespielt hat).
+- Zielgruppe USA/UK: posten **18–21 Uhr deutscher Zeit** (US-Vormittag/Mittag) oder per TikTok-Zeitplan.
+- TikTok: **nur als Entwurf in die Inbox** (wie bei den anderen Kanälen); veröffentlicht wird in der App mit Caption und KI-Label („AI-generated“ an, da die Stimme synthetisch ist).

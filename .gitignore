@@ -36,3 +36,8 @@ kanaele/space/shorts/*_a.wav*
 kanaele/space/shorts/render_*.log
 kanaele/space/shorts/check_*.jpg
 kanaele/space/shorts/__pycache__/
+builtlikethat/out/*_v.mp4
+builtlikethat/out/*.part.mp4
+builtlikethat/out/*.wav
+builtlikethat/qa/f/
+builtlikethat/__pycache__/

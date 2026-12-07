@@ -1,0 +1,18 @@
+LINES = [
+    dict(text="Two engineers glued two shower curtains together, and tried to sell it as *wallpaper.*", gap=0.3),
+    dict(text="It was 1957, in a New Jersey garage.", say="It was nineteen fifty-seven, in a New Jersey garage."),
+    dict(text="Al Fielding and Marc Chavannes wanted a wallpaper with real texture.", say="Al Fielding and Mark Shavahn wanted a wallpaper with real texture."),
+    dict(text="So they sealed two plastic sheets, and trapped air in rows of tiny *bubbles.*"),
+    dict(text="They showed it to customers."),
+    dict(text="Nobody wanted bubbles on their walls.", gap=0.35),
+    dict(text="So they tried again. Greenhouse *insulation.*"),
+    dict(text="That flopped too.", gap=0.3),
+    dict(text="Two failures, and a garage full of plastic bubbles.", gap=0.35),
+    dict(text="Then *IBM* had a problem.", say="Then I. B. M. had a problem."),
+    dict(text="Its brand new computer had to survive the trip to every customer."),
+    dict(text="So they wrapped it in the wallpaper nobody wanted."),
+    dict(text="It arrived without a *scratch.*", gap=0.3),
+    dict(text="Their little company, Sealed Air, took off."),
+    dict(text="Today, bubble wrap protects packages all over the world."),
+    dict(text="The wallpaper nobody wanted... and everyone still *pops* it.", gap=0.1),
+]
