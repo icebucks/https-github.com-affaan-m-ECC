@@ -42,3 +42,15 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
   Vorher Part 19 (17 s): Ø 7 s (41 %). → Ø-Wiedergabe fast verdoppelt, Ziel „≥ 60 % der Länge“ erreicht.
   Offen: 3-s-Wert (Ziel ≥ 70 %) – Kurve „Zuschauerbindung“ fehlt noch. Problem: Cover waren die alten und verraten die Pointe
   („2 HOURS / PAGE 1“, „$0 VS $400“) → ab jetzt Cover mit der offenen Frage (wie der Hook). Follower/Shares weiter 0.
+
+## 07.12.2026 – Story-Kanal „Wait, That's Why?!“ #1 v2: Viral-Schnitt
+- **Was:** Pilotfolge neu gebaut:
+  - Konflikt-Hook in 9 s („Everyone laughed … billions“) mit Geldzähler.
+  - Hook-Text ab Bild 0.
+  - 31 statt 18 Schnitte (Ø 1,6 s).
+  - Gegenspieler (Lacher) mit Großaufnahmen und ein Callback-Ende im selben Set wie Bild 0 (Loop).
+  - Kokoro-Stimme statt Piper.
+- **Warum:** Die Viralitätsbewertung von v1 ergab 5,5/10: monotone Stimme, kein Konflikt, zu langsamer Schnitt, kein Gegenspieler.
+- **Messen:** Ø-Wiedergabe und Rewatch-Rate von #1 v2 (Screenshot von der Person). Ziel: > 70 % gesehen; Abbruch nach 0:02 < 30 %.
+- **Regeln übernommen** in `builtlikethat/KANAL.md` („Viral-Regeln“).
+- **Tageslauf-Planung:** Die Story-Folge, die heute hochgeladen wird, deckt den nächsten Tag ab. #2 (Stifthülle mit Loch) wird im nächsten Lauf für den 09.12. gebaut.
