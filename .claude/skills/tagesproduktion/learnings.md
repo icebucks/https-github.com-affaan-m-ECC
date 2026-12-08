@@ -54,3 +54,13 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
 - **Messen:** Ø-Wiedergabe und Rewatch-Rate von #1 v2 (Screenshot von der Person). Ziel: > 70 % gesehen; Abbruch nach 0:02 < 30 %.
 - **Regeln übernommen** in `builtlikethat/KANAL.md` („Viral-Regeln“).
 - **Tageslauf-Planung:** Die Story-Folge, die heute hochgeladen wird, deckt den nächsten Tag ab. #2 (Stifthülle mit Loch) wird im nächsten Lauf für den 09.12. gebaut.
+
+## 08.12.2026 – Story-Kanal #2: wiederverwendbare 3D-Sets
+- **Was:** Drei neue Sets in `builtlikethat/sets/scenes.js`:
+  - `office`: Büro mit Schreibtischen, Stiftebecher und Drehstuhl.
+  - `classroom`: Tafel und Kinderpulte.
+  - `macro`: Riesen-Objekt auf dem Tisch, schematische Röhre mit Luftpartikeln und Messuhr.
+- **Hilfsfunktion:** `chew()` legt der Figur die Hand mit Stift an den Mund.
+- **Warum:** Erklärfolgen (Designgründe) brauchen Nahaufnahmen von Objekten und eine Mechanik-Visualisierung. Diese Sets lassen sich wiederverwenden (z. B. Vorhängeschloss-Loch, Münzrand).
+- **Messen:** Bauzeit #2 ≈ 1 Lauf, 2 Kontaktbögen. Bei #3 prüfen, ob ein vorhandenes Set reicht.
+- **Kadrage-Regel:** Bei 9:16 und fov 50 ist das Bild auf 4 m Abstand nur ±1,1 m breit. Nebenfiguren stehen deshalb bei |x| ≤ 0,9, sonst sind sie aus dem Bild (passiert bei #1 und #2 im ersten Kontaktbogen).
