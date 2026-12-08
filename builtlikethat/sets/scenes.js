@@ -509,6 +509,153 @@ const SETS = {
     };
   },
 
+  office(scene) {
+    scene.background = new THREE.Color(0xdfe7ef);
+    lights(scene, { sun: [-3, 6, 5], target: [0, 0, -2], sunI: 2.1, hemi: 1.0, env: 0.7 });
+    const carpet = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#7f93a8"; g.fillRect(0, 0, w, h); noise(g, w, h, 5000, 0.08, 3); noise(g, w, h, 2000, 0.06, 6, false); }, [6, 6]);
+    const fl = plane(16, 14, mat(0xffffff, { map: carpet, r: 0.95 })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    const wm = mat(0xeef0ec, { r: 0.9 });
+    add(scene, put(mesh(new THREE.BoxGeometry(16, 1.0, 0.2), wm), 0, 0.5, -3.4));
+    add(scene, put(mesh(new THREE.BoxGeometry(16, 0.9, 0.2), wm), 0, 3.95, -3.4));
+    for (let i = -6; i <= 6; i++) add(scene, put(rbox(0.1, 2.6, 0.22, 0x39414f, { m: 0.4, r: 0.4 }), i * 1.25, 2.3, -3.35));
+    add(scene, put(mesh(new THREE.BoxGeometry(0.2, 4.4, 12), wm), -4.6, 2.2, 1.0));
+    backdrop(scene, TEX.city(false), -12, 34, 16, 3.5);
+    const deskM = mat(0xf1ede6, { r: 0.5 });
+    const desks = [];
+    for (const x of [-2.4, 0, 2.4]) {
+      const top = rbox(1.9, 0.06, 0.8, 0, { material: deskM, rad: 0.02 }); put(top, x, 0.76, -2.75); scene.add(top);
+      for (const dx of [-0.88, 0.88]) add(scene, put(rbox(0.05, 0.74, 0.7, 0x5c6573, { m: 0.5 }), x + dx, 0.37, -2.75));
+      const mon = rbox(0.75, 0.46, 0.04, 0x1f232b, { rad: 0.02 }); put(mon, x - 0.25, 1.18, -2.95); scene.add(mon);
+      const scr = plane(0.69, 0.4, mat(0x9fd0ff, { e: 0x4d86c8, ei: 0.7, r: 0.2 })); put(scr, x - 0.25, 1.18, -2.925); scene.add(scr);
+      add(scene, put(cyl(0.02, 0.02, 0.22, 0x1f232b), x - 0.25, 0.9, -2.97));
+      add(scene, put(rbox(0.32, 0.02, 0.24, 0xffffff), x + 0.35, 0.8, -2.65, 0.2));
+      desks.push(top);
+    }
+    // pen cup on the middle desk
+    const cup = cyl(0.09, 0.08, 0.2, 0xd9473e, { r: 0.5 }); put(cup, 0.55, 0.89, -2.55); scene.add(cup);
+    [0x2a62c9, 0x222222, 0xd9473e, 0x2a62c9, 0x3b9a57].forEach((c, i) => {
+      const p = cyl(0.012, 0.012, 0.32, c, { r: 0.4 }); put(p, 0.55 + Math.cos(i * 1.3) * 0.04, 1.02, -2.55 + Math.sin(i * 1.3) * 0.04, 0, Math.cos(i) * 0.25, Math.sin(i * 2) * 0.25); scene.add(p);
+    });
+    add(scene, put(plant(1.4), -3.7, 0, -2.6)); add(scene, put(plant(1.1), 3.7, 0, -2.6));
+    // Dave's chair
+    const chair = new THREE.Group(); scene.add(chair);
+    add(chair, put(rbox(0.6, 0.1, 0.55, 0x2d3440, { rad: 0.04 }), 0, 0.5, 0));
+    add(chair, put(rbox(0.56, 0.62, 0.08, 0x2d3440, { rad: 0.05 }), 0, 0.88, -0.3));
+    add(chair, put(cyl(0.035, 0.035, 0.42, 0x9aa0aa, { m: 0.7 }), 0, 0.25, 0));
+    for (let k = 0; k < 5; k++) add(chair, put(rbox(0.32, 0.04, 0.05, 0x3a404a), Math.cos(k * 1.257) * 0.14, 0.05, Math.sin(k * 1.257) * 0.14, -k * 1.257));
+    for (let k = 0; k < 6; k++) add(scene, put(rbox(1.0, 0.03, 0.5, 0xffffff, { material: mat(0xffffff, { e: 0xffffff, ei: 0.8 }) }), -3 + k * 1.2, 4.38, -1.2 + (k % 2) * 0.8));
+    return { update(s) { chair.visible = !!s.chair; if (s.chair) chair.position.set(...s.chair); } };
+  },
+
+  classroom(scene) {
+    scene.background = new THREE.Color(0xf3ead8);
+    lights(scene, { sun: [-4, 6, 4], target: [0, 0, -2], sunI: 2.2, hemi: 1.0, env: 0.6 });
+    const fl = plane(16, 14, mat(0xffffff, { map: TEX.planks("#c08a58", [4, 4]) })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    const wm = mat(0xf4e9cf, { r: 0.9 });
+    add(scene, put(mesh(new THREE.BoxGeometry(16, 4.4, 0.2), wm), 0, 2.2, -3.4));
+    add(scene, put(mesh(new THREE.BoxGeometry(16, 1.0, 0.06), mat(0x9bc3a6, { r: 0.9 })), 0, 0.5, -3.28));
+    const board = canvasTex(1024, 420, (g, w, h) => {
+      g.fillStyle = "#2f5a45"; g.fillRect(0, 0, w, h); noise(g, w, h, 4000, 0.06, 7, false);
+      g.fillStyle = "rgba(255,255,255,0.88)"; g.font = "bold 96px 'Comic Sans MS', Arial"; g.fillText("2 + 2 = 4", 80, 150);
+      g.font = "bold 70px 'Comic Sans MS', Arial"; g.fillText("A  B  C", 640, 140); g.fillText("7 x 3 = 21", 120, 320);
+      g.strokeStyle = "rgba(255,255,255,0.8)"; g.lineWidth = 6; g.beginPath(); g.arc(800, 290, 70, 0, 7); g.stroke();
+    });
+    add(scene, put(rbox(4.3, 1.85, 0.08, 0x8a5c3a, { rad: 0.03 }), 0, 2.15, -3.27));
+    add(scene, put(plane(4.1, 1.68, mat(0xffffff, { map: board, r: 0.95 })), 0, 2.15, -3.225));
+    const clock = cyl(0.25, 0.25, 0.05, 0xffffff, { r: 0.4 }); put(clock, 3.2, 3.2, -3.27, 0, Math.PI / 2); scene.add(clock);
+    add(scene, put(rbox(0.03, 0.18, 0.02, 0x222222), 3.2, 3.26, -3.23)); add(scene, put(rbox(0.13, 0.03, 0.02, 0x222222), 3.25, 3.2, -3.23));
+    const desks = [];
+    const kd = (x, z) => {
+      const g = new THREE.Group(); put(g, x, 0, z); scene.add(g);
+      add(g, put(rbox(0.75, 0.05, 0.5, 0xe8c48a, { rad: 0.015 }), 0, 0.62, 0));
+      for (const dx of [-0.33, 0.33]) for (const dz of [-0.2, 0.2]) add(g, put(cyl(0.018, 0.018, 0.6, 0x5b8fd1, { m: 0.5 }), dx, 0.3, dz));
+      add(g, put(rbox(0.26, 0.015, 0.2, 0xffffff), -0.12, 0.655, 0.02, 0.15));
+      add(g, put(cyl(0.008, 0.008, 0.16, 0x2a62c9), 0.15, 0.655, 0.05, 0.6, 0, Math.PI / 2));
+      desks.push(g);
+    };
+    for (const x of [-2.2, -0.75, 0.75, 2.2]) kd(x, -2.2);
+    for (const x of [-2.2, 2.2]) kd(x, -0.9);
+    add(scene, put(plant(1.2), -3.6, 0, -2.9));
+    return { update() {} };
+  },
+
+  macro(scene) {
+    scene.background = new THREE.Color(0xcfe3f5);
+    lights(scene, { sun: [-2.5, 5, 4], target: [0, 0.8, 0], sunI: 2.4, hemi: 1.0, env: 0.8, box: 4 });
+    const bg = canvasTex(64, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#9cc7ef"); gr.addColorStop(1, "#eef5fb"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+    backdrop(scene, bg, -8, 40, 24, 4);
+    const desk = plane(14, 10, mat(0xffffff, { map: TEX.planks("#b98a5e", [3, 3]) })); put(desk, 0, 0, -1, 0, -Math.PI / 2); scene.add(desk);
+    // big pen lying on the desk
+    const pen = new THREE.Group(); put(pen, -0.2, 0.13, 1.1, 0.35, 0, Math.PI / 2); scene.add(pen);
+    add(pen, cyl(0.12, 0.12, 2.2, 0xf1f4f8, { material: mat(0xe9f1fb, { t: true, o: 0.75, r: 0.15 }) }));
+    add(pen, put(cyl(0.03, 0.03, 2.0, 0x2a62c9), 0, 0, 0));
+    add(pen, put(mesh(new THREE.ConeGeometry(0.12, 0.35, 32), mat(0xf1f4f8, { r: 0.3 })), 0, -1.27, 0, 0, Math.PI));
+    add(pen, put(sph(0.035, 0x888888, { m: 0.9, r: 0.2 }), 0, -1.45, 0));
+    // the cap (open end down, hole on top)
+    const cap = new THREE.Group(); scene.add(cap);
+    const capM = mat(0x2a62c9, { r: 0.3, m: 0.05 });
+    add(cap, put(cyl(0.24, 0.27, 1.2, 0, { material: capM, open: true, side: THREE.DoubleSide }), 0, 0.6, 0));
+    capM.side = THREE.DoubleSide;
+    const dome = sph(0.24, 0, { material: capM }); dome.scale.set(1, 0.45, 1); put(dome, 0, 1.2, 0); cap.add(dome);
+    for (let k = 0; k < 10; k++) add(cap, put(rbox(0.03, 0.9, 0.03, 0x1f4da3, { rad: 0.012 }), Math.cos(k * 0.628) * 0.262, 0.62, Math.sin(k * 0.628) * 0.262));
+    const clip = rbox(0.09, 0.95, 0.05, 0x1f4da3, { rad: 0.02 }); put(clip, 0, 0.82, 0.31); cap.add(clip);
+    add(cap, put(sph(0.06, 0x1f4da3), 0, 0.36, 0.33));
+    const hole = new THREE.Group(); put(hole, 0, 1.305, 0); cap.add(hole);
+    add(hole, put(cyl(0.075, 0.075, 0.03, 0x05070c, { material: basic(0x05070c) }), 0, 0.012, 0));
+    const ring = mesh(new THREE.TorusGeometry(0.08, 0.018, 12, 40), mat(0x173b80, { r: 0.4 })); put(ring, 0, 0.02, 0, 0, Math.PI / 2); hole.add(ring);
+    // airway tube (schematic)
+    const tube = new THREE.Group(); scene.add(tube);
+    add(tube, put(cyl(0.36, 0.36, 5.2, 0, { material: mat(0xf4a7a9, { t: true, o: 0.33, r: 0.25, side: THREE.DoubleSide, dw: false }), open: true, cast: false }), 0, 1.4, 0));
+    for (let k = 0; k < 9; k++) add(tube, put(mesh(new THREE.TorusGeometry(0.365, 0.025, 10, 40), mat(0xe9898d, { r: 0.5 }), false), 0, -1.0 + k * 0.6, 0, 0, Math.PI / 2));
+    // air particles
+    const N = 170, inst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.028, 10, 8), mat(0xffffff, { e: 0xbfe2ff, ei: 0.9 }), N);
+    inst.castShadow = false; scene.add(inst);
+    const dummy = new THREE.Object3D(), R = rng(17), P = [];
+    for (let i = 0; i < N; i++) P.push([R(), R() * 6.283, Math.sqrt(R()) * 0.27, 0.8 + R() * 0.4]);
+    // gauge
+    const gauge = new THREE.Group(); put(gauge, 1.05, 1.55, 0.1, -0.35); scene.add(gauge);
+    const face = canvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = "#fbfbf7"; g.beginPath(); g.arc(256, 256, 250, 0, 7); g.fill();
+      const ang = (v) => Math.PI * (0.75 + 1.5 * v / 10);
+      g.lineWidth = 34; g.strokeStyle = "#e45a4f"; g.beginPath(); g.arc(256, 256, 200, ang(0), ang(8)); g.stroke();
+      g.strokeStyle = "#45b866"; g.beginPath(); g.arc(256, 256, 200, ang(8), ang(10)); g.stroke();
+      g.fillStyle = "#222"; g.font = "bold 46px Arial"; g.textAlign = "center"; g.textBaseline = "middle";
+      for (let v = 0; v <= 10; v += 2) { const a = ang(v); g.fillText(String(v), 256 + Math.cos(a) * 140, 256 + Math.sin(a) * 140); }
+      g.font = "bold 44px Arial"; g.fillText("L / min", 256, 400);
+    }, [1, 1]);
+    add(gauge, put(cyl(0.42, 0.42, 0.08, 0x30343d, { m: 0.6, r: 0.3 }), 0, 0, 0, 0, Math.PI / 2));
+    add(gauge, put(mesh(new THREE.CircleGeometry(0.38, 48), mat(0xffffff, { map: face, r: 0.6 })), 0, 0, 0.045));
+    const needle = new THREE.Group(); put(needle, 0, 0, 0.06); gauge.add(needle);
+    add(needle, put(rbox(0.3, 0.025, 0.012, 0xd9333a, { rad: 0.006 }), 0.13, 0, 0));
+    add(gauge, put(sph(0.035, 0x222222), 0, 0, 0.065));
+    const stand = cyl(0.03, 0.03, 1.55, 0x9aa0aa, { m: 0.7 }); put(stand, 1.05, 0.77, 0.05); scene.add(stand);
+    return {
+      update(s) {
+        const t = s.t ?? 0, mode = s.mode ?? "desk", tubeOn = mode === "tube";
+        tube.visible = tubeOn; desk.visible = !tubeOn; pen.visible = !tubeOn;
+        const capY = tubeOn ? (s.capY ?? 1.0) : 0; cap.position.set(0, capY, 0); cap.rotation.y = s.spin ?? 0.35;
+        hole.visible = (s.hole ?? 1) > 0.5; const hs = Math.min(1, s.hole ?? 1); hole.scale.setScalar(Math.max(0.01, hs));
+        gauge.visible = stand.visible = !!s.gauge; needle.rotation.z = -(Math.PI * (0.75 + 1.5 * (s.needle ?? 0))) ;
+        const air = s.air ?? 0; inst.visible = air > 0;
+        if (air > 0) {
+          const bot = capY - 0.05, top = capY + 1.33, open = hole.visible && hs > 0.5;
+          for (let i = 0; i < N; i++) {
+            const [ph, a, r0, sp] = P[i];
+            let y = -1.0 + ((ph + t * 0.45 * sp) % 1) * 5.0, r = r0;
+            if (tubeOn) {
+              if (y > bot - 0.25 && y < top + 0.3) r = r0 * (open ? Math.max(0.12, Math.abs(y - (bot + top) / 2) / ((top - bot) / 2 + 0.3)) : 1);
+              if (!open && y > bot - 0.06) { y = bot - 0.06 - (i % 9) * 0.045 - Math.abs(Math.sin(t * 9 + i)) * 0.03; }
+              if (open && y > bot && y < top) r = Math.min(r, 0.05);
+            } else { y = capY + 1.33 + ((ph + t * 0.5 * sp) % 1) * 1.6; r = r0 * 0.25 * (1 + (y - capY - 1.33)); }
+            const show = i < N * air;
+            dummy.position.set(Math.cos(a + t * 0.6) * r, y, Math.sin(a + t * 0.6) * r); dummy.scale.setScalar(show ? 1 : 0.0001); dummy.updateMatrix(); inst.setMatrixAt(i, dummy.matrix);
+          }
+          inst.instanceMatrix.needsUpdate = true;
+        }
+      },
+    };
+  },
+
   globe(scene) {
     scene.background = new THREE.Color(0x232c58);
     const stars = new THREE.BufferGeometry(); const pts = []; const r = rng(5);
