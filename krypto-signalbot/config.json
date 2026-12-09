@@ -1,0 +1,96 @@
+{
+  "_hinweis": "Coins wie auf Revolut X (gegen EUR). Kursdaten kommen von Kraken (oeffentlich, ohne Konto), die Preise liegen sehr nah an Revolut X.",
+  "coins": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "XRP",
+    "ADA"
+  ],
+  "waehrung": "EUR",
+  "gebuehr_prozent": 0.09,
+  "profile": {
+    "daytrading": {
+      "aktiv": true,
+      "name": "Daytrading",
+      "zeitrahmen_minuten": 60,
+      "linie": "ema",
+      "schnell": 9,
+      "langsam": 21,
+      "trend": 200,
+      "ausloeser_kauf": [
+        "kreuzung_hoch",
+        "rsi_erholung",
+        "ausbruch"
+      ],
+      "ausloeser_verkauf": [
+        "kreuzung_runter",
+        "rsi_ueberkauft",
+        "trend_bruch"
+      ],
+      "nur_im_aufwaertstrend_kaufen": true,
+      "min_bestaetigungen": 2,
+      "rsi_ueberverkauft": 30,
+      "rsi_ueberkauft": 70,
+      "ausbruch_kerzen": 20,
+      "volumen_faktor": 1.2,
+      "stop_atr": 1.5,
+      "ziel_atr": 3.0,
+      "verkauf_auch_ohne_kauf": false
+    },
+    "langfristig": {
+      "aktiv": true,
+      "name": "Langfristig",
+      "zeitrahmen_minuten": 1440,
+      "linie": "sma",
+      "schnell": 50,
+      "langsam": 200,
+      "trend": 200,
+      "ausloeser_kauf": [
+        "kreuzung_hoch",
+        "trend_rueckeroberung",
+        "rsi_erholung"
+      ],
+      "ausloeser_verkauf": [
+        "kreuzung_runter",
+        "trend_bruch",
+        "rsi_ueberkauft"
+      ],
+      "nur_im_aufwaertstrend_kaufen": true,
+      "min_bestaetigungen": 2,
+      "rsi_ueberverkauft": 30,
+      "rsi_ueberkauft": 75,
+      "ausbruch_kerzen": 50,
+      "volumen_faktor": 1.0,
+      "stop_atr": 3.0,
+      "ziel_atr": null,
+      "verkauf_auch_ohne_kauf": true
+    },
+    "scalping": {
+      "aktiv": false,
+      "name": "Scalping",
+      "zeitrahmen_minuten": 15,
+      "linie": "ema",
+      "schnell": 9,
+      "langsam": 21,
+      "trend": 200,
+      "ausloeser_kauf": [
+        "kreuzung_hoch",
+        "rsi_erholung"
+      ],
+      "ausloeser_verkauf": [
+        "kreuzung_runter",
+        "rsi_ueberkauft"
+      ],
+      "nur_im_aufwaertstrend_kaufen": true,
+      "min_bestaetigungen": 3,
+      "rsi_ueberverkauft": 30,
+      "rsi_ueberkauft": 70,
+      "ausbruch_kerzen": 20,
+      "volumen_faktor": 1.3,
+      "stop_atr": 1.2,
+      "ziel_atr": 2.0,
+      "verkauf_auch_ohne_kauf": false
+    }
+  }
+}
