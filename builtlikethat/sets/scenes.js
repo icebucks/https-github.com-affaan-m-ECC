@@ -678,7 +678,7 @@ const SETS = {
     // radar dish
     const dish = new THREE.Group(); put(dish, 3.1, 0, -2.6, -0.5); scene.add(dish);
     add(dish, put(cyl(0.04, 0.04, 1.7, 0x6b7482, { m: 0.6 }), 0, 0.85, 0));
-    const bowl = mesh(new THREE.SphereGeometry(0.75, 32, 16, 0, Math.PI * 2, 0, 0.9), mat(0xc5ccd6, { m: 0.6, r: 0.3, side: THREE.DoubleSide })); put(bowl, 0, 1.9, 0, 0, Math.PI / 2 + 0.3); dish.add(bowl);
+    const bowl = mesh(new THREE.SphereGeometry(0.75, 32, 16, 0, Math.PI * 2, 0, 0.9), mat(0xc5ccd6, { m: 0.6, r: 0.3, side: THREE.DoubleSide })); put(bowl, 0, 1.9, 0, 0, -(Math.PI / 2 - 0.25)); dish.add(bowl); add(dish, put(cyl(0.015, 0.015, 0.6, 0x6b7482, { m: 0.6 }), 0, 1.95, 0.3, 0, Math.PI / 2 - 0.25)); add(dish, put(sph(0.05, 0xd9473e), 0, 2.0, 0.58));
     // magnetron
     const mag = new THREE.Group(); put(mag, -0.55, 0.97, -2.45, 0.35); scene.add(mag);
     const core = rbox(0.32, 0.3, 0.32, 0xc87533, { m: 0.85, r: 0.3, rad: 0.02 }); core.position.y = 0.17; mag.add(core);
@@ -688,13 +688,13 @@ const SETS = {
     const glow = sph(0.09, 0xff9a4a, { material: basic(0xffa25a, { t: true, o: 0.0 }), cast: false }); put(glow, 0, 0.17, 0.45); mag.add(glow);
     const lampL = new THREE.PointLight(0xff8a40, 0, 3, 1.6); lampL.position.set(-0.55, 1.3, -2.0); scene.add(lampL);
     // popcorn bowl + kernels
-    const pbowl = mesh(new THREE.SphereGeometry(0.16, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat(0x3f7fd0, { r: 0.4, side: THREE.DoubleSide })); put(pbowl, 0.35, 1.13, -2.35); scene.add(pbowl);
+    const pbowl = mesh(new THREE.SphereGeometry(0.16, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat(0x3f7fd0, { r: 0.4, side: THREE.DoubleSide })); put(pbowl, 0.05, 1.13, -2.35); scene.add(pbowl);
     const PN = 90, pop = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.035, 1), mat(0xfff4d2, { r: 0.8 }), PN); pop.castShadow = true; scene.add(pop);
     const dmy = new THREE.Object3D(), R = rng(31), PV = [];
-    for (let i = 0; i < PN; i++) PV.push([(R() - 0.5) * 3.2, 2.2 + R() * 2.2, (R() - 0.2) * 2.4, R() * 0.25, 0.7 + R() * 0.8]);
+    for (let i = 0; i < PN; i++) PV.push([(R() - 0.5) * 3.2, 2.2 + R() * 2.2, (R() - 0.1) * 2.6, R() * 0.25, 0.7 + R() * 0.8]);
     // egg
-    const egg = sph(0.07, 0xf6efe0, { r: 0.5 }); egg.scale.set(1, 1.3, 1); put(egg, 0.9, 1.06, -2.35); scene.add(egg);
-    const cup = cyl(0.06, 0.045, 0.07, 0xffffff, { r: 0.4 }); put(cup, 0.9, 1.0, -2.35); scene.add(cup);
+    const egg = sph(0.07, 0xf6efe0, { r: 0.5 }); egg.scale.set(1, 1.3, 1); put(egg, 0.55, 1.06, -2.35); scene.add(egg);
+    const cup = cyl(0.06, 0.045, 0.07, 0xffffff, { r: 0.4 }); put(cup, 0.55, 1.0, -2.35); scene.add(cup);
     const EN = 40, splat = new THREE.InstancedMesh(new THREE.SphereGeometry(0.03, 8, 6), mat(0xffffff, { r: 0.3 }), EN); scene.add(splat);
     const EV = []; for (let i = 0; i < EN; i++) EV.push([1.2 + R() * 2.4, 1.0 + R() * 1.8, 0.6 + R() * 1.8, i % 3 ? 0xf5c030 : 0xffffff]);
     for (let i = 0; i < EN; i++) splat.setColorAt(i, new THREE.Color(EV[i][3]));
@@ -713,7 +713,7 @@ const SETS = {
         if (p > 0) {
           for (let i = 0; i < PN; i++) {
             const [vx, vy, vz, d, sp] = PV[i]; const u = Math.max(0, p * 1.6 - d) * sp;
-            const x = 0.35 + vx * u, z = -2.35 + vz * u; let y = 1.15 + vy * u - 4.9 * u * u;
+            const x = 0.05 + vx * u, z = -2.35 + vz * u; let y = 1.15 + vy * u - 4.9 * u * u;
             const floorY = (Math.abs(x) < 2.1 && z < -2.1 && z > -3.0) ? 1.0 : 0.035;
             if (y < floorY) y = floorY;
             dmy.position.set(x, y, z); dmy.rotation.set(i, u * 6, i * 2); dmy.scale.setScalar(u > 0 ? 1 : 0.0001); dmy.updateMatrix(); pop.setMatrixAt(i, dmy.matrix);
@@ -723,7 +723,7 @@ const SETS = {
         const e = s.egg ?? 0; egg.visible = e <= 0.02; cup.visible = s.cup ?? true; splat.visible = e > 0.02;
         if (e > 0.02) {
           for (let i = 0; i < EN; i++) { const [vx, vy, vz] = EV[i]; const u = Math.min(e, 1) * 0.55;
-            dmy.position.set(0.9 + vx * u * (0.6 + (i % 5) * 0.1), 1.06 + vy * u - 2.0 * u * u, -2.35 + vz * u); dmy.rotation.set(0, 0, 0); dmy.scale.setScalar(1 + (i % 4) * 0.4); dmy.updateMatrix(); splat.setMatrixAt(i, dmy.matrix); }
+            dmy.position.set(0.55 + vx * u * (0.6 + (i % 5) * 0.1), 1.06 + vy * u - 2.0 * u * u, -2.35 + vz * u); dmy.rotation.set(0, 0, 0); dmy.scale.setScalar(1 + (i % 4) * 0.4); dmy.updateMatrix(); splat.setMatrixAt(i, dmy.matrix); }
           splat.instanceMatrix.needsUpdate = true;
         }
         rr.visible = !!s.radarange; mag.visible = s.mag ?? true;
