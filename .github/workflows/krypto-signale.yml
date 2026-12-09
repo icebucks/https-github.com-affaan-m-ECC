@@ -1,0 +1,51 @@
+name: Krypto-Signale
+
+# Prüft jede Stunde kurz nach Kerzenschluss die Charts und schickt neue Signale per Telegram.
+# Einmal am Tag (ca. 8:30 Uhr deutscher Zeit) kommt zusätzlich eine Marktübersicht.
+on:
+  schedule:
+    - cron: "4 * * * *"
+    - cron: "31 7 * * *"
+  workflow_dispatch:
+
+concurrency: krypto-signalbot
+
+jobs:
+  signale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: krypto-signalbot
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: krypto-signalbot/requirements.txt
+      - run: pip install -r requirements.txt
+
+      # Der Bot merkt sich zwischen den Läufen, welche Signale schon gesendet wurden
+      - uses: actions/cache/restore@v4
+        with:
+          path: krypto-signalbot/state.json
+          key: signalbot-state-${{ github.run_id }}
+          restore-keys: signalbot-state-
+
+      - name: Marktübersicht senden
+        if: github.event.schedule == '31 7 * * *' || github.event_name == 'workflow_dispatch'
+        run: python signalbot.py --status --senden
+
+      - name: Signale prüfen
+        if: github.event.schedule != '31 7 * * *'
+        run: python signalbot.py
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: krypto-signalbot/state.json
+          key: signalbot-state-${{ github.run_id }}
