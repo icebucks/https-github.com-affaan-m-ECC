@@ -490,7 +490,7 @@ const SETS = {
     for (let i = -3; i <= 3; i++) add(scene, put(rbox(0.25, 7, 0.25, 0x7a8696, { m: 0.5, r: 0.4 }), i * 2.6 + 1.3, 3.5, -7.7));
     const sign = new THREE.Group(); put(sign, 0, 5.9, -7.6); scene.add(sign);
     add(sign, rbox(5.2, 1.2, 0.15, 0xd9473e, { rad: 0.08 }));
-    add(sign, put(plane(4.9, 1.0, mat(0xffffff, { map: TEX.label("SEALED AIR", "#d9473e", "#ffffff"), r: 0.6 })), 0, 0, 0.08));
+    const signFace = add(sign, put(plane(4.9, 1.0, mat(0xffffff, { map: TEX.label("SEALED AIR", "#d9473e", "#ffffff"), r: 0.6 })), 0, 0, 0.08)); let signTxt = "SEALED AIR";
     const rolls = []; const r = rng(12);
     for (let i = 0; i < 30; i++) {
       const rl = bubbleRoll(0.32, 1.5); const row = Math.floor(i / 10), col = i % 10;
@@ -504,6 +504,7 @@ const SETS = {
       update(s) {
         rolls.forEach((x, i) => (x.visible = i < (s.rolls ?? 30)));
         const k = s.sign ?? 1; sign.scale.set(Math.max(0.001, k), Math.max(0.001, k), 1);
+        if (s.label && s.label !== signTxt) { signTxt = s.label; signFace.material.map = TEX.label(s.label, "#d9473e", "#ffffff"); signFace.material.needsUpdate = true; }
         boxes.forEach((b, i) => { const x = ((i * 1.2 + (s.t ?? 0) * 0.8) % 8.4) - 4.2; put(b, x, 0.91, -2.2); });
       },
     };
@@ -654,6 +655,105 @@ const SETS = {
         }
       },
     };
+  },
+
+  lab(scene) {
+    scene.background = new THREE.Color(0xc9d2d8);
+    lights(scene, { sun: [-4, 7, 4], target: [0, 0, -2], sunI: 2.3, hemi: 0.9, env: 0.55 });
+    const fl = plane(16, 14, mat(0xffffff, { map: TEX.concrete("#9ea3a0", [5, 5]), r: 0.85 })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    const wm = mat(0xffffff, { map: TEX.blocks("#b9c2b4", [4, 2]), r: 0.9 });
+    add(scene, put(mesh(new THREE.BoxGeometry(16, 4.6, 0.2), wm), 0, 2.3, -3.4));
+    add(scene, put(mesh(new THREE.BoxGeometry(0.2, 4.6, 12), wm), -4.4, 2.3, 1.0));
+    const warn = plane(0.9, 0.45, mat(0xffffff, { map: TEX.label("DANGER  HIGH VOLTAGE", "#f0c03a", "#222222", 1024, 512, "bold 92px Arial"), r: 0.7 })); put(warn, 1.9, 2.3, -3.29); scene.add(warn);
+    const cal = plane(0.55, 0.69, mat(0xffffff, { map: TEX.calendar("1945"), r: 0.8 })); put(cal, -1.7, 2.1, -3.29); scene.add(cal);
+    // bench
+    const top = rbox(4.2, 0.1, 0.9, 0xffffff, { material: mat(0xffffff, { map: TEX.planks("#8d6440", [2, 1]) }), rad: 0.02 }); put(top, 0, 0.92, -2.55); scene.add(top);
+    for (const x of [-2.0, 2.0]) for (const z of [-2.9, -2.2]) add(scene, put(rbox(0.08, 0.9, 0.08, 0x4b4f55, { m: 0.5 }), x, 0.45, z));
+    // oscilloscopes / radio boxes
+    for (const [x, w, h] of [[-1.7, 0.6, 0.45], [1.6, 0.7, 0.55]]) {
+      add(scene, put(rbox(w, h, 0.45, 0x5d6b5a, { r: 0.6, rad: 0.03 }), x, 0.97 + h / 2, -2.75));
+      add(scene, put(cyl(0.12, 0.12, 0.02, 0x7fe08a, { material: mat(0x2c4a30, { e: 0x5fd070, ei: 0.8 }) }), x - w * 0.2, 0.97 + h / 2, -2.52, 0, Math.PI / 2));
+      for (let k = 0; k < 3; k++) add(scene, put(cyl(0.03, 0.03, 0.03, 0xdddddd, { m: 0.6 }), x + w * 0.15 + k * 0.08, 0.97 + h * 0.3, -2.52, 0, Math.PI / 2));
+    }
+    // radar dish
+    const dish = new THREE.Group(); put(dish, 3.1, 0, -2.6, -0.5); scene.add(dish);
+    add(dish, put(cyl(0.04, 0.04, 1.7, 0x6b7482, { m: 0.6 }), 0, 0.85, 0));
+    const bowl = mesh(new THREE.SphereGeometry(0.75, 32, 16, 0, Math.PI * 2, 0, 0.9), mat(0xc5ccd6, { m: 0.6, r: 0.3, side: THREE.DoubleSide })); put(bowl, 0, 1.9, 0, 0, Math.PI / 2 + 0.3); dish.add(bowl);
+    // magnetron
+    const mag = new THREE.Group(); put(mag, -0.55, 0.97, -2.45, 0.35); scene.add(mag);
+    const core = rbox(0.32, 0.3, 0.32, 0xc87533, { m: 0.85, r: 0.3, rad: 0.02 }); core.position.y = 0.17; mag.add(core);
+    for (let k = 0; k < 7; k++) add(mag, put(rbox(0.46, 0.012, 0.46, 0xd9894a, { m: 0.85, r: 0.3, rad: 0.004 }), 0, 0.05 + k * 0.04, 0));
+    const horse = mesh(new THREE.TorusGeometry(0.22, 0.06, 12, 32, Math.PI), mat(0xd23a32, { r: 0.4 })); put(horse, 0, 0.17, 0, 0, 0, -Math.PI / 2); mag.add(horse);
+    const horn = mesh(new THREE.CylinderGeometry(0.05, 0.14, 0.32, 4, 1, true), mat(0xb0b6bf, { m: 0.8, r: 0.3, side: THREE.DoubleSide })); put(horn, 0, 0.17, 0.3, Math.PI / 4, Math.PI / 2); mag.add(horn);
+    const glow = sph(0.09, 0xff9a4a, { material: basic(0xffa25a, { t: true, o: 0.0 }), cast: false }); put(glow, 0, 0.17, 0.45); mag.add(glow);
+    const lampL = new THREE.PointLight(0xff8a40, 0, 3, 1.6); lampL.position.set(-0.55, 1.3, -2.0); scene.add(lampL);
+    // popcorn bowl + kernels
+    const pbowl = mesh(new THREE.SphereGeometry(0.16, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat(0x3f7fd0, { r: 0.4, side: THREE.DoubleSide })); put(pbowl, 0.35, 1.13, -2.35); scene.add(pbowl);
+    const PN = 90, pop = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.035, 1), mat(0xfff4d2, { r: 0.8 }), PN); pop.castShadow = true; scene.add(pop);
+    const dmy = new THREE.Object3D(), R = rng(31), PV = [];
+    for (let i = 0; i < PN; i++) PV.push([(R() - 0.5) * 3.2, 2.2 + R() * 2.2, (R() - 0.2) * 2.4, R() * 0.25, 0.7 + R() * 0.8]);
+    // egg
+    const egg = sph(0.07, 0xf6efe0, { r: 0.5 }); egg.scale.set(1, 1.3, 1); put(egg, 0.9, 1.06, -2.35); scene.add(egg);
+    const cup = cyl(0.06, 0.045, 0.07, 0xffffff, { r: 0.4 }); put(cup, 0.9, 1.0, -2.35); scene.add(cup);
+    const EN = 40, splat = new THREE.InstancedMesh(new THREE.SphereGeometry(0.03, 8, 6), mat(0xffffff, { r: 0.3 }), EN); scene.add(splat);
+    const EV = []; for (let i = 0; i < EN; i++) EV.push([1.2 + R() * 2.4, 1.0 + R() * 1.8, 0.6 + R() * 1.8, i % 3 ? 0xf5c030 : 0xffffff]);
+    for (let i = 0; i < EN; i++) splat.setColorAt(i, new THREE.Color(EV[i][3]));
+    // radarange
+    const rr = new THREE.Group(); put(rr, -2.6, 0, -2.2, 0.25); scene.add(rr);
+    add(rr, put(rbox(1.0, 1.8, 0.75, 0xd9dde2, { m: 0.3, r: 0.4, rad: 0.04 }), 0, 0.9, 0));
+    add(rr, put(rbox(0.7, 0.45, 0.04, 0x2d3444, { rad: 0.02 }), 0, 1.15, 0.39));
+    add(rr, put(plane(0.8, 0.2, mat(0xffffff, { map: TEX.label("RADARANGE", "#2a62c9", "#ffffff"), r: 0.6 })), 0, 1.6, 0.38));
+    for (let k = 0; k < 4; k++) add(rr, put(cyl(0.035, 0.035, 0.03, 0xe6e6e6, { m: 0.6 }), -0.25 + k * 0.17, 0.75, 0.39, 0, Math.PI / 2));
+    add(rr, put(rbox(0.85, 0.3, 0.03, 0x9aa4b2, { rad: 0.01 }), 0, 0.3, 0.38));
+    return {
+      update(s) {
+        const t = s.t ?? 0, on = s.on ?? 0;
+        glow.material.opacity = on * (0.45 + 0.25 * Math.sin(t * 20)); lampL.intensity = on * 5;
+        const p = s.pop ?? 0; pop.visible = p > 0;
+        if (p > 0) {
+          for (let i = 0; i < PN; i++) {
+            const [vx, vy, vz, d, sp] = PV[i]; const u = Math.max(0, p * 1.6 - d) * sp;
+            const x = 0.35 + vx * u, z = -2.35 + vz * u; let y = 1.15 + vy * u - 4.9 * u * u;
+            const floorY = (Math.abs(x) < 2.1 && z < -2.1 && z > -3.0) ? 1.0 : 0.035;
+            if (y < floorY) y = floorY;
+            dmy.position.set(x, y, z); dmy.rotation.set(i, u * 6, i * 2); dmy.scale.setScalar(u > 0 ? 1 : 0.0001); dmy.updateMatrix(); pop.setMatrixAt(i, dmy.matrix);
+          }
+          pop.instanceMatrix.needsUpdate = true;
+        }
+        const e = s.egg ?? 0; egg.visible = e <= 0.02; cup.visible = s.cup ?? true; splat.visible = e > 0.02;
+        if (e > 0.02) {
+          for (let i = 0; i < EN; i++) { const [vx, vy, vz] = EV[i]; const u = Math.min(e, 1) * 0.55;
+            dmy.position.set(0.9 + vx * u * (0.6 + (i % 5) * 0.1), 1.06 + vy * u - 2.0 * u * u, -2.35 + vz * u); dmy.rotation.set(0, 0, 0); dmy.scale.setScalar(1 + (i % 4) * 0.4); dmy.updateMatrix(); splat.setMatrixAt(i, dmy.matrix); }
+          splat.instanceMatrix.needsUpdate = true;
+        }
+        rr.visible = !!s.radarange; mag.visible = s.mag ?? true;
+      },
+    };
+  },
+
+  kitchen(scene) {
+    scene.background = new THREE.Color(0xf2ece2);
+    lights(scene, { sun: [-3, 6, 5], target: [0, 0, -2], sunI: 2.2, hemi: 1.0, env: 0.7 });
+    const fl = plane(16, 14, mat(0xffffff, { map: TEX.tiles("#f1ede6", "#d9d2c6", [8, 7]), r: 0.4 })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    const tiles = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#d8ebe6"; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(255,255,255,0.9)"; g.lineWidth = 6; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(0, i * h / 4); g.lineTo(w, i * h / 4); g.moveTo(i * w / 4 + (i % 2) * 0, 0); g.lineTo(i * w / 4, h); g.stroke(); } }, [6, 3]);
+    add(scene, put(mesh(new THREE.BoxGeometry(16, 4.4, 0.2), mat(0xffffff, { map: tiles, r: 0.5 })), 0, 2.2, -3.2));
+    const cab = 0x5f8fa8, wood = mat(0xffffff, { map: TEX.planks("#e3c79e", [2, 1]), r: 0.5 });
+    add(scene, put(rbox(7, 0.9, 0.7, cab, { rad: 0.03, r: 0.5 }), 0, 0.45, -2.75));
+    add(scene, put(rbox(7.1, 0.06, 0.75, 0, { material: wood, rad: 0.01 }), 0, 0.93, -2.72));
+    for (let i = -3; i <= 3; i++) add(scene, put(rbox(0.25, 0.03, 0.02, 0xd8dde3, { m: 0.8 }), i * 0.95, 0.72, -2.39));
+    add(scene, put(rbox(7, 0.75, 0.45, cab, { rad: 0.03, r: 0.5 }), 0, 2.75, -2.95));
+    const fr = rbox(0.9, 2.1, 0.75, 0xe6e9ee, { m: 0.4, r: 0.3, rad: 0.05 }); put(fr, 3.0, 1.05, -2.7); scene.add(fr);
+    // microwave
+    const mw = new THREE.Group(); put(mw, 0, 0.96, -2.65); scene.add(mw);
+    add(mw, put(rbox(0.72, 0.42, 0.45, 0x2b2f36, { m: 0.4, r: 0.4, rad: 0.03 }), 0, 0.21, 0));
+    const win = rbox(0.46, 0.3, 0.02, 0, { material: mat(0x10141a, { e: 0xffc96a, ei: 0, r: 0.1 }), rad: 0.015 }); put(win, -0.08, 0.21, 0.23); mw.add(win);
+    add(mw, put(rbox(0.13, 0.3, 0.02, 0x3d434c, { rad: 0.01 }), 0.26, 0.21, 0.23));
+    const disp = plane(0.09, 0.04, mat(0x103010, { e: 0x5fff7a, ei: 1.2 })); put(disp, 0.26, 0.31, 0.245); mw.add(disp);
+    const mlight = new THREE.PointLight(0xffc96a, 0, 2, 1.6); mlight.position.set(-0.08, 1.2, -2.3); scene.add(mlight);
+    const mug = cyl(0.06, 0.05, 0.12, 0xd9473e, { r: 0.4 }); put(mug, -1.0, 1.02, -2.6); scene.add(mug);
+    add(scene, put(plant(0.9), -2.6, 0.96, -2.75));
+    const bowl = cyl(0.16, 0.1, 0.09, 0xf2f2f2, { r: 0.3 }); put(bowl, 0.9, 1.01, -2.55); scene.add(bowl);
+    return { update(s) { const on = s.on ?? 0; win.material.emissiveIntensity = on * 0.9; mlight.intensity = on * 3; } };
   },
 
   globe(scene) {
