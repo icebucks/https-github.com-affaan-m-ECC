@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Krypto-Signalbot: analysiert Charts und schickt Kauf-/Verkaufssignale per Telegram.
+"""Krypto-Signalbot: analysiert Charts und schickt Kauf-/Verkaufssignale per Signal (oder Telegram).
 
 Er handelt NICHT selbst – du entscheidest und kaufst/verkaufst selbst auf Revolut X.
 
   python signalbot.py               einmal prüfen, neue Signale senden (für GitHub Actions / cron)
   python signalbot.py --dauerlauf   läuft ständig weiter und prüft alle 5 Minuten (eigener PC/Server)
-  python signalbot.py --status      Marktübersicht anzeigen (mit --senden auch per Telegram)
-  python signalbot.py --test        Testnachricht an Telegram schicken
+  python signalbot.py --status      Marktübersicht anzeigen (mit --senden auch per Signal/Telegram)
+  python signalbot.py --test        Testnachricht an Signal/Telegram schicken
 """
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ import argparse
 import html
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -88,10 +89,35 @@ def nachricht(ev: dict, coin: str, w: str, p: dict) -> str:
     return "\n".join(zeilen)
 
 
-def telegram(text: str) -> bool:
+def als_klartext(text: str) -> str:
+    """HTML der Nachricht in reinen Text umwandeln (für Signal und das Terminal)."""
+    text = re.sub(r'<a href="([^"]+)">([^<]+)</a>', r"\2: \1", text)
+    return html.unescape(re.sub(r"</?(b|i)>", "", text))
+
+
+def signal_messenger(text: str) -> bool | None:
+    """Über CallMeBot an die eigene Signal-Nummer senden. None = nicht eingerichtet."""
+    nummer, schluessel = os.environ.get("SIGNAL_PHONE"), os.environ.get("SIGNAL_APIKEY")
+    if not nummer or not schluessel:
+        return None
+    r = requests.get(
+        "https://signal.callmebot.com/signal/send.php",
+        params={"phone": nummer.replace(" ", ""), "apikey": schluessel, "text": als_klartext(text)},
+        timeout=30,
+    )
+    ok = r.ok and "ERROR" not in r.text.upper()
+    if not ok:
+        fehler = re.sub(r"<[^>]+>", " ", r.text)
+        print(f"Signal-Fehler {r.status_code}: {' '.join(fehler.split())[:200]}", file=sys.stderr)
+    time.sleep(3)  # CallMeBot nicht mit vielen Nachrichten auf einmal überfluten
+    return ok
+
+
+def telegram(text: str) -> bool | None:
+    """An Telegram senden. None = nicht eingerichtet."""
     token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     if not token or not chat:
-        return False
+        return None
     r = requests.post(
         f"https://api.telegram.org/bot{token}/sendMessage",
         json={"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True},
@@ -102,9 +128,15 @@ def telegram(text: str) -> bool:
     return r.ok
 
 
-def senden(text: str) -> None:
-    print(text.replace("<b>", "").replace("</b>", "").replace("<i>", "").replace("</i>", ""), "\n")
-    telegram(text)
+def eingerichtet() -> bool:
+    return bool(os.environ.get("SIGNAL_APIKEY") or os.environ.get("TELEGRAM_BOT_TOKEN"))
+
+
+def senden(text: str) -> bool:
+    """Gibt die Nachricht aus und schickt sie an alle eingerichteten Messenger."""
+    print(als_klartext(text), "\n")
+    ergebnisse = [r for r in (signal_messenger(text), telegram(text)) if r is not None]
+    return bool(ergebnisse) and all(ergebnisse)
 
 
 # ---------------------------------------------------------------- Zustand
@@ -177,19 +209,19 @@ def status(cfg: dict, state: dict) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--status", action="store_true", help="Marktübersicht anzeigen")
-    ap.add_argument("--senden", action="store_true", help="mit --status: Übersicht auch per Telegram senden")
-    ap.add_argument("--test", action="store_true", help="Testnachricht an Telegram")
+    ap.add_argument("--senden", action="store_true", help="mit --status: Übersicht auch per Signal/Telegram senden")
+    ap.add_argument("--test", action="store_true", help="Testnachricht an Signal/Telegram")
     ap.add_argument("--dauerlauf", action="store_true", help="ständig laufen, alle --intervall Sekunden prüfen")
     ap.add_argument("--intervall", type=int, default=300)
     args = ap.parse_args()
 
     cfg = lade_config()
-    if not os.environ.get("TELEGRAM_BOT_TOKEN"):
-        print("Hinweis: TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID fehlen – Signale werden nur hier angezeigt.\n")
+    if not eingerichtet():
+        print("Hinweis: SIGNAL_PHONE/SIGNAL_APIKEY (oder Telegram) fehlen – Signale werden nur hier angezeigt.\n")
 
     if args.test:
-        ok = telegram("✅ Dein Krypto-Signalbot ist verbunden. Signale kommen ab jetzt hier an.")
-        print("Testnachricht gesendet." if ok else "Senden fehlgeschlagen – Token und Chat-ID prüfen.")
+        ok = senden("✅ Dein Krypto-Signalbot ist verbunden. Signale kommen ab jetzt hier an.")
+        print("Testnachricht gesendet." if ok else "Senden fehlgeschlagen – Nummer und API-Key prüfen.")
         sys.exit(0 if ok else 1)
 
     state = lade_state()
@@ -198,7 +230,7 @@ def main() -> None:
         if args.senden:
             senden(text)
         else:
-            print(text.replace("<b>", "").replace("</b>", ""))
+            print(als_klartext(text))
         return
 
     while True:

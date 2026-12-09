@@ -1,6 +1,6 @@
 # Krypto-Signalbot (für Revolut X)
 
-Der Bot analysiert die Charts und schickt dir **Kauf- und Verkaufssignale per Telegram**.
+Der Bot analysiert die Charts und schickt dir **Kauf- und Verkaufssignale per Signal-Messenger**.
 Er **handelt nicht selbst** und braucht keinen Zugang zu deinem Revolut-Konto.
 Du entscheidest und kaufst oder verkaufst selbst in Revolut X.
 
@@ -19,7 +19,7 @@ Auslöser: Ausbruch über das 20-Kerzen-Hoch
 Bestätigt (4/5): MACD-Momentum positiv, über EMA 200 (Aufwärtstrend), EMA 9 über EMA 21, Volumen 3,4× Durchschnitt
 Stop-Loss: 1.375 € (-1,8 %)
 Kursziel: 1.452 € (+3,6 %)
-Kerze geschlossen: 09.12.2026 16:00 · Chart
+Kerze geschlossen: 09.12.2026 16:00 · Chart: https://www.tradingview.com/chart/?symbol=KRAKEN:ETHEUR
 ```
 Nach einem Kaufsignal behält der Bot die Position im Blick und meldet sich mit 🔴 **VERKAUF**, 🛑 **STOP-LOSS erreicht** oder 🎯 **KURSZIEL erreicht**.
 Langfristig kommt zusätzlich 🟠 **VERKAUF-Warnung**, wenn der Trend kippt, auch wenn der Bot vorher kein Kaufsignal gemeldet hat (für Coins, die du schon hältst).
@@ -27,19 +27,24 @@ Jeden Morgen gegen 8:30 Uhr kommt außerdem eine 📊 **Marktübersicht** (Trend
 
 ## Einrichtung (ca. 10 Minuten)
 
-### 1. Telegram-Bot anlegen
-1. In Telegram **@BotFather** öffnen, `/newbot` senden, einen Namen vergeben.
-   Du bekommst einen **Token** (sieht aus wie `123456:ABC-...`).
-2. Deinem neuen Bot eine beliebige Nachricht schicken (z. B. „Hallo“).
-3. Im Browser `https://api.telegram.org/bot<TOKEN>/getUpdates` öffnen.
-   Unter `"chat":{"id": ...}` steht deine **Chat-ID**.
+### 1. Signal verbinden (kostenlos über CallMeBot)
+1. Die Nummer **+34 644 52 74 88** in deinen Handykontakten speichern (Name egal, z. B. „Krypto-Bot“).
+2. In **Signal** an diesen Kontakt genau diese Nachricht schicken:
+   `I allow callmebot to send me messages`
+3. Kurz darauf antwortet der Bot mit deinem persönlichen **API-Key** (eine Zahl).
+4. Test im Browser (Nummer mit Ländervorwahl, `+` als `%2B`):
+   `https://signal.callmebot.com/signal/send.php?phone=%2B49151...&apikey=DEINKEY&text=Test`
+   Wenn „Test“ in Signal ankommt, passt alles.
+
+Falls deine Nummer in Signal verborgen ist, schickt dir CallMeBot statt der Nummer eine **UUID** (z. B. `25a7d32b-0c51-...`). Die trägst du dann an Stelle der Telefonnummer ein.
+Anleitung von CallMeBot: https://www.callmebot.com/blog/free-api-signal-send-messages/
 
 ### 2. Automatisch laufen lassen mit GitHub Actions (kostenlos, kein eigener Rechner nötig)
 1. Im GitHub-Repo: **Settings → Secrets and variables → Actions → New repository secret**
-   - `TELEGRAM_BOT_TOKEN` = dein Token
-   - `TELEGRAM_CHAT_ID` = deine Chat-ID
+   - `SIGNAL_PHONE` = deine Handynummer mit Ländervorwahl, z. B. `+49151...` (oder die UUID)
+   - `SIGNAL_APIKEY` = der API-Key von CallMeBot
 2. Die Datei `.github/workflows/krypto-signale.yml` muss im **Standard-Branch** des Repos liegen, sonst startet GitHub die Zeitpläne nicht.
-3. Unter **Actions → Krypto-Signale → Run workflow** einmal von Hand starten. Dann sollte die Marktübersicht in Telegram ankommen.
+3. Unter **Actions → Krypto-Signale → Run workflow** einmal von Hand starten. Dann sollte die Marktübersicht in Signal ankommen.
 
 Danach prüft der Bot jede Stunde kurz nach Kerzenschluss. GitHub startet geplante Läufe manchmal 5–20 Minuten verspätet, für Stunden- und Tagessignale ist das unkritisch.
 
@@ -47,11 +52,14 @@ Danach prüft der Bot jede Stunde kurz nach Kerzenschluss. GitHub startet geplan
 ```bash
 cd krypto-signalbot
 pip install -r requirements.txt
-export TELEGRAM_BOT_TOKEN=...   TELEGRAM_CHAT_ID=...
+export SIGNAL_PHONE=+49151...   SIGNAL_APIKEY=...
 python signalbot.py --test        # Testnachricht
 python signalbot.py --status      # Marktübersicht im Terminal
 python signalbot.py --dauerlauf   # läuft ständig, prüft alle 5 Minuten
 ```
+
+### Lieber Telegram?
+Das geht auch: Bei @BotFather mit `/newbot` einen Bot anlegen, ihm eine Nachricht schicken, die Chat-ID unter `https://api.telegram.org/bot<TOKEN>/getUpdates` ablesen und die Secrets `TELEGRAM_BOT_TOKEN` und `TELEGRAM_CHAT_ID` anlegen. Sind beide Messenger eingerichtet, kommen die Signale in beiden an.
 
 ## Anpassen: `config.json`
 - `coins`: welche Coins beobachtet werden, z. B. `["BTC", "ETH", "SOL", "XRP", "ADA", "DOGE", "LINK"]`
