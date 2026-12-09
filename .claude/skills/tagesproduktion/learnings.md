@@ -64,3 +64,14 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
 - **Warum:** Erklärfolgen (Designgründe) brauchen Nahaufnahmen von Objekten und eine Mechanik-Visualisierung. Diese Sets lassen sich wiederverwenden (z. B. Vorhängeschloss-Loch, Münzrand).
 - **Messen:** Bauzeit #2 ≈ 1 Lauf, 2 Kontaktbögen. Bei #3 prüfen, ob ein vorhandenes Set reicht.
 - **Kadrage-Regel:** Bei 9:16 und fov 50 ist das Bild auf 4 m Abstand nur ±1,1 m breit. Nebenfiguren stehen deshalb bei |x| ≤ 0,9, sonst sind sie aus dem Bild (passiert bei #1 und #2 im ersten Kontaktbogen).
+
+## 09.12.2026 – Story-Kanal #3: Requisiten, die Figuren halten
+- **Was:**
+  - Der $2-Schein wird mit beiden Händen vor der Brust gehalten (Hände an den Schein-Kanten), nicht an einer Hand.
+  - Wichtige Requisiten stehen auf dem Tisch **zwischen** den Figuren (x −0,55…0,55), nicht hinter ihnen.
+- **Warum:** Im ersten Kontaktbogen von #3 waren drei Fehler zu sehen:
+  - Ein Schein an der rechten Hand ragte in Großaufnahmen aus dem Bild.
+  - Ein Schein verdeckte das Gesicht.
+  - Eine Figur vor dem Tisch verdeckte das Ei. Grund: 2D-Figuren liegen immer über dem 3D-Bild.
+- **Messen:** Kein Requisit im ersten Kontaktbogen abgeschnitten oder verdeckt.
+- **Schon bewährt:** Die neuen Sets `lab` und `kitchen` sind wiederverwendbar (Erfinder-Geschichten mit Labor bzw. Alltagsgegenstände).
