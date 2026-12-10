@@ -63,6 +63,18 @@ class Cooldown(_Strict):
     stop_for_day_after_losses: int = Field(ge=1)
 
 
+class StopLoss(_Strict):
+    min_pct: Decimal = Field(ge=hl.MIN_STOP_LOSS_PCT, le=hl.MAX_STOP_LOSS_PCT)
+    max_pct: Decimal = Field(ge=hl.MIN_STOP_LOSS_PCT, le=hl.MAX_STOP_LOSS_PCT)
+    method: Literal["atr", "fixed"] = "atr"
+
+    @model_validator(mode="after")
+    def _ordered(self) -> StopLoss:
+        if self.min_pct > self.max_pct:
+            raise ValueError("stop_loss.min_pct darf nicht größer als max_pct sein")
+        return self
+
+
 class Execution(_Strict):
     max_slippage_bps: int = Field(gt=0, le=hl.MAX_SLIPPAGE_BPS)
     max_price_impact_pct: Decimal = Field(gt=0, le=hl.MAX_PRICE_IMPACT_PCT)
@@ -89,6 +101,7 @@ class RiskConfig(_Strict):
     max_total_invested_pct: Decimal = Field(gt=0, le=hl.MAX_TOTAL_INVESTED_PCT)
     max_per_coin_pct: Decimal = Field(gt=0, le=hl.MAX_PER_COIN_PCT)
     min_reward_risk_ratio: Decimal = Field(ge=hl.MIN_REWARD_RISK_RATIO)
+    stop_loss: StopLoss
     cooldown: Cooldown
     execution: Execution
     security: Security

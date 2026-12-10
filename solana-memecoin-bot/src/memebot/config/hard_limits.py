@@ -25,11 +25,13 @@ MAX_PRICE_IMPACT_PCT: Final = Decimal("2.0")
 MAX_ROUNDTRIP_LOSS_PCT: Final = Decimal("10.0")
 MAX_SECURITY_RISK_SCORE: Final = 10
 MAX_NEW_TX_PER_INTENT: Final = 3
+MAX_STOP_LOSS_PCT: Final = Decimal("30")      # weitester zulässiger Stop-Abstand
 
 # Untergrenzen (Konfiguration muss >= sein)
 MIN_REWARD_RISK_RATIO: Final = Decimal("1.5")
 MIN_DATA_QUALITY: Final = Decimal("0.7")
 MIN_INDEPENDENT_SECURITY_SOURCES: Final = 2
+MIN_STOP_LOSS_PCT: Final = Decimal("3")        # engere Stops sind bei Memecoins reines Rauschen
 
 # Feste Regeln ohne Schalter
 AVERAGING_DOWN_ALLOWED: Final = False          # keine Nachkäufe in Verlustpositionen

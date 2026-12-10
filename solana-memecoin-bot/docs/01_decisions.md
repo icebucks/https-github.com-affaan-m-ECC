@@ -14,6 +14,7 @@ Dieses Dokument ergänzt `00_phase1_plan.md`. Wo sich die beiden widersprechen, 
 | E6 | **Kostenrahmen 0 €**: nur kostenlose API-Tarife, kein Server |
 | E8 | **Kein Server.** Der Bot ist eine **Windows-Desktop-Anwendung** (siehe unten). |
 | E10 | Beim Beenden gilt **Option A**: „Sauber beenden“ |
+| E11 | **Stop-Loss −15 % bis −20 %**: initial anhand der Volatilität (ATR), begrenzt auf diesen Bereich (`risk.yaml → stop_loss`). Feste Code-Grenze: 3–30 %. Bei 2,50 € Maximalrisiko und ca. 3 % Round-Trip-Kosten ergibt das Positionen von ca. **10,90 € (−20 %) bis 13,90 € (−15 %)**. |
 
 Offen: E7 (Netzwerkzugriff dieser Cloud-Umgebung für Integrationstests) und E9 (Prototyp `memecoin-trader/` löschen).
 

@@ -11,6 +11,13 @@ max_total_invested_pct: 60
 max_per_coin_pct: 10
 min_reward_risk_ratio: 2.0       # erwarteter Nettoertrag / Nettorisiko nach allen Kosten
 
+# Initialer Stop-Loss: wird anhand der Volatilität (ATR) berechnet und auf diesen Bereich begrenzt.
+# Achtung: Ein Stop ist keine Garantie – bei Slippage oder fehlender Liquidität kann der Verlust höher sein.
+stop_loss:
+  min_pct: 15                    # engster erlaubter Stop (-15 %)
+  max_pct: 20                    # weitester erlaubter Stop (-20 %)
+  method: atr                    # atr = volatilitätsbasiert innerhalb [min_pct, max_pct]; fixed = immer max_pct
+
 cooldown:
   after_consecutive_losses: 2
   pause_min: 60

@@ -91,3 +91,23 @@ def test_profitability_gate_cannot_drop_oos_requirement(config_dir: Path) -> Non
     _patch(config_dir, "strategies.yaml", "profitability_gate.require_positive_oos_expectancy", False)
     with pytest.raises(ConfigError):
         load_config(config_dir)
+
+
+def test_stop_loss_range(config_dir: Path) -> None:
+    sl = load_config(config_dir).risk.stop_loss
+    assert (sl.min_pct, sl.max_pct, sl.method) == (15, 20, "atr")
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("stop_loss.min_pct", 25),   # min > max
+        ("stop_loss.max_pct", 40),   # > feste Grenze 30 %
+        ("stop_loss.min_pct", 1),    # < feste Grenze 3 %
+        ("stop_loss.method", "keiner"),
+    ],
+)
+def test_invalid_stop_loss_is_rejected(config_dir: Path, key: str, value: object) -> None:
+    _patch(config_dir, "risk.yaml", key, value)
+    with pytest.raises(ConfigError):
+        load_config(config_dir)
