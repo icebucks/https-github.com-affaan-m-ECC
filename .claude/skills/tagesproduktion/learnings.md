@@ -75,3 +75,11 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
   - Eine Figur vor dem Tisch verdeckte das Ei. Grund: 2D-Figuren liegen immer über dem 3D-Bild.
 - **Messen:** Kein Requisit im ersten Kontaktbogen abgeschnitten oder verdeckt.
 - **Schon bewährt:** Die neuen Sets `lab` und `kitchen` sind wiederverwendbar (Erfinder-Geschichten mit Labor bzw. Alltagsgegenstände).
+
+## 10.12.2026 – Story-Kanal #4: Schildtexturen und Themenwahl
+- **Was:**
+  - Canvas-Texturen auf Zylinder-Deckflächen (Schilder) brauchen eine Texturdrehung: Kreis und Achteck π/2, Raute −π/4.
+  - Beim Achteck `thetaStart = π/8` setzen, nicht das Mesh drehen.
+  - Themen nur mit belastbaren Quellen (Behörde, Patent, Fachmagazin). Das Vorhängeschloss-Loch wurde verworfen, weil es nur Blogquellen gab. Stattdessen kam das Stoppschild (FHWA-MUTCD-Geschichte).
+- **Warum:** Im ersten Kontaktbogen stand „STOP“ um 90° gedreht. Außerdem verdeckten Köpfe die Schilder, weil 2D-Figuren immer über dem 3D-Bild liegen. Lösung: Kamera höher, Figuren seitlich und weiter vorn.
+- **Messen:** Ab #5 im ersten Kontaktbogen keine gedrehten oder verdeckten Schildtexte.

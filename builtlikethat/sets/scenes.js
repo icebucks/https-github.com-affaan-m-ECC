@@ -756,6 +756,91 @@ const SETS = {
     return { update(s) { const on = s.on ?? 0; win.material.emissiveIntensity = on * 0.9; mlight.intensity = on * 3; } };
   },
 
+  crossroad(scene) {
+    scene.background = new THREE.Color(0x9fcaf0);
+    lights(scene, { sun: [5, 9, 6], target: [0, 0, -1], sunI: 2.7, hemi: 0.95, env: 0.55, box: 12 });
+    backdrop(scene, TEX.sky(), -40, 160, 70, 14);
+    const grass = plane(80, 80, mat(0x86bf64, { r: 1 })); put(grass, 0, -0.01, -10, 0, -Math.PI / 2); scene.add(grass);
+    const asph = (w, h) => mat(0xffffff, { map: TEX.concrete("#5d6168", [w / 3, h / 3]), r: 0.9 });
+    const ra = plane(80, 3.2, asph(80, 3.2)); put(ra, 0, 0.0, 0, 0, -Math.PI / 2); scene.add(ra);
+    const rb = plane(3.2, 80, asph(3.2, 80)); put(rb, 0, 0.002, -10, 0, -Math.PI / 2); scene.add(rb);
+    for (let i = -20; i <= 20; i++) if (Math.abs(i) > 1) {
+      add(scene, put(plane(0.9, 0.1, mat(0xf2e9c0)), i * 2, 0.005, 0, 0, -Math.PI / 2));
+      add(scene, put(plane(0.1, 0.9, mat(0xf2e9c0)), 0, 0.006, i * 2 - 10, 0, -Math.PI / 2));
+    }
+    add(scene, put(plane(1.6, 0.25, mat(0xf4f4f0)), 0.8, 0.007, 1.75, 0, -Math.PI / 2));   // stop line
+    for (const [x, z] of [[-5, -5], [5.5, -5.5], [-6, 4], [6, 4.5], [-10, -9], [10, -10], [-3.2, -12], [3.5, -14]]) {
+      add(scene, put(cyl(0.12, 0.16, 1.4, 0x7a5133), x, 0.7, z));
+      add(scene, put(sph(0.9 + Math.abs(x) % 3 * 0.15, 0x5fa452, { r: 0.9 }), x, 2.0, z));
+    }
+    const house = (x, z, c, ry) => { const g = new THREE.Group(); put(g, x, 0, z, ry); scene.add(g);
+      add(g, put(rbox(3.2, 2.4, 2.6, c, { rad: 0.05 }), 0, 1.2, 0)); const roof = mesh(new THREE.ConeGeometry(2.6, 1.4, 4), mat(0x8e4a3c)); put(roof, 0, 3.1, 0, Math.PI / 4); g.add(roof);
+      add(g, put(rbox(0.7, 1.2, 0.05, 0x6d462c), 0, 0.6, 1.31)); for (const dx of [-1, 1]) add(g, put(rbox(0.6, 0.6, 0.05, 0xa9d6f5, { r: 0.1 }), dx, 1.5, 1.31)); };
+    house(-6.5, -6.5, 0xf1e3c6, 0.2); house(6.8, -7.5, 0xd9e6f2, -0.2); house(-9, 5.5, 0xf2d6d0, 0.9);
+    // ---- signs
+    const metal = mat(0x9aa0a8, { m: 0.6, r: 0.4 });
+    const faceTex = (shape, bg, fg, txt, rot = 0) => { const T = canvasTex(512, 512, (g, w, h) => {
+      g.clearRect(0, 0, w, h); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+      g.strokeStyle = fg; g.lineWidth = 16;
+      if (shape === "oct") { g.beginPath(); for (let k = 0; k < 8; k++) { const a = Math.PI / 8 + k * Math.PI / 4; g.lineTo(w / 2 + Math.cos(a) * 225, h / 2 + Math.sin(a) * 225); } g.closePath(); g.stroke(); }
+      g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
+      if (txt === "RR") { g.lineWidth = 36; g.beginPath(); g.moveTo(110, 110); g.lineTo(402, 402); g.moveTo(402, 110); g.lineTo(110, 402); g.stroke(); g.font = "bold 120px Arial"; g.fillText("R", 120, 256); g.fillText("R", 392, 256); }
+      else if (txt === "!") { g.font = "bold 300px Arial"; g.fillText("!", 256, 270); }
+      else { g.font = `bold ${txt.length > 4 ? 110 : 160}px Arial`; g.fillText(txt, 256, 262); }
+    }, [1, 1]); T.center.set(0.5, 0.5); T.rotation = rot; return T; };
+    const signPost = (h = 2.1) => cyl(0.035, 0.035, h, 0x9aa0a8, { m: 0.6, r: 0.4 });
+    function octSign(scale = 1) {
+      const g = new THREE.Group();
+      add(g, put(signPost(), 0, 1.05, -0.04));
+      const yel = mat(0xffffff, { map: faceTex("oct", "#f2c230", "#1a1a1a", "STOP", Math.PI / 2), r: 0.5 });
+      const red = mat(0xffffff, { map: faceTex("oct", "#c8282c", "#ffffff", "STOP", Math.PI / 2), r: 0.45 });
+      const geo = new THREE.CylinderGeometry(0.42 * scale, 0.42 * scale, 0.03, 8, 1, false, Math.PI / 8);
+      const m = new THREE.Mesh(geo, [metal, yel, metal]); m.castShadow = true; m.receiveShadow = true;
+      put(m, 0, 2.0, 0, 0, Math.PI / 2, 0); m.rotation.set(Math.PI / 2, 0, 0); g.add(m);
+      g.userData.set = (red01) => { m.material[1] = red01 > 0.5 ? red : yel; };
+      return g;
+    }
+    function circleSign() { const g = new THREE.Group(); add(g, put(signPost(), 0, 1.05, -0.04));
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.03, 40), [metal, mat(0xffffff, { map: faceTex("c", "#f2c230", "#1a1a1a", "RR", Math.PI / 2), r: 0.5 }), metal]);
+      m.castShadow = true; m.rotation.set(Math.PI / 2, 0, 0); put(m, 0, 2.0, 0); m.rotation.set(Math.PI / 2, 0, 0); g.add(m); return g; }
+    function diamondSign() { const g = new THREE.Group(); add(g, put(signPost(), 0, 1.05, -0.04));
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.03), [metal, metal, metal, metal, mat(0xffffff, { map: faceTex("d", "#f2c230", "#1a1a1a", "!", -Math.PI / 4), r: 0.5 }), metal]);
+      m.castShadow = true; put(m, 0, 2.0, 0, 0, 0, Math.PI / 4); g.add(m); return g; }
+    function rectSign() { const g = new THREE.Group(); add(g, put(signPost(), 0, 1.05, -0.04));
+      const tx = canvasTex(1024, 384, (c2, w, h) => { c2.fillStyle = "#f4f4f0"; c2.fillRect(0, 0, w, h); c2.strokeStyle = "#1a1a1a"; c2.lineWidth = 20; c2.strokeRect(16, 16, w - 32, h - 32); c2.fillStyle = "#1a1a1a"; c2.font = "bold 170px Arial"; c2.textAlign = "center"; c2.textBaseline = "middle"; c2.fillText("MAIN ST", w / 2, h / 2 + 8); });
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.36, 0.03), [metal, metal, metal, metal, mat(0xffffff, { map: tx, r: 0.5 }), metal]);
+      m.castShadow = true; put(m, 0, 2.0, 0); g.add(m); return g; }
+    const stop = octSign(); put(stop, 2.05, 0, 2.1); scene.add(stop);
+    const lineup = new THREE.Group(); put(lineup, 10, 0, 0); scene.add(lineup);
+    const LU = [circleSign(), octSign(), diamondSign(), rectSign()];
+    LU.forEach((s, i) => { put(s, -1.7 + i * 1.13, 0, 0); lineup.add(s); });
+    const luGrass = plane(8, 4, mat(0x7fbc5e, { r: 1 })); put(luGrass, 0, 0.003, 0, 0, -Math.PI / 2); lineup.add(luGrass);
+    // ---- cars
+    function car(color, open) {
+      const g = new THREE.Group();
+      add(g, put(rbox(3.0, 0.55, 1.45, color, { r: 0.35, m: 0.25, rad: 0.12 }), 0, 0.62, 0));
+      add(g, put(rbox(1.1, 0.3, 1.25, color, { r: 0.35, m: 0.25, rad: 0.1 }), 0.95, 0.98, 0));
+      for (const z of [-0.78, 0.78]) add(g, put(rbox(1.0, 0.12, 0.25, 0x2b2b2b, { rad: 0.05 }), 0.95, 0.42, z));
+      if (open) { add(g, put(rbox(0.06, 0.4, 1.2, 0x9fd3f5, { material: mat(0x9fd3f5, { t: true, o: 0.5, r: 0.05 }) }), 0.3, 1.1, 0, 0, 0, 0.3)); add(g, put(rbox(0.5, 0.5, 1.2, 0x6d3a2a, { rad: 0.08 }), -0.55, 1.0, 0)); }
+      else { add(g, put(rbox(1.5, 0.6, 1.3, color, { r: 0.35, m: 0.25, rad: 0.12 }), -0.35, 1.2, 0)); add(g, put(rbox(1.3, 0.42, 1.32, 0x9fd3f5, { material: mat(0x2a3440, { r: 0.1, m: 0.3 }), rad: 0.08 }), -0.35, 1.22, 0)); }
+      for (const x of [-1.0, 1.0]) for (const z of [-0.72, 0.72]) { const w = cyl(0.36, 0.36, 0.24, 0x202228, { r: 0.9 }); put(w, x, 0.36, z, 0, Math.PI / 2); g.add(w); add(g, put(cyl(0.18, 0.18, 0.26, 0xd9dde3, { m: 0.8, r: 0.2 }), x, 0.36, z, 0, Math.PI / 2)); }
+      for (const z of [-0.5, 0.5]) add(g, put(sph(0.11, 0xfff3c4, { material: mat(0xfff3c4, { e: 0xfff0b0, ei: 0.8 }) }), 1.52, 0.75, z));
+      return g;
+    }
+    const gary = car(0xd9473e, true); scene.add(gary);
+    const other = car(0x3a73c9, false); scene.add(other);
+    return {
+      update(s) {
+        stop.userData.set(s.red ?? 0); stop.visible = s.stop ?? true;
+        LU[1].userData.set(s.red ?? 0);
+        // gary drives along road B toward -z (car faces -z), lane x=0.8
+        const gz = s.gary ?? 99; gary.visible = gz < 50; put(gary, 0.8, Math.abs(Math.sin((s.t ?? 0) * 18)) * 0.02 * (s.bump ?? 0), gz, Math.PI / 2);
+        gary.rotation.z = 0; gary.rotation.x = (s.brake ?? 0) * 0.06;
+        const ox = s.other ?? 99; other.visible = ox < 50; put(other, ox, 0, -0.8, Math.PI);
+      },
+    };
+  },
+
   globe(scene) {
     scene.background = new THREE.Color(0x232c58);
     const stars = new THREE.BufferGeometry(); const pts = []; const r = rng(5);
