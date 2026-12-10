@@ -63,6 +63,9 @@ def configure_logging(log_dir: Path | None = None, level: int = logging.INFO) ->
         log_dir.mkdir(parents=True, exist_ok=True)
         handlers.append(logging.FileHandler(log_dir / "memebot.log", encoding="utf-8"))
     logging.basicConfig(format="%(message)s", level=level, handlers=handlers, force=True)
+    # Jede einzelne HTTP-Anfrage zu protokollieren wäre reines Rauschen (eigene Health-Statistik).
+    for noisy in ("httpx", "httpcore", "websockets"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     structlog.configure(
         processors=[
             structlog.contextvars.merge_contextvars,

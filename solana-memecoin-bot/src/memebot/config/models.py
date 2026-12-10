@@ -48,12 +48,45 @@ class Paper(_Strict):
         return v
 
 
+class MinActivity(_Strict):
+    volume_h1_usd: float = Field(ge=0)
+    txns_h1: int = Field(ge=0)
+
+
+class MinFilter(_Strict):
+    min_liquidity_usd: float = Field(gt=0)
+    min_age_min: int = Field(ge=0)
+    quote_mints: tuple[str, ...] = Field(min_length=1)
+
+
+class Collapse(_Strict):
+    price_drop_from_peak_pct: float = Field(gt=0, le=100)
+    liquidity_drop_from_peak_pct: float = Field(gt=0, le=100)
+
+
+class Scanner(_Strict):
+    pumpportal_enabled: bool = True
+    geckoterminal_poll_sec: int = Field(ge=15)
+    dexscreener_profiles_poll_sec: int = Field(ge=15)
+    snapshot_interval_young_sec: int = Field(ge=15)
+    snapshot_interval_sec: int = Field(ge=30)
+    young_age_min: int = Field(ge=1)
+    max_tracked: int = Field(ge=1, le=2000)
+    min_activity: MinActivity
+    min_filter: MinFilter
+    sellability_test_eur: Decimal = Field(gt=0, le=hl.MAX_POSITION_EUR)
+    drop_after_inactive_min: int = Field(ge=5)
+    max_track_hours: int = Field(ge=1)
+    collapse: Collapse
+
+
 class TradingConfig(_Strict):
     mode: Literal["paper", "live"] = "paper"
     base_currency: Literal["EUR"] = "EUR"
     capital: Capital
     session: Session
     paper: Paper
+    scanner: Scanner
 
 
 # ---------------------------------------------------------------- risk.yaml

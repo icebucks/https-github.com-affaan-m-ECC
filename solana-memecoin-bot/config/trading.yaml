@@ -15,3 +15,28 @@ session:
 paper:
   simulated_latency_sec: [2, 6]
   simulated_tx_failure_rate: 0.05
+
+# Market Scanner (M3)
+scanner:
+  pumpportal_enabled: true          # neue pump.fun-Launches + Migrationen (WebSocket)
+  geckoterminal_poll_sec: 60        # neue Pools
+  dexscreener_profiles_poll_sec: 60 # neue Token-Profile
+  snapshot_interval_young_sec: 60   # Tokens jünger als young_age_min
+  snapshot_interval_sec: 300
+  young_age_min: 120
+  max_tracked: 300                  # Obergrenze gleichzeitig verfolgter Tokens
+  min_activity:                     # sonst nur registriert, nicht verfolgt
+    volume_h1_usd: 5000
+    txns_h1: 50
+  min_filter:                       # Aufnahme in die reguläre Analyse ("candidate")
+    min_liquidity_usd: 20000
+    min_age_min: 15
+    quote_mints:
+      - So11111111111111111111111111111111111111112   # SOL
+      - EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v  # USDC
+  sellability_test_eur: 12          # Jupiter-Hin- und Rück-Quote in dieser Größe
+  drop_after_inactive_min: 120      # kein Handel/Paar mehr -> nicht mehr verfolgen
+  max_track_hours: 72
+  collapse:                         # wird als Ereignis gespeichert (Survivorship-Daten)
+    price_drop_from_peak_pct: 90
+    liquidity_drop_from_peak_pct: 80

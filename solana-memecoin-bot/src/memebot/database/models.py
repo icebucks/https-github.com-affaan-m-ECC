@@ -85,3 +85,92 @@ class Incident(Base):
     message: Mapped[str] = mapped_column(Text)
     data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     acknowledged: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+# ---------------------------------------------------------------- M3: Scanner / Recorder
+TOKEN_STATUSES = ("launched", "discovered", "tracking", "candidate", "ignored", "dropped")
+
+
+class Token(Base):
+    __tablename__ = "tokens"
+
+    mint: Mapped[str] = mapped_column(String(64), primary_key=True)
+    symbol: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    name: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    first_source: Mapped[str] = mapped_column(String(32))
+    launch_source: Mapped[str | None] = mapped_column(String(32), nullable=True)  # pumpfun | …
+    status: Mapped[str] = mapped_column(String(16), index=True)
+    status_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status_changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    pair_created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_snapshot_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_active_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    peak_price_usd: Mapped[float | None] = mapped_column(nullable=True)
+    peak_liquidity_usd: Mapped[float | None] = mapped_column(nullable=True)
+    collapsed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    roundtrip_loss_pct: Mapped[float | None] = mapped_column(nullable=True)
+    sellability_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Pool(Base):
+    __tablename__ = "pools"
+
+    address: Mapped[str] = mapped_column(String(64), primary_key=True)
+    mint: Mapped[str] = mapped_column(String(64), index=True)
+    dex: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    quote_mint: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at_chain: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    source: Mapped[str] = mapped_column(String(32))
+
+
+class MarketSnapshot(Base):
+    __tablename__ = "market_snapshots"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    mint: Mapped[str] = mapped_column(String(64), index=True)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    source: Mapped[str] = mapped_column(String(32))
+    pair_address: Mapped[str] = mapped_column(String(64))
+    dex: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    price_usd: Mapped[float | None] = mapped_column(nullable=True)
+    price_native: Mapped[float | None] = mapped_column(nullable=True)
+    liquidity_usd: Mapped[float | None] = mapped_column(nullable=True)
+    market_cap_usd: Mapped[float | None] = mapped_column(nullable=True)
+    fdv_usd: Mapped[float | None] = mapped_column(nullable=True)
+    buys_m5: Mapped[int | None] = mapped_column(nullable=True)
+    sells_m5: Mapped[int | None] = mapped_column(nullable=True)
+    vol_m5: Mapped[float | None] = mapped_column(nullable=True)
+    chg_m5: Mapped[float | None] = mapped_column(nullable=True)
+    buys_h1: Mapped[int | None] = mapped_column(nullable=True)
+    sells_h1: Mapped[int | None] = mapped_column(nullable=True)
+    vol_h1: Mapped[float | None] = mapped_column(nullable=True)
+    chg_h1: Mapped[float | None] = mapped_column(nullable=True)
+    vol_h6: Mapped[float | None] = mapped_column(nullable=True)
+    chg_h6: Mapped[float | None] = mapped_column(nullable=True)
+    vol_h24: Mapped[float | None] = mapped_column(nullable=True)
+    chg_h24: Mapped[float | None] = mapped_column(nullable=True)
+    windows_distinct: Mapped[bool] = mapped_column(Boolean)
+    quality_flags: Mapped[list[str]] = mapped_column(JSON, default=list)
+
+
+class TokenEvent(Base):
+    __tablename__ = "token_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    mint: Mapped[str] = mapped_column(String(64), index=True)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    kind: Mapped[str] = mapped_column(String(32))
+    data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+
+
+class RecorderCycle(Base):
+    __tablename__ = "recorder_cycles"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    tokens_polled: Mapped[int] = mapped_column(Integer)
+    snapshots_written: Mapped[int] = mapped_column(Integer)
+    errors: Mapped[int] = mapped_column(Integer)
+    duration_ms: Mapped[int] = mapped_column(Integer)

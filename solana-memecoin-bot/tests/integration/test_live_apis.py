@@ -11,6 +11,7 @@ import os
 
 import pytest
 
+from memebot.app import AppContext
 from memebot.market_data.coingecko import CoinGecko
 from memebot.market_data.dexscreener import DexScreener
 from memebot.market_data.geckoterminal import GeckoTerminal
@@ -109,3 +110,24 @@ async def test_pumpportal_receives_new_token() -> None:
         raise AssertionError("Stream endete")
     mint = await asyncio.wait_for(first(), timeout=60)
     assert len(mint) >= 32
+
+
+async def test_scanner_cycle_against_real_apis(ctx: AppContext) -> None:
+    """Echte Quellen: neue Pools entdecken, einen Aufzeichnungszyklus fahren, Zyklus protokolliert."""
+    from sqlalchemy import func, select
+
+    from memebot.database.models import MarketSnapshot, RecorderCycle
+    from memebot.scanner.service import Scanner
+
+    dex, gecko, jup, cg = DexScreener(), GeckoTerminal(), Jupiter(), CoinGecko()
+    try:
+        sc = Scanner(ctx.config, ctx.sessions, pairs=dex, pools=gecko, quotes=jup, prices=cg)
+        assert await sc.poll_new_pools() > 0
+        res = await sc.record_cycle()
+        assert res.errors == 0 and res.snapshots_written > 0
+    finally:
+        for c in (dex, gecko, jup, cg):
+            await c.aclose()
+    async with ctx.sessions() as s:
+        assert (await s.execute(select(func.count()).select_from(MarketSnapshot))).scalar_one() > 0
+        assert (await s.execute(select(func.count()).select_from(RecorderCycle))).scalar_one() == 1
