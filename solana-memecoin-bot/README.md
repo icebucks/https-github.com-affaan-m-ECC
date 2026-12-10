@@ -1,0 +1,56 @@
+# Solana AI Memecoin Trading Bot
+
+Windows-Desktop-App für datengetriebenen, abgesicherten Memecoin-Handel auf Solana.
+Standardmodus ist **Paper Trading**. Live-Handel ist gesperrt, bis Profitabilitäts-Gates bestanden
+sind und du ihn ausdrücklich freigibst.
+
+> ⚠️ Memecoins sind hochspekulativ. Kein Filter erkennt jeden Rug-Pull, und ein Stop-Loss ist keine
+> Garantie. Setze nur Geld ein, dessen Totalverlust du verkraftest.
+
+## Status
+
+| Meilenstein | Inhalt | Status |
+|---|---|---|
+| M1 | Grundsystem: Konfiguration mit festen Sicherheitsgrenzen, SQLite + Migrationen, JSON-Logging mit Secret-Maskierung, Betriebszustand/Notfall-Stopp, Health, CI | ✅ fertig |
+| M2 | Datenanbindungen (Helius, Jupiter, DexScreener, GeckoTerminal, PumpPortal, RugCheck, GoPlus, CoinGecko) | offen |
+| M3–M12 | siehe [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md) | offen |
+
+Planung und Entscheidungen: [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md), [`docs/01_decisions.md`](docs/01_decisions.md).
+
+## Entwicklung
+
+Voraussetzung: Python 3.12 oder 3.13.
+
+```powershell
+cd solana-memecoin-bot
+python -m venv .venv
+.venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
+pip install -e ".[dev]"
+python -m memebot check         # validiert Konfiguration, legt Datenbank an, prüft Zustand
+pytest                          # alle Tests
+ruff check src tests && mypy src
+```
+
+Daten (Datenbank, Logs) liegen unter `%LOCALAPPDATA%\memebot` (Windows) bzw.
+`~/.local/share/memebot`. Mit `MEMEBOT_DATA_DIR` lässt sich das ändern.
+
+## Konfiguration
+
+- `config/trading.yaml`: Kapitalaufteilung (500 € = 400 Trading + 75 Reserve + 25 Gebühren), Sitzung, Paper-Simulation
+- `config/risk.yaml`: Risiko-Limits, Ausführungsschutz, Sicherheitsschwellen
+- `config/strategies.yaml`: Score-Gewichte (Summe 100), Strategien, Profitabilitäts-Gate
+
+Die Werte dürfen nur **strenger** sein als die festen Grenzen in `src/memebot/config/hard_limits.py`.
+Ein lockererer Wert, ein unbekannter Schlüssel oder eine falsche Summe verhindert den Start.
+
+## Projektstruktur (wächst mit den Meilensteinen)
+
+```
+src/memebot/
+  config/        Konfiguration, feste Sicherheitsgrenzen
+  database/      Modelle, Migrationen (Alembic), Betriebszustand / Audit / Incidents
+  monitoring/    Logging (Secret-Maskierung), Health
+  app.py         Start-Ablauf
+tests/
+  unit/  risk/  security/
+```

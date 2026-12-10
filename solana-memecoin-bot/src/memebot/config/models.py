@@ -1,0 +1,152 @@
+"""Pydantic-Modelle der Konfiguration inklusive Prüfung gegen die festen Grenzen."""
+
+from __future__ import annotations
+
+from decimal import Decimal
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from memebot.config import hard_limits as hl
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+# ---------------------------------------------------------------- trading.yaml
+class Capital(_Strict):
+    start_eur: Decimal = Field(gt=0)
+    trading_eur: Decimal = Field(ge=0)
+    strategic_reserve_eur: Decimal = Field(ge=0)
+    fee_reserve_eur: Decimal = Field(gt=0)
+    free_capital_asset: Literal["USDC", "SOL", "EURC"] = "USDC"
+
+    @model_validator(mode="after")
+    def _sum_matches(self) -> Capital:
+        total = self.trading_eur + self.strategic_reserve_eur + self.fee_reserve_eur
+        if total != self.start_eur:
+            raise ValueError(
+                f"Kapitalaufteilung ({total} €) muss dem Startkapital ({self.start_eur} €) entsprechen"
+            )
+        return self
+
+
+class Session(_Strict):
+    buy_stop_before_end_min: int = Field(ge=0, le=240)
+
+
+class Paper(_Strict):
+    simulated_latency_sec: tuple[float, float]
+    simulated_tx_failure_rate: float = Field(ge=0, le=0.5)
+
+    @field_validator("simulated_latency_sec")
+    @classmethod
+    def _ordered(cls, v: tuple[float, float]) -> tuple[float, float]:
+        if not 0 <= v[0] <= v[1] <= 60:
+            raise ValueError("simulated_latency_sec muss [min, max] mit 0 <= min <= max <= 60 sein")
+        return v
+
+
+class TradingConfig(_Strict):
+    mode: Literal["paper", "live"] = "paper"
+    base_currency: Literal["EUR"] = "EUR"
+    capital: Capital
+    session: Session
+    paper: Paper
+
+
+# ---------------------------------------------------------------- risk.yaml
+class Cooldown(_Strict):
+    after_consecutive_losses: int = Field(ge=1)
+    pause_min: int = Field(ge=0)
+    stop_for_day_after_losses: int = Field(ge=1)
+
+
+class Execution(_Strict):
+    max_slippage_bps: int = Field(gt=0, le=hl.MAX_SLIPPAGE_BPS)
+    max_price_impact_pct: Decimal = Field(gt=0, le=hl.MAX_PRICE_IMPACT_PCT)
+    max_roundtrip_loss_pct: Decimal = Field(gt=0, le=hl.MAX_ROUNDTRIP_LOSS_PCT)
+    max_quote_age_sec: int = Field(gt=0, le=60)
+    max_price_deviation_pct: Decimal = Field(gt=0, le=Decimal("10"))
+    max_new_tx_per_intent: int = Field(ge=1, le=hl.MAX_NEW_TX_PER_INTENT)
+
+
+class Security(_Strict):
+    max_risk_score: int = Field(ge=0, le=hl.MAX_SECURITY_RISK_SCORE)
+    min_data_quality: Decimal = Field(ge=hl.MIN_DATA_QUALITY, le=1)
+    min_independent_security_sources: int = Field(ge=hl.MIN_INDEPENDENT_SECURITY_SOURCES)
+
+
+class RiskConfig(_Strict):
+    risk_per_trade_pct: Decimal = Field(gt=0, le=hl.MAX_RISK_PER_TRADE_PCT)
+    max_risk_per_trade_eur: Decimal = Field(gt=0, le=hl.MAX_RISK_PER_TRADE_EUR)
+    daily_loss_limit_pct: Decimal = Field(gt=0, le=hl.MAX_DAILY_LOSS_PCT)
+    weekly_loss_limit_pct: Decimal = Field(gt=0, le=hl.MAX_WEEKLY_LOSS_PCT)
+    max_open_positions: int = Field(ge=1, le=hl.MAX_OPEN_POSITIONS)
+    max_position_eur: Decimal = Field(gt=0, le=hl.MAX_POSITION_EUR)
+    min_position_eur: Decimal = Field(gt=0)
+    max_total_invested_pct: Decimal = Field(gt=0, le=hl.MAX_TOTAL_INVESTED_PCT)
+    max_per_coin_pct: Decimal = Field(gt=0, le=hl.MAX_PER_COIN_PCT)
+    min_reward_risk_ratio: Decimal = Field(ge=hl.MIN_REWARD_RISK_RATIO)
+    cooldown: Cooldown
+    execution: Execution
+    security: Security
+
+    @model_validator(mode="after")
+    def _consistent(self) -> RiskConfig:
+        if self.min_position_eur > self.max_position_eur:
+            raise ValueError("min_position_eur darf nicht größer als max_position_eur sein")
+        if self.weekly_loss_limit_pct < self.daily_loss_limit_pct:
+            raise ValueError("Wochenverlustlimit darf nicht kleiner als das Tageslimit sein")
+        return self
+
+
+# ---------------------------------------------------------------- strategies.yaml
+SCORE_CRITERIA = (
+    "momentum", "volume", "liquidity", "buy_sell_ratio",
+    "holder_growth", "wallet_analysis", "market_structure", "social",
+)
+
+
+class Scoring(_Strict):
+    weights: dict[str, int]
+    min_score_candidate: int = Field(ge=50, le=100)
+
+    @field_validator("weights")
+    @classmethod
+    def _weights_valid(cls, v: dict[str, int]) -> dict[str, int]:
+        if set(v) != set(SCORE_CRITERIA):
+            missing = set(SCORE_CRITERIA) - set(v)
+            extra = set(v) - set(SCORE_CRITERIA)
+            raise ValueError(f"Gewichte unvollständig/unbekannt: fehlend={missing}, unbekannt={extra}")
+        if any(w < 0 for w in v.values()):
+            raise ValueError("Gewichte dürfen nicht negativ sein")
+        if sum(v.values()) != 100:
+            raise ValueError(f"Summe der Gewichte muss 100 sein, ist {sum(v.values())}")
+        return v
+
+
+class StrategySwitch(_Strict):
+    enabled: bool
+
+
+class ProfitabilityGate(_Strict):
+    min_trades: int = Field(ge=30)
+    min_profit_factor: Decimal = Field(gt=1)
+    max_drawdown_pct: Decimal = Field(gt=0, le=30)
+    require_positive_oos_expectancy: Literal[True] = True
+    min_regimes: int = Field(ge=1)
+
+
+class StrategiesConfig(_Strict):
+    scoring: Scoring
+    strategies: dict[Literal["early_momentum", "breakout", "trend_following"], StrategySwitch]
+    profitability_gate: ProfitabilityGate
+
+
+class AppConfig(_Strict):
+    trading: TradingConfig
+    risk: RiskConfig
+    strategies: StrategiesConfig
+    config_hash: str

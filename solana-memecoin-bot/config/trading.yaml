@@ -1,0 +1,17 @@
+# Allgemeine Handelseinstellungen. Beträge in EUR.
+mode: paper                # paper | live  (live wird zusätzlich durch Gates und manuelle Freigabe geschützt)
+base_currency: EUR
+
+capital:
+  start_eur: 500
+  trading_eur: 400         # verfügbares Trading-Kapital
+  strategic_reserve_eur: 75
+  fee_reserve_eur: 25      # wird als SOL gehalten (Gebühren)
+  free_capital_asset: USDC # E3
+
+session:
+  buy_stop_before_end_min: 30   # so lange vor geplantem Sitzungsende keine neuen Käufe
+
+paper:
+  simulated_latency_sec: [2, 6]
+  simulated_tx_failure_rate: 0.05

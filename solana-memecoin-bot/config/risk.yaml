@@ -1,0 +1,30 @@
+# Risikomanagement. Werte dürfen nur STRENGER sein als die festen Grenzen im Code
+# (memebot/config/hard_limits.py) – sonst startet der Bot nicht.
+risk_per_trade_pct: 0.5
+max_risk_per_trade_eur: 2.50
+daily_loss_limit_pct: 2.0
+weekly_loss_limit_pct: 5.0
+max_open_positions: 3
+max_position_eur: 40
+min_position_eur: 5
+max_total_invested_pct: 60
+max_per_coin_pct: 10
+min_reward_risk_ratio: 2.0       # erwarteter Nettoertrag / Nettorisiko nach allen Kosten
+
+cooldown:
+  after_consecutive_losses: 2
+  pause_min: 60
+  stop_for_day_after_losses: 3
+
+execution:
+  max_slippage_bps: 300
+  max_price_impact_pct: 1.0
+  max_roundtrip_loss_pct: 8.0
+  max_quote_age_sec: 10
+  max_price_deviation_pct: 3.0     # Quote vs. unabhängiger Marktpreis
+  max_new_tx_per_intent: 2
+
+security:
+  max_risk_score: 10               # automatischer Kauf nur bis zu diesem Rug-Risk-Score
+  min_data_quality: 0.8            # Anteil vorhandener Score-Gewichte
+  min_independent_security_sources: 2

@@ -1,0 +1,25 @@
+# Scoring-Gewichte (Summe muss 100 ergeben) und Strategie-Schalter.
+scoring:
+  weights:
+    momentum: 20
+    volume: 15
+    liquidity: 15
+    buy_sell_ratio: 10
+    holder_growth: 10
+    wallet_analysis: 10
+    market_structure: 10
+    social: 10                     # E2: bis nach der Paper-Phase ohne Datenquelle -> zählt als fehlend
+  min_score_candidate: 80
+
+strategies:
+  early_momentum: {enabled: true}
+  breakout: {enabled: true}
+  trend_following: {enabled: true}
+
+# Profitabilitäts-Gate: erst wenn erfüllt, darf eine Strategie live handeln
+profitability_gate:
+  min_trades: 50
+  min_profit_factor: 1.2
+  max_drawdown_pct: 15
+  require_positive_oos_expectancy: true
+  min_regimes: 2

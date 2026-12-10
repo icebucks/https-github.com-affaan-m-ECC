@@ -1,7 +1,7 @@
 # Phase 1: Research, Architektur und Entwicklungsplan
 
 **Projekt:** Solana AI Memecoin Trading Bot · Version 1.0 „Balanced“
-**Stand:** 10.12.2026 · **Status:** Entwurf, wartet auf Freigabe. Bis zur Freigabe wird kein Code geschrieben.
+**Stand:** 10.12.2026 · **Status:** Freigegeben mit Änderungen. **Getroffene Entscheidungen und das neue Betriebsmodell (Windows-App, Sitzungsbetrieb, 0 € Kosten) stehen in [`01_decisions.md`](01_decisions.md). Sie gelten vor diesem Dokument.**
 
 > Kennzeichnung in diesem Dokument
 > - ✅ **verifiziert**: per Recherche in der aktuellen Anbieter-Dokumentation bestätigt (Quellen in Abschnitt 17).
