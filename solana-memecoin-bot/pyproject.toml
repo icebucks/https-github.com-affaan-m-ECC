@@ -10,6 +10,8 @@ dependencies = [
   "aiosqlite>=0.20",
   "alembic>=1.13",
   "structlog>=24.1",
+  "httpx>=0.27",
+  "websockets>=13",
 ]
 
 [project.optional-dependencies]
@@ -37,6 +39,7 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 pythonpath = ["src"]
+markers = ["integration: echte API-Aufrufe (nur mit MEMEBOT_INTEGRATION=1)"]
 
 [tool.ruff]
 line-length = 110

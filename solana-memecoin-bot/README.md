@@ -12,7 +12,7 @@ sind und du ihn ausdrücklich freigibst.
 | Meilenstein | Inhalt | Status |
 |---|---|---|
 | M1 | Grundsystem: Konfiguration mit festen Sicherheitsgrenzen, SQLite + Migrationen, JSON-Logging mit Secret-Maskierung, Betriebszustand/Notfall-Stopp, Health, CI | ✅ fertig |
-| M2 | Datenanbindungen (Helius, Jupiter, DexScreener, GeckoTerminal, PumpPortal, RugCheck, GoPlus, CoinGecko) | offen |
+| M2 | Datenanbindungen: Solana-RPC, Jupiter-Quotes, DexScreener, GeckoTerminal, PumpPortal, RugCheck, GoPlus, CoinGecko – mit Rate-Limit, Retry, Health; gegen echte APIs geprüft ([`docs/02_api_verification.md`](docs/02_api_verification.md)) | ✅ fertig (Helius folgt mit Key) |
 | M3–M12 | siehe [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md) | offen |
 
 Planung und Entscheidungen: [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md), [`docs/01_decisions.md`](docs/01_decisions.md).
@@ -27,7 +27,8 @@ python -m venv .venv
 .venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
 pip install -e ".[dev]"
 python -m memebot check         # validiert Konfiguration, legt Datenbank an, prüft Zustand
-pytest                          # alle Tests
+pytest                          # alle Tests (ohne echte API-Aufrufe)
+$env:MEMEBOT_INTEGRATION=1; pytest tests/integration   # Contract-Tests gegen echte APIs (nur lesend)
 ruff check src tests && mypy src
 ```
 
@@ -50,7 +51,8 @@ src/memebot/
   config/        Konfiguration, feste Sicherheitsgrenzen
   database/      Modelle, Migrationen (Alembic), Betriebszustand / Audit / Incidents
   monitoring/    Logging (Secret-Maskierung), Health
+  market_data/   API-Adapter (HTTP-Client mit Rate-Limit/Retry/Health)
   app.py         Start-Ablauf
 tests/
-  unit/  risk/  security/
+  unit/  risk/  security/  integration/  fixtures/ (echte API-Antworten)
 ```
