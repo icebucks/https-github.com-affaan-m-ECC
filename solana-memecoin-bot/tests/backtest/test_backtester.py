@@ -52,7 +52,7 @@ def test_entry_at_next_open_with_slippage_and_stop_exit() -> None:
     t = r.trades[0]
     assert t.entry_ts == T0 + BAR * 3                       # nächste Kerze, nicht die Signalkerze
     assert t.entry_price == pytest.approx(1.10 * 1.015)     # Eröffnung + 1,5 % Slippage
-    assert t.exit_reasons == ("stop",)
+    assert t.exit_reasons == ("stop_loss",)
     # Stop: ATR 5 % × 3 = 15 % unter Einstieg, Lücke -> Ausführung zum Eröffnungskurs, falls tiefer
     stop = 1.10 * 1.015 * 0.85
     px = min(stop, 1.0) * (1 - 0.03)

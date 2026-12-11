@@ -18,6 +18,8 @@
     <button data-tab="analytics">Auswertung</button>
     <button data-tab="trades">Trade-Analyse</button>
     <button data-tab="security">Sicherheit</button>
+    <button data-tab="smart">Smart Money</button>
+    <button data-tab="learning">Lernen</button>
     <button data-tab="strategies">Strategien</button>
     <button data-tab="control">Steuerung <span id="approval-count" class="badge warn hidden"></span></button>
   </nav>
@@ -43,6 +45,18 @@
       <div class="two"><div id="closed"></div><div id="trade-detail" class="detail"></div></div>
     </section>
     <section id="tab-security" class="tab hidden"><div id="security"></div></section>
+    <section id="tab-smart" class="tab hidden">
+      <p class="note">Wallets aus öffentlichen Pool-Trades der beobachteten Tokens. „Smart“ = Käufe stiegen danach
+        oft um +50 %, bevor sie −50 % fielen (vorsichtige Schätzung; Bots ausgeschlossen). Baut sich über Tage auf.</p>
+      <div id="smart"></div>
+    </section>
+    <section id="tab-learning" class="tab hidden">
+      <p class="note">Das Lernsystem ändert nur Strategie-Parameter innerhalb fester Bandbreiten – nie Risiko-Limits.
+        Neue Versionen laufen zuerst im Shadow-Betrieb und werden nur mit deiner Bestätigung aktiv.</p>
+      <div class="buttons"><button id="learn-btn">Lernlauf starten</button><button id="shadow-btn">Shadow-Versionen prüfen</button></div>
+      <div id="learning"></div>
+      <div id="shadow"></div>
+    </section>
     <section id="tab-strategies" class="tab hidden"><div id="strategies"></div></section>
     <section id="tab-control" class="tab hidden">
       <h3>Bot</h3>

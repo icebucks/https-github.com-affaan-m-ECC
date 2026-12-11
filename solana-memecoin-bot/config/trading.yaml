@@ -52,6 +52,9 @@ runtime:
   scoring_loop_sec: 120             # Score, Regime, Strategie-Signale
   strategy_history_hours: 6         # Kerzen-Historie für Strategien
   status_every_min: 60              # Status-Zusammenfassung (Telegram)
+  wallet_loop_sec: 300              # Pool-Trades für Smart Money (GeckoTerminal, ~30 Aufrufe/min frei)
+  wallet_pools_per_loop: 8
+  analysis_loop_sec: 300            # Trade-Analyse geschlossener Positionen, Degradations-Check
 
 # Benachrichtigungen (M8). Das Bot-Token steht NICHT hier, sondern in der Umgebungsvariable
 # MEMEBOT_TELEGRAM_TOKEN (oder in <Datenordner>/secrets/telegram_token).

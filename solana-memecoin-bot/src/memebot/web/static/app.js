@@ -122,6 +122,38 @@ const pages = {
       ["Faktoren", (r) => esc((r.factors || []).map((f) => `${f.name} +${f.points}`).join(", "))],
       ["Fehlend", (r) => esc((r.missing || []).join(", "))]], rows);
   },
+  async smart() {
+    const d = await api("/api/smart-money");
+    $("smart").innerHTML = `<p>${esc(d.wallets_gesamt)} Wallets, davon ${esc(d.bots)} Bots, ${esc(d.trades_gesamt)} Trades erfasst.</p>`
+      + "<h3>Beste Wallets</h3>" + table([["Wallet", (r) => short(r.wallet)], ["Score", (r) => num(r.score, 1)],
+        ["Tokens", (r) => esc(r.tokens)], ["Treffer", (r) => esc(r.hits)], ["Fehlgriffe", (r) => esc(r.misses)],
+        ["Median danach", (r) => pct(r.median_fwd_pct)], ["Trades/Tag", (r) => num(r.trades_per_day, 1)]], d.top.slice(0, 50))
+      + "<h3>Letzte Aktivität dieser Wallets</h3>" + table([["Zeit", (r) => time(r.ts)], ["Wallet", (r) => short(r.wallet)],
+        ["Token", (r) => short(r.mint)], ["Art", (r) => esc(r.kind)], ["USD", (r) => num(r.usd)]], d.aktivitaet);
+  },
+  async learning() {
+    const d = await api("/api/learning");
+    const run = d.lernlauf;
+    let html = `<p>Lernlauf: ${run.laeuft ? "läuft …" : "bereit"}${run.fehler ? ` – <span class="neg">${esc(run.fehler)}</span>` : ""}</p>`;
+    if (run.ergebnis) html += `<pre>${esc(JSON.stringify(run.ergebnis, null, 2))}</pre>`;
+    html += "<h3>Zustand je Strategie-Version</h3>" + table([["Strategie", (r) => esc(r.strategy)], ["Version", (r) => esc(r.version)],
+      ["Status", (r) => `<span class="${r.status === "degradiert" ? "neg" : r.status === "warnung" ? "cls-WARNING" : ""}">${esc(r.status)}</span>`],
+      ["Ø letzte Trades", (r) => eur(r.recent_expectancy_eur)], ["PF", (r) => num(r.recent_profit_factor)],
+      ["Gründe", (r) => esc((r.reasons || []).join("; "))]], d.health);
+    const cats = Object.entries(d.fehler.kategorien);
+    html += `<h3>Fehlermuster (${esc(d.fehler.analysiert)} analysierte Trades)</h3>` + table([["Kategorie", (r) => esc(r[0])],
+      ["Anzahl", (r) => esc(r[1].anzahl)], ["Summe", (r) => `<span class="${sign(r[1].summe_eur)}">${eur(r[1].summe_eur)}</span>`]], cats);
+    html += "<h3>Versionen</h3>" + table([["Strategie", (r) => esc(r.name)], ["Version", (r) => esc(r.version)],
+      ["Status", (r) => esc(r.status)], ["Von", (r) => esc(r.created_by)], ["Basis", (r) => esc(r.parent || "")],
+      ["", (r) => (r.status === "retired" ? `<button data-rb="${esc(r.version)}">Reaktivieren</button>`
+        : r.status === "shadow" ? `<button data-rj="${esc(r.version)}" class="danger">Verwerfen</button>` : "")]], d.versions);
+    $("learning").innerHTML = html;
+    $("learning").querySelectorAll("button[data-rb]").forEach((b) => b.addEventListener("click", () => versionAction("rollback", b.dataset.rb)));
+    $("learning").querySelectorAll("button[data-rj]").forEach((b) => b.addEventListener("click", async () => {
+      try { await api("/api/learning/reject", { body: { version: b.dataset.rj, confirmation: "" } }); } catch (e) { alert(e.message); }
+      refresh();
+    }));
+  },
   async strategies() {
     const d = await api("/api/strategies");
     $("strategies").innerHTML = "<h3>Versionen</h3>" + table([["Strategie", (r) => esc(r.name)], ["Version", (r) => esc(r.version)],
@@ -151,11 +183,36 @@ const pages = {
   },
 };
 
+async function versionAction(kind, version) {
+  const c = prompt(`Version ${version} aktivieren? Tippe VERSION AKTIVIEREN zur Bestätigung:`);
+  if (c === null) return;
+  try { await api(`/api/learning/${kind}`, { body: { version, confirmation: c } }); } catch (e) { alert(e.message); }
+  refresh();
+}
+
+$("learn-btn").addEventListener("click", async () => {
+  try { await api("/api/learning/propose", { body: { reason: "" } }); } catch (e) { alert(e.message); }
+  refresh();
+});
+$("shadow-btn").addEventListener("click", async () => {
+  $("shadow").innerHTML = '<p class="muted">Prüfe Shadow-Versionen …</p>';
+  try {
+    const rows = await api("/api/learning/shadow");
+    $("shadow").innerHTML = "<h3>Shadow-Versionen</h3>" + table([["Strategie", (r) => esc(r.strategy)], ["Version", (r) => esc(r.version)],
+      ["Seit", (r) => time(r.since)], ["Shadow-Trades", (r) => esc(r.candidate.trades)], ["Ø Kandidat", (r) => eur(r.candidate.expectancy_eur)],
+      ["Ø aktiv", (r) => eur(r.current.expectancy_eur)], ["Bereit", (r) => (r.ready ? '<span class="pos">ja</span>' : esc(r.reasons.join("; ")))],
+      ["", (r) => (r.ready ? `<button class="ok" data-ap="${esc(r.version)}">Aktivieren</button>` : "")]], rows);
+    $("shadow").querySelectorAll("button[data-ap]").forEach((b) => b.addEventListener("click", () => versionAction("approve", b.dataset.ap)));
+  } catch (e) { $("shadow").textContent = "Fehler: " + e.message; }
+});
+
 async function showTrade(r) {
   const d = await api(`/api/trades/${r.id}`);
   $("trade-detail").innerHTML = `<h3>${tokenName(d.position)} – ${esc(d.position.strategy)}</h3>
     <p>Ergebnis <b class="${sign(d.position.realized_pnl_eur)}">${eur(d.position.realized_pnl_eur)}</b>,
     Ausstieg: ${esc(d.position.exit_reason)}, MAE ${pct(d.position.mae_pct)}, MFE ${pct(d.position.mfe_pct)}, Regime ${esc(d.position.regime)}</p>
+    ${d.analysis ? `<h4>Analyse</h4><p>${d.analysis.categories.map((c) => `<code>${esc(c)}</code>`).join(" ")}</p><p>${esc(d.analysis.explanation)}</p>`
+      : '<p class="muted">Analyse folgt 2 h nach dem Ausstieg.</p>'}
     <h4>Warum gekauft</h4><pre>${esc(JSON.stringify(d.entry_context, null, 2))}</pre>
     <h4>Orders</h4>${table([["Seite", (o) => esc(o.side)], ["Stufe", (o) => esc(o.stage)], ["Status", (o) => esc(o.state)],
       ["Wert", (o) => eur(o.value_eur)], ["Gebühr", (o) => esc(o.fee_eur)], ["Fehler", (o) => esc(o.error || "")]], d.orders)}`;

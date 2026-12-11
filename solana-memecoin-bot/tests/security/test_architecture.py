@@ -42,6 +42,8 @@ RULES = {
     "notify": ("memebot.execution", "memebot.trading", "memebot.signer", "memebot.risk", "memebot.database"),
     "api": ("memebot.execution", "memebot.signer", "memebot.market_data"),
     "tax": ("memebot.execution", "memebot.trading", "memebot.signer"),
+    "smartmoney": ("memebot.execution", "memebot.trading", "memebot.signer", "memebot.risk"),
+    "analysis": ("memebot.execution", "memebot.trading", "memebot.signer", "memebot.risk"),
 }
 
 

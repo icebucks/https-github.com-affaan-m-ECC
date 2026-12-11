@@ -1,4 +1,8 @@
-"""GeckoTerminal (kostenlos, ohne Key, ca. 30 Aufrufe/min laut FAQ). Neue Pools und OHLCV."""
+"""GeckoTerminal (kostenlos, ohne Key, ca. 30 Aufrufe/min laut FAQ). Neue Pools, OHLCV, Pool-Trades.
+
+``/networks/{net}/pools/{pool}/trades`` am 11.12.2026 geprüft: letzte 300 Trades (24 h) mit
+``tx_from_address``, ``kind``, Mengen, USD-Preisen und ``is_anomalous``.
+"""
 
 from __future__ import annotations
 
@@ -9,7 +13,7 @@ import httpx
 
 from memebot.market_data._parse import iso_to_dt, to_float, to_int
 from memebot.market_data.http import ApiClient, RateLimiter
-from memebot.market_data.models import Candle, PairSnapshot, WindowStats
+from memebot.market_data.models import Candle, PairSnapshot, PoolTrade, WindowStats
 
 BASE_URL = "https://api.geckoterminal.com/api/v2"
 WINDOWS = ("m5", "m15", "m30", "h1", "h6", "h24")
@@ -19,7 +23,7 @@ class GeckoTerminal:
     def __init__(self, transport: httpx.AsyncBaseTransport | None = None) -> None:
         self.api = ApiClient(
             "geckoterminal", BASE_URL,
-            limits={"default": RateLimiter(0.4, 2)},
+            limits={"default": RateLimiter(0.3, 2)},  # frei ca. 30/min – Reserve für gleichzeitige Schleifen
             headers={"Accept": "application/json"},
             transport=transport,
         )
@@ -55,6 +59,29 @@ class GeckoTerminal:
             if isinstance(r, list) and len(r) >= 6
         ]
         return sorted(candles, key=lambda c: c.ts)
+
+
+    async def trades(self, pool: str, network: str = "solana") -> list[PoolTrade]:
+        """Letzte Trades eines Pools, aufsteigend nach Zeit. Als auffällig markierte Trades fallen weg."""
+        _, data = await self.api.request_json("GET", f"/networks/{network}/pools/{pool}/trades")
+        out = [t for t in (parse_trade(x) for x in data.get("data", [])) if t]
+        return sorted(out, key=lambda t: t.ts)
+
+
+def parse_trade(x: dict[str, Any]) -> PoolTrade | None:
+    a = x.get("attributes") or {}
+    if a.get("is_anomalous") is True or a.get("kind") not in ("buy", "sell"):
+        return None
+    buy = a["kind"] == "buy"
+    mint = a.get("to_token_address") if buy else a.get("from_token_address")
+    amount = to_float(a.get("to_token_amount") if buy else a.get("from_token_amount"))
+    price = to_float(a.get("price_to_in_usd") if buy else a.get("price_from_in_usd"))
+    usd = to_float(a.get("volume_in_usd"))
+    ts = iso_to_dt(a.get("block_timestamp"))
+    wallet, tx = a.get("tx_from_address"), a.get("tx_hash")
+    if not (mint and wallet and tx and ts and amount and price and usd) or amount <= 0 or price <= 0:
+        return None
+    return PoolTrade(ts, str(tx), str(wallet), a["kind"], str(mint), amount, usd, price)
 
 
 def parse_pool(p: dict[str, Any], network: str) -> PairSnapshot | None:

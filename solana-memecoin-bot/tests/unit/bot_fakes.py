@@ -11,13 +11,16 @@ from typing import Any
 from scanner_fakes import Clock, FakePairs, FakePools, FakePrices, FakeQuotes
 from trading_fakes import Market, Prices, no_sleep
 
+from memebot.analysis.service import TradeAnalyzer
 from memebot.app import AppContext
 from memebot.database.models import MarketSnapshot, Token
 from memebot.execution.paper import EurRates, PaperExecutor
+from memebot.learning.service import LearningService
 from memebot.runtime.orchestrator import Bot
 from memebot.scanner.service import Scanner
 from memebot.scoring.service import ScoringService
 from memebot.security.service import SecurityService
+from memebot.smartmoney.service import SmartMoneyService
 from memebot.strategies.bars import Bar
 from memebot.strategies.base import Context, Signal
 from memebot.trading.engine import TradingEngine
@@ -47,7 +50,13 @@ class AlwaysSignal:
         return Signal(self.name, self.version, 60.0, 6.0, {"fake": True}) if bars else None
 
 
-def make_bot(ctx: AppContext, clock: Clock, market: Market | None = None, strategies: Any = None) -> Bot:
+class NoTrades:
+    async def trades(self, pool: str, network: str = "solana") -> list[Any]:
+        return []
+
+
+def make_bot(ctx: AppContext, clock: Clock, market: Market | None = None, strategies: Any = None,
+             full: bool = False) -> Bot:
     cfg = ctx.config
     paper = cfg.trading.paper.model_copy(update={"simulated_tx_failure_rate": 0.0})
     cfg = cfg.model_copy(update={"trading": cfg.trading.model_copy(update={"paper": paper})})
@@ -64,6 +73,9 @@ def make_bot(ctx: AppContext, clock: Clock, market: Market | None = None, strate
         security=SecurityService(cfg, ctx.sessions, rpc=src, rugcheck=src, goplus=src, clock=clock),
         scoring=ScoringService(cfg, ctx.sessions, pairs=pairs, clock=clock),
         engine=eng, strategies=strategies if strategies is not None else [AlwaysSignal()], clock=clock,
+        smart=SmartMoneyService(cfg, ctx.sessions, source=NoTrades(), clock=clock) if full else None,
+        analyzer=TradeAnalyzer(cfg, ctx.sessions, clock=clock) if full else None,
+        learning=LearningService(cfg, ctx.sessions, clock=clock) if full else None,
     )
 
 

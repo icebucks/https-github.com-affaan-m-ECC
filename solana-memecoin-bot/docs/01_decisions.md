@@ -64,3 +64,12 @@ Die zentralen Risiko- und Sicherheitsgrenzen stehen als Konstanten im Code (`mem
 | „Käufe blockieren“ | – | gilt für die laufende Sitzung; der Notfall-Stopp gilt dauerhaft bis zur Quittierung | Das Beenden blockiert Käufe; ein Neustart soll wieder normal handeln. |
 | Erwartetes Kursziel | – | ATR-basierte Schätzung, Backtest misst die Trefferquote | ehrlich als Schätzung gekennzeichnet; Chance/Risiko ≥ 2 gilt trotzdem |
 | Verteilung als `.exe` | PyInstaller | in M8 noch nicht gebaut; Start per `python -m memebot run` | Der Build muss auf Windows geschehen und wird nach der Fenster-Prüfung auf deinem PC nachgezogen. |
+
+## Umsetzungsentscheidungen M9
+
+| Thema | Plan | Umsetzung | Grund |
+|---|---|---|---|
+| Smart-Money-Daten | PumpPortal-Trade-Stream | GeckoTerminal-Pool-Trades (Polling, 8 Pools / 5 Min.) | Der PumpPortal-Trade-Stream braucht einen finanzierten API-Schlüssel (Live-Probe), was E6 (0 €) widerspricht. |
+| Gewicht Smart Money | – | Band 0–3 smarte Käufer, fehlend ≠ gut | Die Statistik braucht Tage an Daten; anfangs soll das Signal nicht dominieren. |
+| Lernsystem | selbstlernend | Vorschläge nur innerhalb fester Grenzen, Shadow auf neuen Daten, Aktivierung nur durch dich | Die Vorgabe „nur nach OOS-Validierung“ und „Bot ändert nie seine Sicherheitsregeln“. |
+| Trade-Analyse | KI-Auswertung | regelbasiert mit festen Kategorien | E5: keine Claude-API |

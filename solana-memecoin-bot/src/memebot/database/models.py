@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, CheckConstraint, DateTime, Integer, String, Text
+from sqlalchemy import JSON, Boolean, CheckConstraint, DateTime, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -365,6 +365,8 @@ class StrategyVersion(Base):
     created_by: Mapped[str] = mapped_column(String(16))           # default | human | learning
     parent_version: Mapped[str | None] = mapped_column(String(16), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    shadow_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    status_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class BacktestRun(Base):
@@ -407,3 +409,49 @@ class ApprovalRequest(Base):
     decided_by: Mapped[str | None] = mapped_column(String(16), nullable=True)   # dashboard | telegram
     position_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+# ---------------------------------------------------------------- M9: Smart Money / Trade-Analyse
+class WalletTrade(Base):
+    __tablename__ = "wallet_trades"
+    __table_args__ = (UniqueConstraint("tx", "wallet", "mint", name="uq_wallet_trade"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    tx: Mapped[str] = mapped_column(String(128))
+    wallet: Mapped[str] = mapped_column(String(64), index=True)
+    mint: Mapped[str] = mapped_column(String(64), index=True)
+    kind: Mapped[str] = mapped_column(String(4))
+    token_amount: Mapped[float] = mapped_column()
+    usd: Mapped[float] = mapped_column()
+    price_usd: Mapped[float] = mapped_column()
+
+
+class WalletStat(Base):
+    """Abgeleitete Wallet-Bewertung (wird regelmäßig neu berechnet)."""
+
+    __tablename__ = "wallet_stats"
+
+    wallet: Mapped[str] = mapped_column(String(64), primary_key=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    tokens: Mapped[int] = mapped_column(Integer)          # Tokens mit auswertbarem Ergebnis
+    hits: Mapped[int] = mapped_column(Integer)
+    misses: Mapped[int] = mapped_column(Integer)
+    median_fwd_pct: Mapped[float | None] = mapped_column(nullable=True)
+    trades_per_day: Mapped[float] = mapped_column()
+    is_bot: Mapped[bool] = mapped_column(Boolean)
+    score: Mapped[float] = mapped_column()                # 0–100
+    detail: Mapped[dict[str, Any]] = mapped_column(JSON)
+
+
+class TradeAnalysis(Base):
+    __tablename__ = "trade_analyses"
+
+    position_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    strategy: Mapped[str] = mapped_column(String(32), index=True)
+    strategy_version: Mapped[str] = mapped_column(String(32))
+    pnl_eur: Mapped[float] = mapped_column()
+    categories: Mapped[list[str]] = mapped_column(JSON)
+    metrics: Mapped[dict[str, Any]] = mapped_column(JSON)
+    explanation: Mapped[str] = mapped_column(Text)

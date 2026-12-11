@@ -49,6 +49,20 @@ class Candle:
 
 
 @dataclass(frozen=True)
+class PoolTrade:
+    """Ein Swap in einem Pool (GeckoTerminal ``/pools/{pool}/trades``). Token = Nicht-Quote-Seite."""
+
+    ts: datetime
+    tx: str
+    wallet: str
+    kind: str              # buy | sell (aus Sicht des Tokens)
+    mint: str              # gehandeltes Token
+    token_amount: float
+    usd: float
+    price_usd: float       # Preis des Tokens in USD
+
+
+@dataclass(frozen=True)
 class SwapQuote:
     input_mint: str
     output_mint: str

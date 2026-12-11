@@ -90,6 +90,9 @@ class Runtime(_Strict):
     scoring_loop_sec: int = Field(ge=30, le=1800)
     strategy_history_hours: int = Field(ge=1, le=72)
     status_every_min: int = Field(ge=5, le=1440)
+    wallet_loop_sec: int = Field(ge=60, le=3600)
+    wallet_pools_per_loop: int = Field(ge=1, le=20)
+    analysis_loop_sec: int = Field(ge=60, le=3600)
 
 
 class Notify(_Strict):
@@ -269,9 +272,21 @@ class Regime(_Strict):
         return self
 
 
+class SmartMoney(_Strict):
+    horizon_min: int = Field(ge=15, le=1440)
+    hit_pct: float = Field(gt=0)
+    miss_pct: float = Field(lt=0, gt=-100)
+    min_tokens: int = Field(ge=3)
+    smart_score: float = Field(ge=50, le=100)
+    window_min: int = Field(ge=5, le=720)
+    bot_trades_per_day: float = Field(gt=0)
+    lookback_days: int = Field(ge=1, le=30)
+
+
 class StrategiesConfig(_Strict):
     scoring: Scoring
     regime: Regime
+    smart_money: SmartMoney
     strategies: dict[Literal["early_momentum", "breakout", "trend_following"], StrategySwitch]
     profitability_gate: ProfitabilityGate
 

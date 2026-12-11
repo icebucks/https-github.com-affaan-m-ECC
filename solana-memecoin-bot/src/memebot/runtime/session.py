@@ -17,10 +17,12 @@ from typing import Any
 
 import structlog
 
+from memebot.analysis.service import TradeAnalyzer
 from memebot.api.server import DashboardServer
 from memebot.app import AppContext
 from memebot.database import state
 from memebot.execution.paper import EurRates, PaperExecutor
+from memebot.learning.service import LearningService
 from memebot.market_data.coingecko import CoinGecko
 from memebot.market_data.dexscreener import DexScreener
 from memebot.market_data.geckoterminal import GeckoTerminal
@@ -35,8 +37,8 @@ from memebot.runtime.orchestrator import Bot
 from memebot.scanner.service import Scanner
 from memebot.scoring.service import ScoringService
 from memebot.security.service import SecurityService
-from memebot.strategies.registry import register
-from memebot.strategies.rules import default_strategies
+from memebot.smartmoney.service import SmartMoneyService
+from memebot.strategies.registry import active_strategies
 from memebot.trading.engine import TradingEngine
 
 log = structlog.get_logger(__name__)
@@ -66,17 +68,19 @@ async def build_bot(ctx: AppContext, clients: Clients) -> Bot:
     rates = EurRates(clients.cg)
     executor = PaperExecutor(cfg, clients.jup, rates)
     enabled: dict[str, bool] = {k: v.enabled for k, v in cfg.strategies.strategies.items()}
-    strategies = default_strategies(enabled)
-    await register(ctx.sessions, strategies)
+    strategies = await active_strategies(ctx.sessions, enabled)
+    smart = SmartMoneyService(cfg, ctx.sessions, source=clients.gecko)
+    await smart.recompute()
     events = stream(new_tokens=True, migrations=True) if cfg.trading.scanner.pumpportal_enabled else None
     return Bot(
         config=cfg, sessions=ctx.sessions,
         scanner=Scanner(cfg, ctx.sessions, pairs=clients.dex, pools=clients.gecko, quotes=clients.jup,
                         prices=clients.cg),
         security=SecurityService(cfg, ctx.sessions, rpc=clients.rpc, rugcheck=clients.rc, goplus=clients.gp),
-        scoring=ScoringService(cfg, ctx.sessions, pairs=clients.dex),
+        scoring=ScoringService(cfg, ctx.sessions, pairs=clients.dex, wallet_score=smart.token_value),
         engine=TradingEngine(cfg, ctx.sessions, executor=executor, rates=rates, pairs=clients.dex),
-        strategies=strategies, pump_events=events,
+        strategies=strategies, pump_events=events, smart=smart,
+        analyzer=TradeAnalyzer(cfg, ctx.sessions), learning=LearningService(cfg, ctx.sessions),
     )
 
 

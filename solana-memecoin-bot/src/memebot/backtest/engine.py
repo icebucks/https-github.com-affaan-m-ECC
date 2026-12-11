@@ -129,7 +129,8 @@ def run(series: Sequence[Series], strategies: Sequence[Strategy], *, exits: Exit
                 qty = st.qty_remaining
                 o.proceeds += qty / st.qty_initial * o.size_eur * px / float(st.entry_price)
                 o.fees += costs.fee_eur
-                o.reasons.append("stop" if not st.trailing_active else "trailing_stop")
+                kind = "trailing_stop" if st.trailing_active else ("breakeven_stop" if st.tp_stage else "stop_loss")
+                o.reasons.append(kind)
                 st = replace(st, qty_remaining=0)
             else:
                 act = decide(st, MarketView(now=t + BAR, price=Decimal(str(b.close)), score=score), exits)

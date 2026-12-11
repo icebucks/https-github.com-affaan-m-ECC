@@ -19,7 +19,8 @@ sind und du ihn ausdrücklich freigibst.
 | M6 | Risk Engine (unabhängig), Portfolio/Kassenbuch, Order-Zustandsmaschine, realistische Paper-Fills, Exit Engine, Sitzungsende Option A, Recovery ([`docs/06_risk_portfolio_paper.md`](docs/06_risk_portfolio_paper.md)) | ✅ fertig |
 | M7 | Strategien A/B/C (versioniert), ereignisgetriebener Backtester ohne Vorausschau, Walk-Forward, Profitabilitäts-Gate ([`docs/07_strategies_backtest.md`](docs/07_strategies_backtest.md)) | ✅ fertig |
 | M8 | Sitzungsbetrieb (`run`), lokales Dashboard (8 Seiten, Token/CSRF), WARNING-Freigabe-Queue, Telegram (Long Polling), Steuer-CSV (FIFO) ([`docs/08_dashboard_telegram.md`](docs/08_dashboard_telegram.md)) | ✅ fertig (Fenster auf Windows zu prüfen) |
-| M9–M12 | siehe [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md) | offen |
+| M9 | Smart Money (GeckoTerminal-Trades), regelbasierte Trade-Analyse, Lernsystem mit Shadow, Freigabe und Rollback ([`docs/09_smart_money_learning.md`](docs/09_smart_money_learning.md)) | ✅ fertig |
+| M10–M12 | siehe [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md) | offen |
 
 Planung und Entscheidungen: [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md), [`docs/01_decisions.md`](docs/01_decisions.md).
 
@@ -78,6 +79,9 @@ src/memebot/
   security/      Token-2022-Allowlist, Rug-Risk-Score, Klassifizierung
   scoring/       Score 0–100 mit Erklärung, Marktregime
   strategies/    Kerzen/Indikatoren, Strategien A/B/C, Versionierung
+  smartmoney/    Wallet-Trades, Wallet-Bewertung, Smart-Money-Signal
+  analysis/      regelbasierte Analyse abgeschlossener Trades
+  learning/      Verschlechterungs-Erkennung, Varianten (OOS), Shadow, Freigabe/Rollback
   backtest/      ereignisgetriebener Backtest, Walk-Forward, Profitabilitäts-Gate, Berichte
   runtime/       Orchestrator (Sitzung), Freigabe-Queue, Steuerbefehle, Ereignisbus, Start (Fenster/headless)
   api/           lokales Dashboard-Backend (FastAPI, nur 127.0.0.1)

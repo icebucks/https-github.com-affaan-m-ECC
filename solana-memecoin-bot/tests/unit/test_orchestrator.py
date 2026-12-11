@@ -171,3 +171,25 @@ async def test_telegram_cannot_ack_kill_switch(ctx: AppContext) -> None:
     await c.acknowledge_kill_switch("NOTFALL QUITTIEREN")
     with pytest.raises(PermissionError):
         await c.act("pause", "fremd")
+
+
+async def test_analysis_tick_analyses_and_flags_degradation(ctx: AppContext) -> None:
+    from memebot.database.models import TradeAnalysis
+
+    clock = Clock()
+    bot = make_bot(ctx, clock, full=True)
+    async with ctx.sessions() as s, s.begin():
+        for i in range(20):
+            s.add(Position(mint=f"X{i}", symbol="X", mode="paper", status="closed", strategy="breakout",
+                           strategy_version="vB", opened_at=clock.t - timedelta(hours=5), closed_at=clock.t - timedelta(hours=3),
+                           decimals=6, planned_size_eur=10, risk_eur=2, stop_pct=18, atr_pct=5, roundtrip_cost_pct=3,
+                           regime_at_entry="NEUTRAL", entry_context={"score": 80}, cost_eur=10,
+                           realized_pnl_eur=0.3 if i % 2 else -1.0, exit_reason="stop_loss", entry_price_usd=1.0))
+    await bot.analysis_tick()
+    async with ctx.sessions() as s:
+        assert len((await s.execute(select(TradeAnalysis))).scalars().all()) == 20
+    alerts = [e for e in bot.bus.recent if e.kind == "incident" and "degradiert" in e.text]
+    assert len(alerts) == 1
+    await bot.analysis_tick()                                    # nicht erneut melden
+    assert len([e for e in bot.bus.recent if e.kind == "incident" and "degradiert" in e.text]) == 1
+    assert await bot.wallet_tick() == 0

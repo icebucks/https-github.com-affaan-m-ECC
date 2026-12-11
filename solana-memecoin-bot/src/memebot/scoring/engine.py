@@ -28,7 +28,7 @@ METRICS: dict[str, dict[str, tuple[int, float, float]]] = {
     },
     "buy_sell_ratio": {"kaufanteil_h1": (1, 0.45, 0.70), "kaufanteil_m5": (1, 0.45, 0.75)},
     "holder_growth": {"wachstum_pct_pro_h": (1, 0, 30), "holder": (1, 100, 3000)},
-    "wallet_analysis": {"smart_money": (1, 0, 1)},
+    "wallet_analysis": {"smart_money": (1, 0, 3)},   # Σ Score/100 smarter Netto-Käufer (60 min)
     "market_structure": {
         "hoehere_hochs_tiefs": (1, 0, 2), "abstand_zum_hoch_pct": (-1, 0, 30),
         "volatilitaet_pct": (-1, 1, 15),

@@ -75,27 +75,32 @@ class ScoringService:
                 return now_h, h, minutes
         return now_h, None, None
 
-    async def features_for(self, s: AsyncSession, tok: Token) -> Features:
+    async def features_for(self, s: AsyncSession, tok: Token, wallet_score: float | None = None) -> Features:
         since = self.clock() - HISTORY
         rows = (await s.execute(
             select(MarketSnapshot).where(MarketSnapshot.mint == tok.mint, MarketSnapshot.ts >= since)
             .order_by(MarketSnapshot.ts)
         )).scalars().all()
         h_now, h_before, h_min = await self._holders(s, tok.mint)
-        ws = await self.wallet_score(tok.mint) if self.wallet_score else None
         return compute(
             [to_point(r) for r in rows], roundtrip_loss_pct=tok.roundtrip_loss_pct,
-            holders_now=h_now, holders_before=h_before, holders_minutes=h_min, wallet_score=ws,
+            holders_now=h_now, holders_before=h_before, holders_minutes=h_min, wallet_score=wallet_score,
         )
 
     async def score_all(self, persist_statuses: tuple[str, ...] = ("candidate",)) -> list[Scored]:
         """Bewertet alle beobachteten Tokens im gemeinsamen Universum."""
         now = self.clock()
         async with self.sessions() as s:
-            toks = (await s.execute(
-                select(Token).where(Token.status.in_(("tracking", "candidate")))
-            )).scalars().all()
-            feats = [(t, await self.features_for(s, t)) for t in toks]
+            mints = list((await s.execute(
+                select(Token.mint).where(Token.status.in_(("tracking", "candidate")))
+            )).scalars())
+        # Wallet-Werte VOR der nächsten Sitzung holen: wallet_score öffnet eine eigene Sitzung, und jede
+        # Sitzung hält ab dem ersten Zugriff die Schreibsperre (BEGIN IMMEDIATE). Verschachtelt wäre das
+        # eine Selbstblockade bis zum Busy-Timeout.
+        wallet = {m: await self.wallet_score(m) for m in mints} if self.wallet_score else {}
+        async with self.sessions() as s:
+            toks = (await s.execute(select(Token).where(Token.mint.in_(mints)))).scalars().all()
+            feats = [(t, await self.features_for(s, t, wallet.get(t.mint))) for t in toks]
         universe = Universe([f for _, f in feats])
         out = [Scored(t.mint, t.status, f, score(f, self.weights, universe)) for t, f in feats]
         async with self.sessions() as s, s.begin():

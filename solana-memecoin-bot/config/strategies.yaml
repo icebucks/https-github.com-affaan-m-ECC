@@ -40,3 +40,15 @@ profitability_gate:
   max_drawdown_pct: 15
   require_positive_oos_expectancy: true
   min_regimes: 2
+
+# Smart Money (M9): Wallets aus GeckoTerminal-Pool-Trades der beobachteten Tokens.
+# Eine Wallet gilt als „smart“, wenn ihre Käufe danach oft stark gestiegen sind (Ziel vor Verlustgrenze).
+smart_money:
+  horizon_min: 120          # Beobachtungsfenster nach dem ersten Kauf einer Wallet
+  hit_pct: 50               # Treffer: +50 % erreicht, bevor -50 % erreicht wurden
+  miss_pct: -50
+  min_tokens: 4             # so viele ausgewertete Tokens, bevor eine Wallet „smart“ sein kann
+  smart_score: 60           # Score-Schwelle (0–100, mit vorsichtiger Schätzung bei wenig Daten)
+  window_min: 60            # Netto-Käufe smarter Wallets in diesem Fenster zählen für den Token-Score
+  bot_trades_per_day: 200   # mehr Trades/Tag -> Bot, wird ignoriert
+  lookback_days: 7

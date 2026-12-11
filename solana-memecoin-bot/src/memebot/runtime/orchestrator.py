@@ -17,7 +17,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from decimal import Decimal
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import structlog
 from sqlalchemy import select
@@ -36,6 +36,11 @@ from memebot.security.service import SecurityService
 from memebot.strategies.bars import BAR, Bar, Tick, to_bars
 from memebot.strategies.base import Context, Strategy
 from memebot.trading.engine import EntrySignal, TradingEngine
+
+if TYPE_CHECKING:
+    from memebot.analysis.service import TradeAnalyzer
+    from memebot.learning.service import LearningService
+    from memebot.smartmoney.service import SmartMoneyService
 
 log = structlog.get_logger(__name__)
 
@@ -61,6 +66,9 @@ class Bot:
     bus: EventBus = field(default_factory=EventBus)
     clock: Clock = utc_now
     pump_events: AsyncIterator[PumpEvent] | None = None
+    smart: SmartMoneyService | None = None
+    analyzer: TradeAnalyzer | None = None
+    learning: LearningService | None = None
 
     def __post_init__(self) -> None:
         self.approvals = Approvals(self.sessions)
@@ -69,6 +77,7 @@ class Bot:
         self._tasks: list[asyncio.Task[None]] = []
         self.started_at: datetime | None = None
         self._kill_seen = False
+        self._health_seen: dict[str, str] = {}
 
     # ------------------------------------------------------------------ Start / Stop
     async def start(self) -> dict[str, int]:
@@ -102,6 +111,10 @@ class Bot:
             ("profiles", sc.dexscreener_profiles_poll_sec, self.scanner.poll_profiles),
             ("status", rt.status_every_min * 60, self.status_tick),
         ]
+        if self.smart is not None:
+            loops.append(("wallets", rt.wallet_loop_sec, self.wallet_tick))
+        if self.analyzer is not None or self.learning is not None:
+            loops.append(("analysis", rt.analysis_loop_sec, self.analysis_tick))
         self._tasks = [asyncio.create_task(self._loop(n, sec, fn), name=n) for n, sec, fn in loops]
         if self.pump_events is not None:
             self._tasks.append(asyncio.create_task(self._consume(self.pump_events), name="pumpportal"))
@@ -260,6 +273,30 @@ class Bot:
                 await self.approvals.mark(r.id, "failed", note=str(why)[:500])
                 self.bus.publish(Event("approval_decided", f"Freigegebener Kauf abgelehnt: {why}"))
         return len(approved)
+
+    async def wallet_tick(self) -> int:
+        assert self.smart is not None
+        added = await self.smart.poll()
+        await self.smart.recompute()
+        return added
+
+    async def analysis_tick(self) -> None:
+        if self.analyzer is not None:
+            await self.analyzer.run()
+        if self.learning is not None:
+            for h in await self.learning.health():
+                key = f"{h['strategy']}:{h['version']}"
+                if h["status"] in ("warnung", "degradiert") and self._health_seen.get(key) != h["status"]:
+                    self.bus.publish(Event("incident", f"Strategie {h['strategy']} ({h['version']}): {h['status']} – "
+                                           + "; ".join(h["reasons"]) + ". Prüfen im Bereich „Lernen“."))
+                self._health_seen[key] = h["status"]
+
+    async def reload_strategies(self) -> None:
+        from memebot.strategies.registry import active_strategies
+        enabled: dict[str, bool] = {k: v.enabled for k, v in self.config.strategies.strategies.items()}
+        self.strategies = await active_strategies(self.sessions, enabled)
+        self.bus.publish(Event("status", "Aktive Strategie-Versionen: "
+                               + ", ".join(f"{s.name} {s.version}" for s in self.strategies)))
 
     async def status_tick(self) -> None:
         if self.started_at is None or self.clock() - self.started_at < timedelta(minutes=1):

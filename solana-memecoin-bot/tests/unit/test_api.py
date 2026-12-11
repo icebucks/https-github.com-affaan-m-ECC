@@ -18,7 +18,7 @@ BASE = f"http://127.0.0.1:{PORT}"
 
 @pytest.fixture
 async def setup(ctx: AppContext) -> AsyncIterator[tuple[httpx.AsyncClient, Session, Bot, list[str]]]:
-    bot = make_bot(ctx, Clock())
+    bot = make_bot(ctx, Clock(), full=True)
     await bot.start()
     sess = Session()
     sess.port = PORT
@@ -121,3 +121,25 @@ async def test_tax_csv_and_shutdown(setup) -> None:  # type: ignore[no-untyped-d
     import asyncio
     await asyncio.sleep(0.7)
     assert exited == ["x"]
+
+
+async def test_smart_money_and_learning_endpoints(setup) -> None:  # type: ignore[no-untyped-def]
+    c, sess, bot, _ = setup
+    login(c, sess)
+    d = (await c.get("/api/smart-money")).json()
+    assert d["wallets_gesamt"] == 0 and d["top"] == []
+    lr = (await c.get("/api/learning")).json()
+    assert lr["bestaetigung"] == "VERSION AKTIVIEREN" and "health" in lr
+    assert (await c.get("/api/learning/shadow")).json() == []
+    assert (await c.post("/api/learning/propose", json={}, headers=w(sess))).json()["status"] == "gestartet"
+    import asyncio
+    for _ in range(50):
+        await asyncio.sleep(0.05)
+        if not (await c.get("/api/learning")).json()["lernlauf"]["laeuft"]:
+            break
+    res = (await c.get("/api/learning")).json()["lernlauf"]
+    assert res["fehler"] is None and res["ergebnis"]["tokens"] == 0
+    r = await c.post("/api/learning/approve", json={"version": "vX", "confirmation": "falsch"}, headers=w(sess))
+    assert r.status_code == 409
+    r = await c.post("/api/learning/reject", json={"version": "vX"}, headers=w(sess))
+    assert r.status_code == 409

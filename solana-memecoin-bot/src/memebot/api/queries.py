@@ -114,7 +114,7 @@ async def trade_detail(s: AsyncSession, pos_id: int) -> dict[str, Any] | None:
                                                               RiskDecisionRow.ts <= p.opened_at)
                                 .order_by(RiskDecisionRow.ts.desc()).limit(1))).scalar_one_or_none()
     return {
-        "position": position_json(p), "entry_context": p.entry_context,
+        "position": position_json(p), "entry_context": p.entry_context, "analysis": await trade_analysis(s, pos_id),
         "orders": [{"id": o.id, "side": o.side, "stage": o.stage, "state": o.state, "value_eur": _f(o.value_eur),
                     "fee_eur": _f(o.fee_eur, 4), "error": o.error, "created_at": _iso(o.created_at),
                     "signature": o.signature} for o in orders],
@@ -205,3 +205,28 @@ async def incidents(s: AsyncSession, limit: int = 100) -> dict[str, Any]:
     return {"incidents": [{"ts": _iso(i.ts), "severity": i.severity, "kind": i.kind, "message": i.message}
                           for i in inc],
             "audit": [{"ts": _iso(a.ts), "actor": a.actor, "action": a.action, "details": a.details} for a in aud]}
+
+
+async def smart_money(s: AsyncSession, limit: int = 100) -> dict[str, Any]:
+    from memebot.database.models import WalletStat, WalletTrade
+    stats = (await s.execute(select(WalletStat).where(WalletStat.is_bot.is_(False))
+                             .order_by(WalletStat.score.desc(), WalletStat.tokens.desc()).limit(limit))).scalars().all()
+    n_wallets = len((await s.execute(select(WalletStat.wallet))).all())
+    n_bots = len((await s.execute(select(WalletStat.wallet).where(WalletStat.is_bot.is_(True)))).all())
+    n_trades = len((await s.execute(select(WalletTrade.id))).all())
+    top = {w.wallet for w in stats}
+    recent = (await s.execute(select(WalletTrade).where(WalletTrade.wallet.in_(top))
+                              .order_by(WalletTrade.ts.desc()).limit(50))).scalars().all() if top else []
+    return {
+        "wallets_gesamt": n_wallets, "bots": n_bots, "trades_gesamt": n_trades,
+        "top": [{"wallet": w.wallet, "score": w.score, "tokens": w.tokens, "hits": w.hits, "misses": w.misses,
+                 "median_fwd_pct": _f(w.median_fwd_pct), "trades_per_day": w.trades_per_day} for w in stats],
+        "aktivitaet": [{"ts": _iso(t.ts), "wallet": t.wallet, "mint": t.mint, "kind": t.kind, "usd": _f(t.usd)}
+                       for t in recent],
+    }
+
+
+async def trade_analysis(s: AsyncSession, pos_id: int) -> dict[str, Any] | None:
+    from memebot.database.models import TradeAnalysis
+    a = await s.get(TradeAnalysis, pos_id)
+    return None if a is None else {"categories": a.categories, "metrics": a.metrics, "explanation": a.explanation}

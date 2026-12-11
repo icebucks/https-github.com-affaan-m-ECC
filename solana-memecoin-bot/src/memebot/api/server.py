@@ -55,6 +55,11 @@ class ApprovalIn(_In):
     approve: bool
 
 
+class VersionIn(_In):
+    version: str
+    confirmation: str = ""
+
+
 class ShutdownIn(_In):
     choice: str            # sell_all | leave
     confirmation: str = ""
@@ -225,6 +230,82 @@ def create_app(bot: Bot, sess: Session, *, on_exit: Callable[[], Awaitable[None]
             return await control.decide_approval(req_id, body.approve, "user")
         except ValueError as e:
             raise HTTPException(409, str(e)) from None
+
+    @app.get("/api/smart-money")
+    async def smart() -> dict[str, Any]:
+        async with bot.sessions() as s:
+            return await q.smart_money(s)
+
+    learn_task: dict[str, Any] = {"task": None, "result": None, "error": None}
+
+    @app.get("/api/learning")
+    async def learning() -> dict[str, Any]:
+        if bot.learning is None:
+            raise HTTPException(503, "Lernsystem nicht aktiv")
+        async with bot.sessions() as s:
+            versions = (await q.strategies(s))["versions"]
+        t = learn_task["task"]
+        return {"health": await bot.learning.health(), "fehler": await bot.learning.error_summary(),
+                "versions": versions, "active": {st.name: st.version for st in bot.strategies},
+                "lernlauf": {"laeuft": bool(t and not t.done()), "ergebnis": learn_task["result"],
+                             "fehler": learn_task["error"]},
+                "bestaetigung": "VERSION AKTIVIEREN"}
+
+    @app.get("/api/learning/shadow")
+    async def shadow() -> list[dict[str, Any]]:
+        if bot.learning is None:
+            raise HTTPException(503, "Lernsystem nicht aktiv")
+        return await bot.learning.shadow_status()
+
+    @app.post("/api/learning/propose")
+    async def propose(body: ActionIn) -> dict[str, Any]:
+        if bot.learning is None:
+            raise HTTPException(503, "Lernsystem nicht aktiv")
+        t = learn_task["task"]
+        if t is not None and not t.done():
+            return {"status": "läuft bereits"}
+        learning_svc = bot.learning
+
+        async def job() -> None:
+            try:
+                learn_task["result"], learn_task["error"] = await learning_svc.propose(), None
+            except Exception as e:  # noqa: BLE001 – im Dashboard sichtbar
+                learn_task["error"] = f"{type(e).__name__}: {e}"
+                log.error("learning_failed", error=learn_task["error"])
+        learn_task["task"] = asyncio.create_task(job())
+        return {"status": "gestartet"}
+
+    @app.post("/api/learning/approve")
+    async def approve(body: VersionIn) -> dict[str, Any]:
+        if bot.learning is None:
+            raise HTTPException(503, "Lernsystem nicht aktiv")
+        try:
+            res = await bot.learning.approve(body.version, body.confirmation)
+        except PermissionError as e:
+            raise HTTPException(409, str(e)) from None
+        await bot.reload_strategies()
+        return res
+
+    @app.post("/api/learning/rollback")
+    async def rollback(body: VersionIn) -> dict[str, Any]:
+        if bot.learning is None:
+            raise HTTPException(503, "Lernsystem nicht aktiv")
+        try:
+            res = await bot.learning.rollback(body.version, body.confirmation)
+        except PermissionError as e:
+            raise HTTPException(409, str(e)) from None
+        await bot.reload_strategies()
+        return res
+
+    @app.post("/api/learning/reject")
+    async def reject(body: VersionIn) -> dict[str, Any]:
+        if bot.learning is None:
+            raise HTTPException(503, "Lernsystem nicht aktiv")
+        try:
+            await bot.learning.reject(body.version)
+        except PermissionError as e:
+            raise HTTPException(409, str(e)) from None
+        return {"rejected": body.version}
 
     @app.get("/api/shutdown")
     async def shutdown_info() -> dict[str, Any]:
