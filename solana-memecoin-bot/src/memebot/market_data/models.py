@@ -118,3 +118,34 @@ class GoPlusFlags:
     default_account_state_frozen: bool | None
     default_account_state_upgradable: bool | None
     trusted_token: bool | None
+
+
+@dataclass(frozen=True)
+class Holder:
+    token_account: str
+    owner: str | None
+    pct: float
+    insider: bool
+
+
+@dataclass(frozen=True)
+class RugcheckReport:
+    """Vollständiger RugCheck-Bericht (``/tokens/{mint}/report``)."""
+
+    mint: str
+    score_normalised: int | None
+    rugged: bool | None
+    mint_authority: str | None
+    freeze_authority: str | None
+    total_holders: int | None
+    top_holders: tuple[Holder, ...]
+    known_accounts: dict[str, str]            # Adresse -> Typ (AMM, LOCKER, CREATOR, …)
+    risks: tuple[tuple[str, str], ...]        # (level, name)
+    extensions: dict[str, object] | None      # token_extensions, None = klassisches SPL-Token
+    transfer_fee_pct: float | None
+    creator_balance_raw: int | None
+    supply_raw: int | None
+    insiders_detected: int | None
+    metadata_mutable: bool | None
+    markets: tuple[tuple[str, str, float | None], ...]   # (Typ, Pool, LP gesperrt %)
+    total_market_liquidity_usd: float | None

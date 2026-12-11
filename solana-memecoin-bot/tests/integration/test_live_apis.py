@@ -131,3 +131,21 @@ async def test_scanner_cycle_against_real_apis(ctx: AppContext) -> None:
     async with ctx.sessions() as s:
         assert (await s.execute(select(func.count()).select_from(MarketSnapshot))).scalar_one() > 0
         assert (await s.execute(select(func.count()).select_from(RecorderCycle))).scalar_one() == 1
+
+
+async def test_rugcheck_full_report_and_security_check(ctx: AppContext) -> None:
+    from memebot.security.service import SecurityService
+
+    rpc, rc, gp, dex = SolanaRpc(), RugCheck(), GoPlus(), DexScreener()
+    try:
+        mints = [m for m in await dex.latest_profiles()][:3]
+        assert mints
+        rep = await rc.report(mints[0])
+        if rep is not None:
+            assert rep.total_holders is None or rep.total_holders >= 0
+        r = await SecurityService(ctx.config, ctx.sessions, rpc=rpc, rugcheck=rc, goplus=gp).check(mints[0])
+        assert r.classification in ("SAFE", "WARNING", "DANGEROUS", "UNKNOWN")
+        assert r.sources["onchain"] == "ok"
+    finally:
+        for c in (rpc, rc, gp, dex):
+            await c.aclose()

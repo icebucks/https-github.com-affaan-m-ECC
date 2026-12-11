@@ -35,3 +35,4 @@ security:
   max_risk_score: 10               # automatischer Kauf nur bis zu diesem Rug-Risk-Score
   min_data_quality: 0.8            # Anteil vorhandener Score-Gewichte
   min_independent_security_sources: 2
+  recheck_interval_min: 10         # Kandidaten und offene Positionen werden so oft neu geprüft

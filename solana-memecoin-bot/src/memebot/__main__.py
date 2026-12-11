@@ -3,6 +3,7 @@
 - ``python -m memebot check`` prüft Konfiguration, Datenbank und Zustand.
 - ``python -m memebot scan --minutes N`` lässt den Marktscanner N Minuten mit echten Daten laufen
   (nur lesend, keine Transaktionen).
+- ``python -m memebot security <MINT>`` prüft ein Token (Rug-Risk-Score, Klassifizierung).
 
 Die Desktop-Oberfläche folgt in Meilenstein M8.
 """
@@ -53,9 +54,32 @@ async def _scan(minutes: float) -> int:
     return 0
 
 
+async def _security(mint: str) -> int:
+    from memebot.market_data.goplus import GoPlus
+    from memebot.market_data.rugcheck import RugCheck
+    from memebot.market_data.solana_rpc import SolanaRpc
+    from memebot.security.service import SecurityService
+
+    try:
+        ctx = await bootstrap()
+    except ConfigError as e:
+        print(f"KONFIGURATIONSFEHLER – Bot startet nicht.\n{e}", file=sys.stderr)
+        return 2
+    rpc, rc, gp = SolanaRpc(), RugCheck(), GoPlus()
+    try:
+        report = await SecurityService(ctx.config, ctx.sessions, rpc=rpc, rugcheck=rc, goplus=gp).check(mint)
+    finally:
+        for c in (rpc, rc, gp):
+            await c.aclose()
+        await ctx.engine.dispose()
+    print(json.dumps(report.to_json(), indent=2, ensure_ascii=False))
+    return 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="memebot")
-    parser.add_argument("command", choices=["check", "scan"])
+    parser.add_argument("command", choices=["check", "scan", "security"])
+    parser.add_argument("mint", nargs="?", help="Token-Adresse (für security)")
     parser.add_argument("--minutes", type=float, default=10.0, help="Laufzeit für scan (Minuten)")
     args = parser.parse_args()
     if args.command == "check":
@@ -64,6 +88,10 @@ def main() -> None:
         if not 0 < args.minutes <= 24 * 60:
             parser.error("--minutes muss zwischen 0 und 1440 liegen")
         sys.exit(asyncio.run(_scan(args.minutes)))
+    if args.command == "security":
+        if not args.mint:
+            parser.error("security braucht eine Token-Adresse")
+        sys.exit(asyncio.run(_security(args.mint)))
 
 
 if __name__ == "__main__":

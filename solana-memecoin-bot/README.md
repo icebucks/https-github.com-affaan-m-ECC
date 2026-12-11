@@ -14,7 +14,8 @@ sind und du ihn ausdrücklich freigibst.
 | M1 | Grundsystem: Konfiguration mit festen Sicherheitsgrenzen, SQLite + Migrationen, JSON-Logging mit Secret-Maskierung, Betriebszustand/Notfall-Stopp, Health, CI | ✅ fertig |
 | M2 | Datenanbindungen: Solana-RPC, Jupiter-Quotes, DexScreener, GeckoTerminal, PumpPortal, RugCheck, GoPlus, CoinGecko – mit Rate-Limit, Retry, Health; gegen echte APIs geprüft ([`docs/02_api_verification.md`](docs/02_api_verification.md)) | ✅ fertig (Helius folgt mit Key) |
 | M3 | Marktscanner + Recorder: Entdeckung (PumpPortal, GeckoTerminal, DexScreener), lückenlose Snapshot-Aufzeichnung, Mindestfilter, Verkaufbarkeitstest über Jupiter-Quotes, Einbruch-Erkennung ([`docs/03_scanner.md`](docs/03_scanner.md)) | ✅ fertig |
-| M4–M12 | siehe [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md) | offen |
+| M4 | Security Engine: On-Chain + RugCheck + GoPlus, Token-2022-Allowlist, harte Ausschlüsse, Rug-Risk-Score 0–100, SAFE/WARNING/DANGEROUS/UNKNOWN ([`docs/04_security.md`](docs/04_security.md)) | ✅ fertig |
+| M5–M12 | siehe [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md) | offen |
 
 Planung und Entscheidungen: [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md), [`docs/01_decisions.md`](docs/01_decisions.md).
 
@@ -29,6 +30,7 @@ python -m venv .venv
 pip install -e ".[dev]"
 python -m memebot check         # validiert Konfiguration, legt Datenbank an, prüft Zustand
 python -m memebot scan --minutes 10   # Scanner mit echten Daten (nur lesend, keine Transaktionen)
+python -m memebot security <MINT>     # Sicherheitsprüfung eines Tokens
 pytest                          # alle Tests (ohne echte API-Aufrufe)
 $env:MEMEBOT_INTEGRATION=1; pytest tests/integration   # Contract-Tests gegen echte APIs (nur lesend)
 ruff check src tests && mypy src
@@ -55,6 +57,7 @@ src/memebot/
   monitoring/    Logging (Secret-Maskierung), Health
   market_data/   API-Adapter (HTTP-Client mit Rate-Limit/Retry/Health)
   scanner/       Entdeckung, Recorder, Filter, Verkaufbarkeitstest
+  security/      Token-2022-Allowlist, Rug-Risk-Score, Klassifizierung
   app.py         Start-Ablauf
 tests/
   unit/  risk/  security/  integration/  fixtures/ (echte API-Antworten)

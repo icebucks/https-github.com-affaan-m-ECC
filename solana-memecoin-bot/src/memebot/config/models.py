@@ -121,6 +121,7 @@ class Security(_Strict):
     max_risk_score: int = Field(ge=0, le=hl.MAX_SECURITY_RISK_SCORE)
     min_data_quality: Decimal = Field(ge=hl.MIN_DATA_QUALITY, le=1)
     min_independent_security_sources: int = Field(ge=hl.MIN_INDEPENDENT_SECURITY_SOURCES)
+    recheck_interval_min: int = Field(ge=1, le=60)
 
 
 class RiskConfig(_Strict):
