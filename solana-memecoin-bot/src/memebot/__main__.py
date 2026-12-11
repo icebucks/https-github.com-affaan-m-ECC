@@ -5,6 +5,8 @@
   (nur lesend, keine Transaktionen).
 - ``python -m memebot security <MINT>`` prüft ein Token (Rug-Risk-Score, Klassifizierung).
 - ``python -m memebot score`` bewertet alle beobachteten Tokens und misst das Marktregime.
+- ``python -m memebot backtest [--out DIR] [--seed N]`` testet die Strategien auf der eigenen Aufzeichnung
+  (Walk-Forward, Profitabilitäts-Gate) und schreibt einen Bericht.
 
 Die Desktop-Oberfläche folgt in Meilenstein M8.
 """
@@ -103,11 +105,31 @@ async def _score() -> int:
     return 0
 
 
+async def _backtest(out: str | None, seed: int) -> int:
+    from pathlib import Path
+
+    from memebot.backtest.cli import run_backtest
+
+    try:
+        ctx = await bootstrap()
+    except ConfigError as e:
+        print(f"KONFIGURATIONSFEHLER – Bot startet nicht.\n{e}", file=sys.stderr)
+        return 2
+    try:
+        result = await run_backtest(ctx, Path(out) if out else ctx.data_dir / "backtests", seed=seed)
+    finally:
+        await ctx.engine.dispose()
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="memebot")
-    parser.add_argument("command", choices=["check", "scan", "security", "score"])
+    parser.add_argument("command", choices=["check", "scan", "security", "score", "backtest"])
     parser.add_argument("mint", nargs="?", help="Token-Adresse (für security)")
     parser.add_argument("--minutes", type=float, default=10.0, help="Laufzeit für scan (Minuten)")
+    parser.add_argument("--out", help="Zielordner für den Backtest-Bericht")
+    parser.add_argument("--seed", type=int, default=7, help="Zufalls-Seed (Backtest, reproduzierbar)")
     args = parser.parse_args()
     if args.command == "check":
         sys.exit(asyncio.run(_check()))
@@ -117,6 +139,8 @@ def main() -> None:
         sys.exit(asyncio.run(_scan(args.minutes)))
     if args.command == "score":
         sys.exit(asyncio.run(_score()))
+    if args.command == "backtest":
+        sys.exit(asyncio.run(_backtest(args.out, args.seed)))
     if args.command == "security":
         if not args.mint:
             parser.error("security braucht eine Token-Adresse")

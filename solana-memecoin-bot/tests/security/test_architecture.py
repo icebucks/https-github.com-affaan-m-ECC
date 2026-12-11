@@ -37,6 +37,7 @@ RULES = {
     "learning": ("memebot.execution", "memebot.trading", "memebot.signer", "memebot.config.hard_limits"),
     "scoring": ("memebot.execution", "memebot.trading", "memebot.signer"),
     "security": ("memebot.execution", "memebot.trading", "memebot.signer"),
+    "backtest": ("memebot.execution", "memebot.trading", "memebot.signer", "memebot.market_data"),
 }
 
 

@@ -344,3 +344,39 @@ class RiskDecisionRow(Base):
     size_eur: Mapped[float] = mapped_column()
     reasons: Mapped[list[str]] = mapped_column(JSON)
     detail: Mapped[dict[str, Any]] = mapped_column(JSON)
+
+
+# ---------------------------------------------------------------- M7: Strategie-Versionen / Backtests
+STRATEGY_STATUSES = ("draft", "backtested", "paper", "shadow", "candidate", "active", "retired", "rejected")
+
+
+class StrategyVersion(Base):
+    """Jede Parameteränderung ist eine neue, unveränderliche Version. Nur ``status`` darf wechseln."""
+
+    __tablename__ = "strategy_versions"
+    __table_args__ = (CheckConstraint(f"status IN {STRATEGY_STATUSES}", name="ck_strategy_status"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(32), index=True)
+    version: Mapped[str] = mapped_column(String(16), unique=True)
+    params: Mapped[dict[str, Any]] = mapped_column(JSON)
+    status: Mapped[str] = mapped_column(String(16), default="draft")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    created_by: Mapped[str] = mapped_column(String(16))           # default | human | learning
+    parent_version: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class BacktestRun(Base):
+    __tablename__ = "backtest_runs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    versions: Mapped[dict[str, Any]] = mapped_column(JSON)
+    data_from: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    data_to: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    params: Mapped[dict[str, Any]] = mapped_column(JSON)
+    metrics: Mapped[dict[str, Any]] = mapped_column(JSON)
+    gate_passed: Mapped[bool] = mapped_column(Boolean)
+    gate_reasons: Mapped[list[str]] = mapped_column(JSON)
+    report_path: Mapped[str | None] = mapped_column(Text, nullable=True)

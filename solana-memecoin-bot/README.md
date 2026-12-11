@@ -17,7 +17,8 @@ sind und du ihn ausdrücklich freigibst.
 | M4 | Security Engine: On-Chain + RugCheck + GoPlus, Token-2022-Allowlist, harte Ausschlüsse, Rug-Risk-Score 0–100, SAFE/WARNING/DANGEROUS/UNKNOWN ([`docs/04_security.md`](docs/04_security.md)) | ✅ fertig |
 | M5 | Scoring 0–100 mit Datenqualität und Erklärung (Perzentile im Universum), Marktregime mit Hysterese ([`docs/05_scoring_regime.md`](docs/05_scoring_regime.md)) | ✅ fertig |
 | M6 | Risk Engine (unabhängig), Portfolio/Kassenbuch, Order-Zustandsmaschine, realistische Paper-Fills, Exit Engine, Sitzungsende Option A, Recovery ([`docs/06_risk_portfolio_paper.md`](docs/06_risk_portfolio_paper.md)) | ✅ fertig |
-| M7–M12 | siehe [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md) | offen |
+| M7 | Strategien A/B/C (versioniert), ereignisgetriebener Backtester ohne Vorausschau, Walk-Forward, Profitabilitäts-Gate ([`docs/07_strategies_backtest.md`](docs/07_strategies_backtest.md)) | ✅ fertig |
+| M8–M12 | siehe [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md) | offen |
 
 Planung und Entscheidungen: [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md), [`docs/01_decisions.md`](docs/01_decisions.md).
 
@@ -62,6 +63,8 @@ src/memebot/
   scanner/       Entdeckung, Recorder, Filter, Verkaufbarkeitstest
   security/      Token-2022-Allowlist, Rug-Risk-Score, Klassifizierung
   scoring/       Score 0–100 mit Erklärung, Marktregime
+  strategies/    Kerzen/Indikatoren, Strategien A/B/C, Versionierung
+  backtest/      ereignisgetriebener Backtest, Walk-Forward, Profitabilitäts-Gate, Berichte
   risk/          unabhängige Risk Engine (letzte Instanz vor jeder Order)
   portfolio/     Kassenbuch, Equity, Verlust-Serien
   execution/     Order-Zustandsmaschine, Paper-Fills
@@ -69,5 +72,5 @@ src/memebot/
   trading/       Handels-Engine (Signal -> Risk -> Fill -> Position -> Exit), Option A, Recovery
   app.py         Start-Ablauf
 tests/
-  unit/  risk/  security/  integration/  fixtures/ (echte API-Antworten)
+  unit/  risk/  security/  backtest/  execution/  integration/  fixtures/ (echte API-Antworten)
 ```
