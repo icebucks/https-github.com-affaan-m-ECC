@@ -62,3 +62,11 @@ notify:
   telegram_enabled: false
   telegram_chat_id: null            # nur diese Chat-ID darf Befehle senden
   telegram_min_interval_sec: 3      # Spam-Schutz: Meldungen werden gebündelt
+
+mobile:                             # Handy-App (siehe docs/11_mobile_app.md)
+  enabled: false
+  port: 8765                        # lauscht nur auf 127.0.0.1; Handy-Zugriff über "tailscale serve 8765"
+  hostname: null                    # optional: dein PC-Name aus Tailscale, z. B. "mein-pc.tail1234.ts.net"
+  tailscale_login: null             # empfohlen: deine Tailscale-Anmeldung, z. B. "du@example.com"
+  pairing_ttl_min: 10               # Kopplungscode gilt so lange
+  device_days: 30                   # danach muss das Handy neu gekoppelt werden

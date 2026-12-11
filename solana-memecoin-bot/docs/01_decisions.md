@@ -84,3 +84,13 @@ Die zentralen Risiko- und Sicherheitsgrenzen stehen als Konstanten im Code (`mem
 | Jito „DontFront“ | Option | nicht umgesetzt | braucht eigenes Senden (Variante B); `/execute` landet selbst |
 | Bestätigung | Antwort von `/execute` | eigene Signatur per RPC + On-Chain-Salden | unabhängig vom (nicht verifizierten) Antwortformat |
 | Unklare Order | – | STUCK + kritischer Vorfall + Kaufsperre, die Neustarts überlebt, bis du sie aufhebst | Lieber eine blockierte Sitzung als ein falsch gebuchter Bestand. |
+
+## Umsetzungsentscheidungen Handy-App
+
+| Thema | Optionen | Umsetzung | Grund |
+|---|---|---|---|
+| App-Art | native App (Store), PWA | PWA, vom Bot ausgeliefert | 0 € (E6), kein Store-Konto, keine zweite Codebasis. Ein Update kommt mit dem Bot. |
+| Fernzugriff | Port-Freigabe am Router, Cloud-Relay, Tailscale | `tailscale serve` (nur Tailnet), Server nur auf 127.0.0.1 | Kein offener Port, keine fremde Cloud mit Bot-Daten, gültiges HTTPS und Nutzer-Identität per Header (verifiziert in der Tailscale-Doku). |
+| Funnel | – | wird erkannt und abgelehnt (kein Identitäts-Header) | Schutz vor versehentlicher Veröffentlichung |
+| Rechte | voller Zugriff wie am PC | Lesen, WARNING-Freigaben, Pause/Fortsetzen/Käufe sperren, Notfall-Stopp | Ein verlorenes Handy darf nichts lockern: kein Quittieren, keine Limits, kein Live |
+| Push | Web Push | Telegram bleibt der Push-Kanal | Web Push braucht Service-Worker-Push mit externem Push-Dienst. Telegram ist schon eingerichtet und getestet. |

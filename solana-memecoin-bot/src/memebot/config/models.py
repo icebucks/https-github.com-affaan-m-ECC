@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from decimal import Decimal
 from typing import Literal
 
@@ -107,6 +108,28 @@ class Notify(_Strict):
         return self
 
 
+class Mobile(_Strict):
+    """Handy-App (PWA). Der Server lauscht nur auf 127.0.0.1; Fernzugriff nur über ``tailscale serve``."""
+
+    enabled: bool = False
+    port: int = Field(default=8765, ge=1024, le=65535)
+    hostname: str | None = None          # z. B. "mein-pc.tail1234.ts.net" (optional, sonst jede *.ts.net)
+    tailscale_login: str | None = None   # z. B. "du@example.com": nur dieser Tailscale-Nutzer (empfohlen)
+    pairing_ttl_min: int = Field(default=10, ge=1, le=30)
+    device_days: int = Field(default=30, ge=1, le=90)
+
+    @model_validator(mode="after")
+    def _host(self) -> Mobile:
+        if self.hostname is not None:
+            h = self.hostname.strip().lower()
+            if not re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)*\.ts\.net", h):
+                raise ValueError("mobile.hostname muss ein Tailscale-Name wie 'pc.tail1234.ts.net' sein")
+            object.__setattr__(self, "hostname", h)
+        if self.tailscale_login is not None:
+            object.__setattr__(self, "tailscale_login", self.tailscale_login.strip().lower())
+        return self
+
+
 class TradingConfig(_Strict):
     mode: Literal["paper", "live"] = "paper"
     base_currency: Literal["EUR"] = "EUR"
@@ -116,6 +139,7 @@ class TradingConfig(_Strict):
     scanner: Scanner
     runtime: Runtime
     notify: Notify
+    mobile: Mobile = Field(default_factory=Mobile)
 
 
 # ---------------------------------------------------------------- risk.yaml

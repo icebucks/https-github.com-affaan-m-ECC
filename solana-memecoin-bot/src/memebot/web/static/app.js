@@ -163,7 +163,8 @@ const pages = {
         ["Bericht", (r) => esc(r.report_path || "")]], d.backtests);
   },
   async control() {
-    const [ap, risk, lim, inc] = await Promise.all([api("/api/approvals"), api("/api/risk-decisions"), api("/api/limits"), api("/api/incidents")]);
+    const [ap, risk, lim, inc, mob] = await Promise.all([api("/api/approvals"), api("/api/risk-decisions"), api("/api/limits"), api("/api/incidents"), api("/api/mobile")]);
+    renderMobile(mob);
     const pend = ap.filter((r) => r.status === "pending");
     $("approvals").innerHTML = table([["Token", tokenName], ["Strategie", (r) => esc(r.strategy)], ["Risk", (r) => esc(r.risk_score)],
       ["Verfällt", (r) => time(r.expires_at)], ["Status", (r) => esc(r.status)],
@@ -240,6 +241,33 @@ document.querySelectorAll("button[data-act]").forEach((b) => b.addEventListener(
 $("ack-btn").addEventListener("click", async () => {
   try { await api("/api/kill-switch/ack", { body: { confirmation: $("ack-input").value } }); $("ack-input").value = ""; } catch (e) { alert(e.message); }
   refresh();
+});
+function renderMobile(m) {
+  const head = !m.enabled
+    ? '<p class="note">Handy-App ist aus. In <code>config/trading.yaml</code> <code>mobile.enabled: true</code> setzen und den Bot neu starten. Anleitung: docs/11_mobile_app.md</p>'
+    : !m.running
+      ? `<p class="neg">Handy-App ist aktiviert, konnte aber nicht starten (Port ${esc(m.port)} belegt?). Siehe Vorfälle.</p>`
+      : `<p class="note">Handy-App läuft lokal auf Port ${esc(m.port)}. Fernzugriff nur über Tailscale: <code>${esc(m.serve_command)}</code>` +
+        (m.hostname ? ` → <code>https://${esc(m.hostname)}/m/</code>` : " (Adresse: <code>mobile.hostname</code> eintragen)") + "</p>";
+  $("mobile").innerHTML = head + table([["Gerät", (r) => esc(r.name)], ["Tailscale", (r) => esc(r.tailscale_login || "–")],
+    ["Zuletzt", (r) => time(r.last_seen_at)], ["Läuft ab", (r) => time(r.expires_at)],
+    ["", (r) => (r.active ? `<button class="danger" data-rev="${r.id}">Entfernen</button>` : '<span class="muted">inaktiv</span>')]], m.devices);
+  $("mobile").querySelectorAll("button[data-rev]").forEach((b) => b.addEventListener("click", async () => {
+    if (!confirm("Gerät entfernen? Es muss danach neu gekoppelt werden.")) return;
+    try { await api(`/api/mobile/devices/${b.dataset.rev}/revoke`, { body: { reason: "" } }); } catch (e) { alert(e.message); }
+    refresh();
+  }));
+  $("pair-btn").disabled = !m.running;
+}
+$("pair-btn").addEventListener("click", async () => {
+  const box = $("pair-box");
+  try {
+    const d = await api("/api/mobile/pairing", { body: { reason: "" } });
+    box.innerHTML = `<p>Code: <code class="code">${esc(d.code.slice(0, 4) + "-" + d.code.slice(4))}</code> (gültig ${Math.round(d.expires_sec / 60)} Min., einmalig)</p>` +
+      (d.qr ? `<img class="qr" alt="QR-Code zum Koppeln" src="${d.qr}"><p class="note">Mit der Handy-Kamera scannen (Tailscale muss auf dem Handy aktiv sein).</p>`
+            : '<p class="note">Kein QR-Code: <code>mobile.hostname</code> ist nicht eingetragen. Code in der Handy-App eingeben.</p>');
+    box.classList.remove("hidden");
+  } catch (e) { alert(e.message); }
 });
 $("tax-btn").addEventListener("click", () => {
   const y = $("tax-year").value;

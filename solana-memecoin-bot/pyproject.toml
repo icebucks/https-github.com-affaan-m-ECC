@@ -17,6 +17,7 @@ dependencies = [
   "uvicorn>=0.30",
   "solders>=0.29",             # Solana-Transaktionen dekodieren/signieren (Signer)
   "cryptography>=43",          # Keystore: scrypt + AES-256-GCM
+  "segno>=1.6",                # QR-Code zum Koppeln der Handy-App (reines Python)
 ]
 
 [project.optional-dependencies]
@@ -41,7 +42,8 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 memebot = ["database/migrations/*.py", "database/migrations/versions/*.py", "database/migrations/script.py.mako",
-           "web/index.html", "web/static/*"]
+           "web/index.html", "web/static/*", "web/mobile/*.html", "web/mobile/*.js",
+           "web/mobile/*.webmanifest", "web/mobile/static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

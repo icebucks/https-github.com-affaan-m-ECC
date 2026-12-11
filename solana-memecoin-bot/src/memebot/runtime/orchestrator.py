@@ -54,6 +54,12 @@ class LoopHealth:
     last_ok: datetime | None = None
     last_error: str | None = None
     last_incident_at: datetime | None = None
+    last_error_at: datetime | None = None
+
+    @property
+    def failing(self) -> bool:
+        """Letzter Lauf war ein Fehler."""
+        return self.last_error_at is not None and (self.last_ok is None or self.last_ok < self.last_error_at)
 
 
 @dataclass
@@ -160,6 +166,7 @@ class Bot:
                 h.last_error = f"{type(e).__name__}: {e}"
                 log.error("loop_failed", loop=name, error=h.last_error)
                 now = self.clock()
+                h.last_error_at = now
                 if h.last_incident_at is None or now - h.last_incident_at > timedelta(minutes=10):
                     h.last_incident_at = now
                     async with self.sessions() as s, s.begin():

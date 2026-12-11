@@ -14,6 +14,10 @@ from memebot.runtime.events import Event
 from memebot.runtime.orchestrator import Bot
 
 ACTIONS = ("pause", "resume", "block_buys", "unblock_buys", "kill_switch")
+# Vom Handy nur Aktionen, die das Risiko nicht erhöhen – plus Fortsetzen nach eigener Pause.
+# Nicht vom Handy: Käufe wieder freigeben (hebt auch Sperren nach unklaren Orders auf),
+# Notfall-Stopp quittieren, Lernsystem, Beenden.
+MOBILE_ACTIONS = ("pause", "resume", "block_buys", "kill_switch")
 
 
 @dataclass
@@ -21,9 +25,11 @@ class Control:
     bot: Bot
 
     async def act(self, action: str, actor: str, reason: str = "") -> dict[str, Any]:
-        if actor not in ("user", "telegram"):
+        if actor not in ("user", "telegram", "mobile"):
             raise PermissionError("unbekannter Auslöser")
-        s_actor = "user" if actor == "user" else "telegram"
+        if actor == "mobile" and action not in MOBILE_ACTIONS:
+            raise PermissionError("Diese Aktion ist nur am PC möglich")
+        s_actor = actor
         async with self.bot.sessions() as s, s.begin():
             if action == "pause":
                 v = await state.set_trading_enabled(s, False, actor=s_actor)
@@ -50,8 +56,8 @@ class Control:
         return {"kill_switch": v.kill_switch, "trading_enabled": v.trading_enabled}
 
     async def decide_approval(self, req_id: int, approve: bool, actor: str) -> dict[str, Any]:
-        r = await self.bot.approvals.decide(req_id, approve, "telegram" if actor == "telegram" else "dashboard",
-                                            self.bot.clock())
+        source = {"telegram": "telegram", "mobile": "mobile"}.get(actor, "dashboard")
+        r = await self.bot.approvals.decide(req_id, approve, source, self.bot.clock())
         self.bot.bus.publish(Event("approval_decided", f"Freigabe {r.symbol or r.mint[:6]}: "
                                    f"{'freigegeben' if approve else 'abgelehnt'} ({actor})", {"id": r.id}))
         return {"id": r.id, "status": r.status}

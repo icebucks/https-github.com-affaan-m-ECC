@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1420">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Memebot">
+  <title>Memebot</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/m/static/icon-192.png">
+  <link rel="apple-touch-icon" href="/m/static/apple-touch-icon.png">
+  <link rel="stylesheet" href="/m/static/app.css">
+</head>
+<body>
+  <header>
+    <div class="brand">Memebot</div>
+    <div id="pill" class="pill">…</div>
+  </header>
+
+  <!-- Kopplung -->
+  <section id="pair" class="view hidden">
+    <h2>Handy koppeln</h2>
+    <p>Am PC im Dashboard unter <b>Steuerung → Handy verbinden</b> einen Code erzeugen und hier eingeben (oder den QR-Code scannen).</p>
+    <form id="pair-form" autocomplete="off">
+      <label>Code<input id="pair-code" inputmode="text" autocapitalize="characters" maxlength="9" placeholder="ABCD-EFGH" required></label>
+      <label>Gerätename<input id="pair-name" maxlength="64" value="Handy"></label>
+      <button type="submit" class="primary">Koppeln</button>
+    </form>
+    <p id="pair-msg" class="msg"></p>
+  </section>
+
+  <!-- Bot ruht -->
+  <section id="offline" class="view hidden">
+    <h2>Bot ruht</h2>
+    <p>Der PC ist nicht erreichbar – die Bot-Anwendung ist geschlossen, der PC aus oder Tailscale getrennt. Solange die Anwendung nicht läuft, handelt der Bot nicht.</p>
+    <p class="muted" id="offline-since"></p>
+    <button id="retry" class="primary">Erneut versuchen</button>
+  </section>
+
+  <main id="app" class="hidden">
+    <div id="banner" class="banner hidden"></div>
+
+    <section id="tab-home" class="view">
+      <div class="cards">
+        <div class="card"><span>Kapital</span><b id="equity">–</b></div>
+        <div class="card"><span>Heute</span><b id="today">–</b></div>
+        <div class="card"><span>Gesamt realisiert</span><b id="total">–</b></div>
+        <div class="card"><span>In Positionen</span><b id="inpos">–</b></div>
+      </div>
+      <div id="state" class="state"></div>
+      <h3>Offene Positionen</h3>
+      <div id="positions"></div>
+    </section>
+
+    <section id="tab-approvals" class="view hidden">
+      <h3>Freigaben (WARNING-Tokens)</h3>
+      <p class="muted">Verfallen nach Ablauf automatisch – dann wird nichts gekauft.</p>
+      <div id="approvals"></div>
+    </section>
+
+    <section id="tab-trades" class="view hidden">
+      <h3>Abgeschlossene Trades</h3>
+      <div id="trades"></div>
+    </section>
+
+    <section id="tab-events" class="view hidden">
+      <h3>Vorfälle (24 h)</h3>
+      <div id="incidents"></div>
+      <h3>Ereignisse</h3>
+      <div id="events"></div>
+    </section>
+
+    <section id="tab-control" class="view hidden">
+      <h3>Steuerung</h3>
+      <div class="btns">
+        <button data-act="resume">Handel fortsetzen</button>
+        <button data-act="pause">Pausieren</button>
+        <button data-act="block_buys">Käufe sperren</button>
+      </div>
+      <button id="kill" class="danger big">NOTFALL-STOPP</button>
+      <p class="muted">Notfall-Stopp: keine neuen Orders, nichts wird automatisch verkauft. Quittieren, Käufe wieder erlauben, Limits und Live-Modus gibt es nur am PC.</p>
+      <p id="ctl-msg" class="msg"></p>
+      <h3>Dieses Gerät</h3>
+      <p class="muted" id="device"></p>
+      <button id="logout">Gerät abmelden</button>
+    </section>
+  </main>
+
+  <nav id="nav" class="hidden">
+    <button data-tab="home" class="active">Übersicht</button>
+    <button data-tab="approvals">Freigaben <span id="ap-badge" class="badge hidden"></span></button>
+    <button data-tab="trades">Trades</button>
+    <button data-tab="events">Meldungen <span id="ev-badge" class="badge hidden"></span></button>
+    <button data-tab="control">Steuerung</button>
+  </nav>
+
+  <dialog id="kill-dlg">
+    <form method="dialog">
+      <h3>Notfall-Stopp</h3>
+      <p>Neue Käufe werden gesperrt. Offene Positionen werden <b>nicht</b> automatisch verkauft. Zum Bestätigen <code>STOPP</code> eingeben.</p>
+      <input id="kill-input" autocomplete="off" autocapitalize="characters">
+      <div class="btns"><button value="cancel">Abbrechen</button><button value="ok" class="danger">Auslösen</button></div>
+    </form>
+  </dialog>
+  <script src="/m/static/app.js"></script>
+</body>
+</html>

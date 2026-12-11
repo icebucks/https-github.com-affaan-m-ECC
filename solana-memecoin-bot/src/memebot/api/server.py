@@ -21,6 +21,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+import segno
 import structlog
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
@@ -29,6 +30,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 
 from memebot.api import queries as q
+from memebot.api.mobile import MobileAuth
 from memebot.runtime.control import ACTIONS, Control
 from memebot.runtime.orchestrator import Bot
 from memebot.tax.export import export_csv
@@ -78,7 +80,8 @@ class Session:
         return host in (f"{HOST}:{self.port}", f"localhost:{self.port}")
 
 
-def create_app(bot: Bot, sess: Session, *, on_exit: Callable[[], Awaitable[None]] | None = None) -> FastAPI:
+def create_app(bot: Bot, sess: Session, *, on_exit: Callable[[], Awaitable[None]] | None = None,
+               mobile: MobileAuth | None = None) -> FastAPI:
     app = FastAPI(title="memebot", docs_url=None, redoc_url=None, openapi_url=None)
     control = Control(bot)
 
@@ -231,6 +234,30 @@ def create_app(bot: Bot, sess: Session, *, on_exit: Callable[[], Awaitable[None]
         except ValueError as e:
             raise HTTPException(409, str(e)) from None
 
+    # ---------------------------------------------------------------- Handy koppeln (nur am PC)
+    @app.get("/api/mobile")
+    async def mobile_info() -> dict[str, Any]:
+        cfg = mobile.cfg if mobile else bot.config.trading.mobile
+        return {"enabled": cfg.enabled, "running": mobile is not None, "port": cfg.port, "hostname": cfg.hostname,
+                "tailscale_login": cfg.tailscale_login, "serve_command": f"tailscale serve --bg {cfg.port}",
+                "devices": await mobile.devices() if mobile else []}
+
+    @app.post("/api/mobile/pairing")
+    async def mobile_pairing(body: ActionIn) -> dict[str, Any]:
+        if mobile is None:
+            raise HTTPException(409, "Handy-App ist nicht aktiv (mobile.enabled in trading.yaml)")
+        code, ttl = mobile.new_pairing()
+        host = mobile.cfg.hostname
+        url = f"https://{host}/m/#c={code}" if host else None
+        qr = segno.make(url, error="m").svg_data_uri(scale=6, border=2) if url else None
+        return {"code": code, "expires_sec": ttl, "url": url, "qr": qr}
+
+    @app.post("/api/mobile/devices/{device_id}/revoke")
+    async def mobile_revoke(device_id: int, body: ActionIn) -> dict[str, Any]:
+        if mobile is None or not await mobile.revoke(device_id):
+            raise HTTPException(404, "Gerät nicht gefunden oder bereits entfernt")
+        return {"ok": True}
+
     @app.get("/api/smart-money")
     async def smart() -> dict[str, Any]:
         async with bot.sessions() as s:
@@ -366,11 +393,12 @@ def bind_socket() -> socket.socket:
 class DashboardServer:
     """uvicorn auf einem vorab gebundenen Socket (Zufallsport auf 127.0.0.1)."""
 
-    def __init__(self, bot: Bot, *, on_exit: Callable[[], Awaitable[None]] | None = None) -> None:
+    def __init__(self, bot: Bot, *, on_exit: Callable[[], Awaitable[None]] | None = None,
+                 mobile: MobileAuth | None = None) -> None:
         self.sess = Session()
         self.sock = bind_socket()
         self.sess.port = self.sock.getsockname()[1]
-        self.app = create_app(bot, self.sess, on_exit=on_exit)
+        self.app = create_app(bot, self.sess, on_exit=on_exit, mobile=mobile)
         cfg = uvicorn.Config(self.app, log_level="warning", access_log=False, lifespan="off")
         self.server = _Server(cfg)
 

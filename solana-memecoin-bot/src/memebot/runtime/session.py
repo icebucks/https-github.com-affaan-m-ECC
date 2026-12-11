@@ -18,6 +18,7 @@ from typing import Any
 import structlog
 
 from memebot.analysis.service import TradeAnalyzer
+from memebot.api.mobile import MobileAuth, MobileServer
 from memebot.api.server import DashboardServer
 from memebot.app import AppContext
 from memebot.database import state
@@ -33,6 +34,7 @@ from memebot.market_data.rugcheck import RugCheck
 from memebot.market_data.solana_rpc import SolanaRpc
 from memebot.notify.telegram import COMMANDS, Telegram, TelegramNotifier, load_token
 from memebot.runtime.control import Control
+from memebot.runtime.events import Event
 from memebot.runtime.orchestrator import Bot
 from memebot.scanner.service import Scanner
 from memebot.scoring.service import ScoringService
@@ -133,6 +135,19 @@ def telegram_for(ctx: AppContext, bot: Bot) -> TelegramNotifier | None:
     return TelegramNotifier(tg, bot.bus, on_command=on_command, on_approval=on_approval)
 
 
+def mobile_for(ctx: AppContext, bot: Bot) -> MobileServer | None:
+    """Handy-Server, falls aktiviert. Belegter Port: Meldung, Sitzung läuft ohne Handy-App weiter."""
+    cfg = ctx.config.trading.mobile
+    if not cfg.enabled:
+        return None
+    try:
+        return MobileServer(bot, MobileAuth(cfg, ctx.sessions, bot.clock))
+    except OSError as e:
+        log.error("mobile_port_belegt", port=cfg.port, error=str(e))
+        bot.bus.publish(Event("incident", f"Handy-App nicht gestartet: Port {cfg.port} belegt"))
+        return None
+
+
 async def run_session(ctx: AppContext, *, on_ready: Callable[[str], None] | None = None,
                       exit_event: asyncio.Event | None = None) -> dict[str, Any]:
     clients = Clients()
@@ -142,10 +157,13 @@ async def run_session(ctx: AppContext, *, on_ready: Callable[[str], None] | None
     async def on_exit() -> None:
         done.set()
 
-    server = DashboardServer(bot, on_exit=on_exit)
+    mobile_server = mobile_for(ctx, bot)
+    server = DashboardServer(bot, on_exit=on_exit, mobile=mobile_server.auth if mobile_server else None)
     notifier = telegram_for(ctx, bot)
     rec = await bot.start()
     tasks = [asyncio.create_task(bot.run(), name="bot"), asyncio.create_task(server.serve(), name="dashboard")]
+    if mobile_server is not None:
+        tasks.append(asyncio.create_task(mobile_server.serve(), name="mobile"))
     if notifier is not None:
         tasks.append(asyncio.create_task(notifier.run(), name="telegram"))
     if on_ready is not None:
@@ -155,8 +173,10 @@ async def run_session(ctx: AppContext, *, on_ready: Callable[[str], None] | None
     finally:
         bot.stop()
         server.stop()
+        if mobile_server is not None:
+            mobile_server.stop()
         for t in tasks:
-            if t.get_name() != "dashboard":
+            if t.get_name() not in ("dashboard", "mobile"):
                 t.cancel()
         for t in tasks:
             with contextlib.suppress(asyncio.CancelledError, Exception):
