@@ -186,8 +186,38 @@ class ProfitabilityGate(_Strict):
     min_regimes: int = Field(ge=1)
 
 
+class Regime(_Strict):
+    """Schwellen des Regime-Detektors (Plan 7.4). Prozentwerte als Prozent (−5 = −5 %)."""
+
+    crash_sol_h1_pct: float = Field(lt=0)
+    crash_sol_h24_pct: float = Field(lt=0)
+    crash_rug_rate: float = Field(gt=0, le=1)
+    crash_breadth_max: float = Field(ge=0, le=1)
+    risk_off_sol_h24_pct: float = Field(lt=0)
+    risk_off_breadth_max: float = Field(ge=0, le=1)
+    risk_off_rug_rate: float = Field(gt=0, le=1)
+    risk_on_sol_h24_min_pct: float
+    risk_on_breadth_min: float = Field(ge=0, le=1)
+    risk_on_rug_rate_max: float = Field(ge=0, le=1)
+    min_sample: int = Field(ge=5)
+    confirmations_up: int = Field(ge=2)
+    neutral_size_factor: Decimal = Field(gt=0, le=1)
+    neutral_max_positions: int = Field(ge=1, le=hl.MAX_OPEN_POSITIONS)
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Regime:
+        if not self.crash_sol_h24_pct < self.risk_off_sol_h24_pct < self.risk_on_sol_h24_min_pct:
+            raise ValueError("regime: crash < risk_off < risk_on (SOL 24h) verletzt")
+        if not self.crash_breadth_max < self.risk_off_breadth_max < self.risk_on_breadth_min:
+            raise ValueError("regime: Breite crash < risk_off < risk_on verletzt")
+        if not self.risk_on_rug_rate_max < self.risk_off_rug_rate <= self.crash_rug_rate:
+            raise ValueError("regime: Rug-Rate risk_on < risk_off <= crash verletzt")
+        return self
+
+
 class StrategiesConfig(_Strict):
     scoring: Scoring
+    regime: Regime
     strategies: dict[Literal["early_momentum", "breakout", "trend_following"], StrategySwitch]
     profitability_gate: ProfitabilityGate
 

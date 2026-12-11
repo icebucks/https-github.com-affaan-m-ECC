@@ -11,6 +11,23 @@ scoring:
     social: 10                     # E2: bis nach der Paper-Phase ohne Datenquelle -> zählt als fehlend
   min_score_candidate: 80
 
+# Marktregime (Plan 7.4). Wechsel nach oben erst nach `confirmations_up` Messungen (Hysterese).
+regime:
+  crash_sol_h1_pct: -5           # SOL fällt in 1 h um mehr als 5 % -> CRASH
+  crash_sol_h24_pct: -15
+  crash_rug_rate: 0.5            # Hälfte der geprüften Tokens eingebrochen/DANGEROUS -> SCAM_WAVE
+  crash_breadth_max: 0.15        # nur noch 15 % der Memecoins im Plus (1 h)
+  risk_off_sol_h24_pct: -7
+  risk_off_breadth_max: 0.30
+  risk_off_rug_rate: 0.35
+  risk_on_sol_h24_min_pct: 0
+  risk_on_breadth_min: 0.55
+  risk_on_rug_rate_max: 0.20
+  min_sample: 10                 # weniger Tokens -> höchstens NEUTRAL
+  confirmations_up: 2
+  neutral_size_factor: 0.6
+  neutral_max_positions: 2
+
 strategies:
   early_momentum: {enabled: true}
   breakout: {enabled: true}

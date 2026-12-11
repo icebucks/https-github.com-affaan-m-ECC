@@ -4,6 +4,7 @@
 - ``python -m memebot scan --minutes N`` lässt den Marktscanner N Minuten mit echten Daten laufen
   (nur lesend, keine Transaktionen).
 - ``python -m memebot security <MINT>`` prüft ein Token (Rug-Risk-Score, Klassifizierung).
+- ``python -m memebot score`` bewertet alle beobachteten Tokens und misst das Marktregime.
 
 Die Desktop-Oberfläche folgt in Meilenstein M8.
 """
@@ -76,9 +77,35 @@ async def _security(mint: str) -> int:
     return 0
 
 
+async def _score() -> int:
+    from memebot.market_data.dexscreener import DexScreener
+    from memebot.scoring.service import ScoringService
+
+    try:
+        ctx = await bootstrap()
+    except ConfigError as e:
+        print(f"KONFIGURATIONSFEHLER – Bot startet nicht.\n{e}", file=sys.stderr)
+        return 2
+    dex = DexScreener()
+    try:
+        svc = ScoringService(ctx.config, ctx.sessions, pairs=dex)
+        scored = await svc.score_all()
+        regime = await svc.update_regime(scored)
+    finally:
+        await dex.aclose()
+        await ctx.engine.dispose()
+    top = sorted(scored, key=lambda s: s.result.score, reverse=True)[:10]
+    print(json.dumps({
+        "regime": regime, "regime_reasons": svc.last_reading.reasons if svc.last_reading else [],
+        "tokens_scored": len(scored),
+        "top": [{"mint": s.mint, "status": s.status, **s.result.to_json()} for s in top],
+    }, indent=2, ensure_ascii=False))
+    return 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="memebot")
-    parser.add_argument("command", choices=["check", "scan", "security"])
+    parser.add_argument("command", choices=["check", "scan", "security", "score"])
     parser.add_argument("mint", nargs="?", help="Token-Adresse (für security)")
     parser.add_argument("--minutes", type=float, default=10.0, help="Laufzeit für scan (Minuten)")
     args = parser.parse_args()
@@ -88,6 +115,8 @@ def main() -> None:
         if not 0 < args.minutes <= 24 * 60:
             parser.error("--minutes muss zwischen 0 und 1440 liegen")
         sys.exit(asyncio.run(_scan(args.minutes)))
+    if args.command == "score":
+        sys.exit(asyncio.run(_score()))
     if args.command == "security":
         if not args.mint:
             parser.error("security braucht eine Token-Adresse")

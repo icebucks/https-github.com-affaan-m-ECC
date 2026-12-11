@@ -114,6 +114,8 @@ class Token(Base):
     security_class: Mapped[str | None] = mapped_column(String(16), nullable=True)
     risk_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
     security_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_score: Mapped[float | None] = mapped_column(nullable=True)
+    last_data_quality: Mapped[float | None] = mapped_column(nullable=True)
 
 
 class Pool(Base):
@@ -192,3 +194,26 @@ class SecurityReportRow(Base):
     total_holders: Mapped[int | None] = mapped_column(Integer, nullable=True)
     top10_pct: Mapped[float | None] = mapped_column(nullable=True)
     report: Mapped[dict[str, Any]] = mapped_column(JSON)
+
+
+# ---------------------------------------------------------------- M5: Scoring / Regime
+class TokenScore(Base):
+    __tablename__ = "token_scores"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    mint: Mapped[str] = mapped_column(String(64), index=True)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    score: Mapped[float] = mapped_column()
+    data_quality: Mapped[float] = mapped_column()
+    category: Mapped[str] = mapped_column(String(16))
+    detail: Mapped[dict[str, Any]] = mapped_column(JSON)
+
+
+class RegimeHistory(Base):
+    __tablename__ = "regime_history"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    raw: Mapped[str] = mapped_column(String(16))
+    effective: Mapped[str] = mapped_column(String(16))
+    inputs: Mapped[dict[str, Any]] = mapped_column(JSON)
