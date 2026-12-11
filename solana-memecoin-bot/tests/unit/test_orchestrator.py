@@ -193,3 +193,38 @@ async def test_analysis_tick_analyses_and_flags_degradation(ctx: AppContext) -> 
     await bot.analysis_tick()                                    # nicht erneut melden
     assert len([e for e in bot.bus.recent if e.kind == "incident" and "degradiert" in e.text]) == 1
     assert await bot.wallet_tick() == 0
+
+
+async def test_unclear_live_order_keeps_buys_blocked_across_restarts(ctx: AppContext) -> None:
+    from typing import Any
+
+    from memebot.execution.orders import create_order, transition
+
+    clock = Clock()
+    async with ctx.sessions() as s, s.begin():
+        o = await create_order(s, key="L1", position_id=1, mint="M1", side="buy", stage="entry", mode="live",
+                               amount_in_raw=1, now=clock.t)
+        assert o is not None
+        for st in ("RISK_APPROVED", "QUOTED", "VALIDATED", "SIGNED", "SUBMITTED"):
+            await transition(s, o, st, clock.t)
+        o.signature = "SIGL"
+
+    class Chain:
+        async def get_signature_statuses(self, sigs: list[str]) -> list[dict[str, Any] | None]:
+            return [None for _ in sigs]
+
+    bot = make_bot(ctx, clock)
+    bot.live_chain = Chain()
+    rec = await bot.start()
+    assert rec["live_stuck"] == 1
+    async with ctx.sessions() as s:
+        assert (await state.get_state(s)).buys_blocked
+    bot2 = make_bot(ctx, clock)                             # Neustart: Sperre bleibt
+    await bot2.start()
+    async with ctx.sessions() as s, s.begin():
+        assert (await state.get_state(s)).buys_blocked
+        await state.set_buys_blocked(s, False, actor="user", reason="Wallet geprüft")
+        await state.set_buys_blocked(s, True, actor="system", reason="App wird beendet")
+    await make_bot(ctx, clock).start()                      # nach deiner Freigabe: normal
+    async with ctx.sessions() as s:
+        assert not (await state.get_state(s)).buys_blocked

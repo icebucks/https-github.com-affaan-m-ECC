@@ -9,6 +9,8 @@
   ohne Fenster – die Dashboard-Adresse wird ausgegeben. Der Bot läuft, bis die Sitzung beendet wird.
 - ``python -m memebot backtest [--out DIR] [--seed N]`` testet die Strategien auf der eigenen Aufzeichnung
   (Walk-Forward, Profitabilitäts-Gate) und schreibt einen Bericht.
+- ``python -m memebot live-check <MINT> [--usdc N]`` Probelauf der Live-Kette mit deiner Wallet:
+  Jupiter-Order → Signer (Allowlist, Mainnet-Simulation, Grenzen) → Signatur. Es wird NICHT gesendet.
 
 """
 
@@ -162,6 +164,52 @@ async def _run_headless() -> int:
     return 0
 
 
+async def _live_check(mint: str, usdc: float) -> int:
+    import getpass
+
+    from memebot.config import hard_limits as hl
+    from memebot.market_data.jupiter import Jupiter, OrderRejected
+    from memebot.signer.client import SignerClient, SignerUnavailable
+    from memebot.signer.policy import SwapIntent
+
+    ctx = await bootstrap()
+    secrets = ctx.data_dir / "secrets"
+    keystore_path = secrets / "wallet.json"
+    await ctx.engine.dispose()
+    if not keystore_path.exists():
+        print(f"Kein Keystore unter {keystore_path}. Anlegen mit:\n"
+              f"  python -m memebot.signer create-keystore --keystore \"{keystore_path}\"", file=sys.stderr)
+        return 2
+    amount = int(usdc * 1_000_000)
+    if not 0 < amount <= hl.SIGNER_MAX_USDC_RAW_PER_TX:
+        print("--usdc außerhalb der Signer-Grenze", file=sys.stderr)
+        return 2
+    try:
+        signer = await SignerClient.start(keystore_path, secrets / "signer_rates.json",
+                                          getpass.getpass("Keystore-Passphrase: "))
+    except SignerUnavailable as e:
+        print(f"Signer startet nicht: {e}", file=sys.stderr)
+        return 2
+    jup = Jupiter()
+    try:
+        try:
+            order = await jup.order_tx(hl.USDC_MINT, mint, amount, signer.pubkey)
+        except OrderRejected as e:
+            print(f"Jupiter liefert keine Transaktion: {e} – Wallet {signer.pubkey} (nichts signiert, nichts gesendet)")
+            return 1
+        if order is None:
+            print("Keine Route für diesen Token.")
+            return 1
+        res = await signer.sign_swap(order.transaction, SwapIntent("buy", mint, amount, order.min_out))
+    finally:
+        await jup.aclose()
+        await signer.close()
+    print(json.dumps({"wallet": signer.pubkey, "router": order.router, "signiert": res.ok,
+                      "gruende": list(res.violations), "simulation": res.summary, "gesendet": False},
+                     indent=2, ensure_ascii=False))
+    return 0 if res.ok else 1
+
+
 def _run_desktop() -> int:
     from memebot.runtime.session import run_desktop
 
@@ -170,12 +218,14 @@ def _run_desktop() -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="memebot")
-    parser.add_argument("command", choices=["check", "run", "scan", "security", "score", "backtest"])
+    parser.add_argument("command", choices=["check", "run", "scan", "security", "score", "backtest",
+                                                  "live-check"])
     parser.add_argument("mint", nargs="?", help="Token-Adresse (für security)")
     parser.add_argument("--minutes", type=float, default=10.0, help="Laufzeit für scan (Minuten)")
     parser.add_argument("--headless", action="store_true", help="run ohne Fenster (Dashboard im Browser)")
     parser.add_argument("--out", help="Zielordner für den Backtest-Bericht")
     parser.add_argument("--seed", type=int, default=7, help="Zufalls-Seed (Backtest, reproduzierbar)")
+    parser.add_argument("--usdc", type=float, default=1.0, help="Betrag für live-check (USDC)")
     args = parser.parse_args()
     if args.command == "check":
         sys.exit(asyncio.run(_check()))
@@ -194,6 +244,10 @@ def main() -> None:
         sys.exit(_run_desktop())
     if args.command == "backtest":
         sys.exit(asyncio.run(_backtest(args.out, args.seed)))
+    if args.command == "live-check":
+        if not args.mint:
+            parser.error("live-check braucht eine Token-Adresse")
+        sys.exit(asyncio.run(_live_check(args.mint, args.usdc)))
     if args.command == "security":
         if not args.mint:
             parser.error("security braucht eine Token-Adresse")

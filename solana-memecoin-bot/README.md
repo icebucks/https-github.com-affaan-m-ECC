@@ -20,7 +20,9 @@ sind und du ihn ausdrücklich freigibst.
 | M7 | Strategien A/B/C (versioniert), ereignisgetriebener Backtester ohne Vorausschau, Walk-Forward, Profitabilitäts-Gate ([`docs/07_strategies_backtest.md`](docs/07_strategies_backtest.md)) | ✅ fertig |
 | M8 | Sitzungsbetrieb (`run`), lokales Dashboard (8 Seiten, Token/CSRF), WARNING-Freigabe-Queue, Telegram (Long Polling), Steuer-CSV (FIFO) ([`docs/08_dashboard_telegram.md`](docs/08_dashboard_telegram.md)) | ✅ fertig (Fenster auf Windows zu prüfen) |
 | M9 | Smart Money (GeckoTerminal-Trades), regelbasierte Trade-Analyse, Lernsystem mit Shadow, Freigabe und Rollback ([`docs/09_smart_money_learning.md`](docs/09_smart_money_learning.md)) | ✅ fertig |
-| M10–M12 | siehe [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md) | offen |
+| M10 | Live-Kette ohne Senden: Signer-Prozess (Keystore scrypt+AES-GCM, Allowlist, eigene Mainnet-Simulation, Grenzen), Jupiter `/order`→Signatur, gesperrtes `/execute`, Recovery, Wallet-Abgleich ([`docs/10_live_execution.md`](docs/10_live_execution.md)) | ✅ fertig, **nichts gesendet** |
+| M11 | Paper-Betrieb ≥ 100 Trades / mehrere Wochen (Sitzungen auf deinem PC) | ⏳ bei dir |
+| M12 | Live-Freigabe – nur nach bestandenen Gates und deiner ausdrücklichen Zustimmung | 🔒 gesperrt |
 
 Planung und Entscheidungen: [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md), [`docs/01_decisions.md`](docs/01_decisions.md).
 
@@ -88,9 +90,10 @@ src/memebot/
   web/           Dashboard (HTML/JS ohne Build)
   notify/        Telegram (Long Polling)
   tax/           Steuer-CSV (FIFO)
+  signer/        Signer-Prozess: Keystore, Allowlist, Simulation, Signatur (sendet nie)
   risk/          unabhängige Risk Engine (letzte Instanz vor jeder Order)
   portfolio/     Kassenbuch, Equity, Verlust-Serien
-  execution/     Order-Zustandsmaschine, Paper-Fills
+  execution/     Order-Zustandsmaschine, Paper-Fills, Live-Executor (Senden gesperrt), Recovery, Wallet-Abgleich
   exits/         Stop, Teilgewinne, Trailing, Zwangsausstiege
   trading/       Handels-Engine (Signal -> Risk -> Fill -> Position -> Exit), Option A, Recovery
   app.py         Start-Ablauf

@@ -56,9 +56,9 @@ def redact_processor(
     return {k: _redact(v, k if k != "event" else "") for k, v in event_dict.items()}
 
 
-def configure_logging(log_dir: Path | None = None, level: int = logging.INFO) -> None:
-    """Konfiguriert structlog: JSON-Zeilen auf stdout und optional in ``log_dir/memebot.log``."""
-    handlers: list[logging.Handler] = [logging.StreamHandler(sys.stdout)]
+def configure_logging(log_dir: Path | None = None, level: int = logging.INFO, stream: Any = None) -> None:
+    """Konfiguriert structlog: JSON-Zeilen auf stdout (oder ``stream``) und optional in ``log_dir/memebot.log``."""
+    handlers: list[logging.Handler] = [logging.StreamHandler(stream or sys.stdout)]
     if log_dir is not None:
         log_dir.mkdir(parents=True, exist_ok=True)
         handlers.append(logging.FileHandler(log_dir / "memebot.log", encoding="utf-8"))

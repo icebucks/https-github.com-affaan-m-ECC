@@ -167,6 +167,36 @@ class TradingEngine:
         except (ApiError, ValueError) as e:
             return Fill(False, error=f"ausfuehrung_fehlgeschlagen: {e}")
 
+    async def _confirm_order(self, s: AsyncSession, order: Order, fill: Fill, now: datetime) -> None:
+        """QUOTED → CONFIRMED. Paper direkt, live über SIGNED → SUBMITTED (mit Signatur)."""
+        await transition(s, order, "VALIDATED", now)
+        if fill.signature is not None:
+            order.signature = fill.signature
+            await transition(s, order, "SIGNED", now)
+            await transition(s, order, "SUBMITTED", now, signature=fill.signature)
+        await transition(s, order, "CONFIRMED", now)
+
+    async def _fail_order(self, s: AsyncSession, order: Order, fill: Fill, now: datetime) -> bool:
+        """Fehlschlag buchen. True = Ausgang unklar (gesendet, aber nicht bestätigt) → STUCK, Käufe gesperrt."""
+        if fill.signature is None:
+            await transition(s, order, "FAILED", now, error=fill.error)
+            return False
+        order.signature = fill.signature
+        for st in ("QUOTED", "VALIDATED", "SIGNED"):
+            await transition(s, order, st, now)
+        await transition(s, order, "SUBMITTED", now, signature=fill.signature)
+        if (fill.error or "").startswith("tx_failed"):
+            await transition(s, order, "FAILED", now, error=fill.error)
+            return False
+        await transition(s, order, "EXPIRED", now, error=fill.error)
+        await transition(s, order, "STUCK", now)
+        await state.record_incident(s, "critical", "order_unklar",
+                                    f"Order {order.id} ({fill.signature}): {fill.error} – Wallet prüfen")
+        st_ = await state.get_state(s)
+        if not st_.buys_blocked:
+            await state.set_buys_blocked(s, True, actor="system", reason=f"Order {order.id} unklar")
+        return True
+
     async def _book_entry(self, pos_id: int, order_id: int, fill: Fill, market_price_usd: float | None) -> None:
         now = self.clock()
         async with self.sessions() as s, s.begin():
@@ -175,9 +205,10 @@ class TradingEngine:
             assert pos is not None and order is not None
             order.quote, order.usdc_eur, order.sol_eur = fill.quote, float(fill.usdc_eur), float(fill.sol_eur)
             if not fill.ok:
-                await transition(s, order, "FAILED", now, error=fill.error)
+                stuck = await self._fail_order(s, order, fill, now)
                 order.error, order.fee_eur = fill.error, float(fill.fee_eur)
-                pos.status, pos.closed_at, pos.exit_reason = "failed", now, f"kauf_fehlgeschlagen:{fill.error}"
+                pos.status, pos.closed_at, pos.exit_reason = "failed", now, (
+                    "unklar_manuell_pruefen" if stuck else f"kauf_fehlgeschlagen:{fill.error}")
                 if fill.fee_eur > 0:
                     s.add(LedgerEntry(ts=now, mode=pos.mode, kind="fee", amount_eur=-float(fill.fee_eur),
                                       position_id=pos.id, order_id=order.id, note=fill.error))
@@ -190,14 +221,13 @@ class TradingEngine:
             entry_usd = (Decimal(fill.in_raw) / (10 ** USDC_DECIMALS)) / tokens_ui
             dev = self.cfg.risk.execution.max_price_deviation_pct
             await transition(s, order, "QUOTED", now)
-            if market_price_usd and abs(entry_usd / dec(market_price_usd) - 1) * 100 > dev:
+            if fill.signature is None and market_price_usd and abs(entry_usd / dec(market_price_usd) - 1) * 100 > dev:
                 # Fill weicht zu stark vom unabhängigen Marktpreis ab -> wie eine abgelehnte Validierung
                 await transition(s, order, "REJECTED", now, reason="preisabweichung",
                                  fill_price=str(entry_usd), market=market_price_usd)
                 pos.status, pos.closed_at, pos.exit_reason = "failed", now, "preisabweichung"
                 return
-            await transition(s, order, "VALIDATED", now)
-            await transition(s, order, "CONFIRMED", now)
+            await self._confirm_order(s, order, fill, now)
             order.actual_in_raw, order.actual_out_raw = fill.in_raw, fill.out_raw
             order.fee_eur, order.value_eur = float(fill.fee_eur), float(spent_eur)
             cost = spent_eur + fill.fee_eur
@@ -279,7 +309,7 @@ class TradingEngine:
             assert p is not None and order is not None
             order.quote, order.usdc_eur, order.sol_eur = fill.quote, float(fill.usdc_eur), float(fill.sol_eur)
             if not fill.ok:
-                await transition(s, order, "FAILED", now, error=fill.error)
+                await self._fail_order(s, order, fill, now)
                 order.error, order.fee_eur = fill.error, float(fill.fee_eur)
                 if fill.fee_eur > 0:
                     s.add(LedgerEntry(ts=now, mode=p.mode, kind="fee", amount_eur=-float(fill.fee_eur),
@@ -296,8 +326,7 @@ class TradingEngine:
                 log.warning("sell_failed", mint=p.mint, error=fill.error, reason=reason)
                 return False
             await transition(s, order, "QUOTED", now)
-            await transition(s, order, "VALIDATED", now)
-            await transition(s, order, "CONFIRMED", now)
+            await self._confirm_order(s, order, fill, now)
             proceeds = Decimal(fill.out_raw) / (10 ** USDC_DECIMALS) * fill.usdc_eur
             share = Decimal(qty) / Decimal(p.qty_remaining)
             cost_part = dec(p.cost_remaining_eur) * share

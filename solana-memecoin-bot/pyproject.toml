@@ -15,6 +15,8 @@ dependencies = [
   "tzdata>=2024.1",            # Zeitzonen unter Windows (Europe/Berlin)
   "fastapi>=0.115",            # lokales Dashboard (nur 127.0.0.1)
   "uvicorn>=0.30",
+  "solders>=0.29",             # Solana-Transaktionen dekodieren/signieren (Signer)
+  "cryptography>=43",          # Keystore: scrypt + AES-256-GCM
 ]
 
 [project.optional-dependencies]

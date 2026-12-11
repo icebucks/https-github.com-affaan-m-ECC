@@ -149,3 +149,45 @@ async def test_rugcheck_full_report_and_security_check(ctx: AppContext) -> None:
     finally:
         for c in (rpc, rc, gp, dex):
             await c.aclose()
+
+
+async def test_signer_pipeline_against_mainnet_without_sending() -> None:
+    """M10-Abnahme: echte Jupiter-Order für eine öffentliche, gedeckte Wallet → echte Mainnet-Simulation →
+    vollständige Signer-Prüfung. Es wird weder signiert (fremde Wallet) noch gesendet.
+    """
+    import httpx
+    from solders.pubkey import Pubkey
+
+    from memebot.signer.policy import SwapIntent
+    from memebot.signer.service import RpcSimulator, check_transaction
+
+    bonk = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+    g = "https://api.geckoterminal.com/api/v2"
+    async with httpx.AsyncClient(timeout=20) as c:
+        pools = (await c.get(f"{g}/networks/solana/tokens/{USDC}/pools")).json()["data"]
+        pool = next(p for p in pools if "SOL" in p["attributes"]["name"] and "USDC" in p["attributes"]["name"])
+        await asyncio.sleep(2)
+        trades = (await c.get(f"{g}/networks/solana/pools/{pool['attributes']['address']}/trades")).json()["data"]
+    takers = list(dict.fromkeys(t["attributes"]["tx_from_address"] for t in trades
+                                if t["attributes"]["to_token_address"] == USDC
+                                and float(t["attributes"].get("volume_in_usd") or 0) > 50))[:5]
+    assert takers, "keine öffentliche Wallet mit frischem USDC-Kauf gefunden"
+    j, sim = Jupiter(), RpcSimulator()
+    try:
+        for taker in takers:
+            order = await j.order_tx(USDC, bonk, 1_000_000, taker)
+            if order is None:
+                continue
+            assert order.router == "metis" and not order.gasless
+            res = await check_transaction(order.transaction, SwapIntent("buy", bonk, 1_000_000, order.min_out),
+                                          Pubkey.from_string(taker), sim)
+            if res.ok:
+                assert res.summary["deltas"][USDC] == -1_000_000
+                assert res.summary["deltas"][bonk] >= order.min_out
+                return
+            # Eine Wallet kann seit dem Trade ihr USDC ausgegeben haben – dann ist „abgelehnt“ korrekt.
+            assert any("Simulation" in v or "Abfluss" in v or "Zufluss" in v for v in res.violations), res.violations
+        pytest.fail("keine der Wallets konnte simuliert werden")
+    finally:
+        await j.aclose()
+        await sim.aclose()

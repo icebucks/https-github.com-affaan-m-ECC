@@ -73,3 +73,14 @@ Die zentralen Risiko- und Sicherheitsgrenzen stehen als Konstanten im Code (`mem
 | Gewicht Smart Money | – | Band 0–3 smarte Käufer, fehlend ≠ gut | Die Statistik braucht Tage an Daten; anfangs soll das Signal nicht dominieren. |
 | Lernsystem | selbstlernend | Vorschläge nur innerhalb fester Grenzen, Shadow auf neuen Daten, Aktivierung nur durch dich | Die Vorgabe „nur nach OOS-Validierung“ und „Bot ändert nie seine Sicherheitsregeln“. |
 | Trade-Analyse | KI-Auswertung | regelbasiert mit festen Kategorien | E5: keine Claude-API |
+
+## Umsetzungsentscheidungen M10
+
+| Thema | Plan | Umsetzung | Grund |
+|---|---|---|---|
+| Signer-Isolation | eigener Docker-Container | eigener Prozess, stdin/stdout, kein Port | Windows-Desktop ohne Docker (E8). Ehrliche Grenze: gleicher Benutzer (siehe `docs/10_live_execution.md`). |
+| Jupiter-Router | `/order` | nur „metis“ (`excludeRouters=jupiterz,dflow,okx`) | RFQ ist gasless mit fremdem Gebührenzahler und zweitem Signer, bei anderen Routern sind die Transaktionen ungeprüft. Live verifiziert, dass der Ausschluss wirkt. |
+| Betragsgrenze im Signer | 40 € | 50 USDC je Kauf (≥ 40 € bis EURUSD 1,25), 0,01 SOL Gebühren/Miete je Tx | Der Signer kennt keinen EUR-Kurs vom Bot (der könnte manipuliert sein). Feste Werte in Kettenwährung. |
+| Jito „DontFront“ | Option | nicht umgesetzt | braucht eigenes Senden (Variante B); `/execute` landet selbst |
+| Bestätigung | Antwort von `/execute` | eigene Signatur per RPC + On-Chain-Salden | unabhängig vom (nicht verifizierten) Antwortformat |
+| Unklare Order | – | STUCK + kritischer Vorfall + Kaufsperre, die Neustarts überlebt, bis du sie aufhebst | Lieber eine blockierte Sitzung als ein falsch gebuchter Bestand. |

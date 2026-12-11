@@ -1,0 +1,92 @@
+{
+ "swapType": "aggregator",
+ "inAmount": "1000000",
+ "outAmount": "53483226361",
+ "otherAmountThreshold": "52948394097",
+ "swapMode": "ExactIn",
+ "slippageBps": 100,
+ "priceImpactPct": "-0.0038750781241705047",
+ "routePlan": [
+  {
+   "percent": 100,
+   "bps": 10000,
+   "usdValue": 0.9997101038621213,
+   "swapInfo": {
+    "ammKey": "H7o7KCr5n3whqcPsPkeCPWrzivKrarqzidD3kt8fijvB",
+    "label": "Deriverse",
+    "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "outputMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+    "inAmount": "1000000",
+    "outAmount": "1000719"
+   }
+  },
+  {
+   "percent": 100,
+   "bps": 10000,
+   "usdValue": 0.9997101038621213,
+   "swapInfo": {
+    "ammKey": "ExcBWu8fGPdJiaF1b1z3iEef38sjQJks8xvj6M85pPY6",
+    "label": "Raydium CLMM",
+    "inputMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+    "outputMint": "So11111111111111111111111111111111111111112",
+    "inAmount": "1000719",
+    "outAmount": "17248259"
+   }
+  },
+  {
+   "percent": 8.96,
+   "bps": 896,
+   "usdValue": 0.08957402530604608,
+   "swapInfo": {
+    "ammKey": "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+    "label": "Whirlpool",
+    "inputMint": "So11111111111111111111111111111111111111112",
+    "outputMint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+    "inAmount": "1545444",
+    "outAmount": "4796763124"
+   }
+  },
+  {
+   "percent": 91.04,
+   "bps": 9104,
+   "usdValue": 0.9101360785560754,
+   "swapInfo": {
+    "ammKey": "EcARjmSG7K8AWxG2bT91qgD7cjFgDofSou3dyuWCZTv3",
+    "label": "Scorch",
+    "inputMint": "So11111111111111111111111111111111111111112",
+    "outputMint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+    "inAmount": "15702815",
+    "outAmount": "48740000000"
+   }
+  }
+ ],
+ "feeMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+ "feeBps": 10,
+ "platformFee": {
+  "feeBps": 10,
+  "feeMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+ },
+ "taker": "39axwtEXtpHKMP5N5M4UzxJUGi5LBMPsALmCqqEuKoak",
+ "gasless": false,
+ "jitOptimized": false,
+ "signatureFeeLamports": 5000,
+ "signatureFeePayer": "39axwtEXtpHKMP5N5M4UzxJUGi5LBMPsALmCqqEuKoak",
+ "prioritizationFeeLamports": 2259,
+ "prioritizationFeePayer": "39axwtEXtpHKMP5N5M4UzxJUGi5LBMPsALmCqqEuKoak",
+ "rentFeeLamports": 754475,
+ "rentFeePayer": "39axwtEXtpHKMP5N5M4UzxJUGi5LBMPsALmCqqEuKoak",
+ "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQADDh/qbJkPdyxX8LTpnKXxNT7okQ6j6uoXjTVjRig7OVZNKqvyIbZix+fpRGSbB/fJ9qlw8YrXSMI7WJxKO1YiAxJO0BBgEHFZD3WCZTGkgH6GOjmDN2CM6DSRQbX+ANqc3lEVgJzlPEGC5+DftgZgUtjfUFOIsvbFDLTuU8UFP0WzbY1weyS11OKITH1epc23vfENP1PojYWts8GZHLT6+WF0nlv9rSWGFpqVXVb6QypZU2KTrO7mk03xa0zPTd8ob3wG0PEl/oWzkW9YSjP7FLrS2SVSRDC5vG7HeLDnfJLUitiOOdSXP8X/gJailiEL9e2pB+EQJ7bqLv+ARB2Wg8C3EpvnwTuXJvUCgYWGyuZPPA9GtZOtWPhEw5Srzj6Kes383QczFZfWze4hrvd9fjL4ZjcK9YRThlD2StHCE1qb/ZmLB3hzrvYuyyEN3fa8McEsMvGMx+pHy/TWMnXRYE6MlyWPTiSJ8bs9ECkUjg2DC1oTmdr/EIQEjnvY2+n4WQMGRm/lIRcy/+ytunLDm+e8jOW7xfcSayxDmzpAAAAABHnVW/IxwG7udMVuzmgVB/2xst6j9I5RArHNola8E4/jwVYUsQdhlQb4BJuZEVfZ4YMjFurHvSaEGFjPyktBcQQMAAUCHXIDAAwACQMQJwAAAAAAAAsGAAYAMiUqAQENTCcAAw8JBiYyKionDQ83JzgmJB8jHiEiHSABDyoqLCc2HAEOGBsZKggaCgcNNSonFg4XCRUFAgQzMC0nDgkQFCkyKio0Ly4REhMxKyhN0ZhTk3z+2OkIQEIPAAAAAAD5RNlzDAAAAGQACgAAAAQAAAChAAEAAAAQJwABGhAnAQIRAYADAgTPkBxmnYgANBMAAAAADAACAJAjAgQFKb+VBypPvwTfcXWT5zi8zCEnKBXCRxqA2fn1VbDUhCUCIDEGEygLAhcUNIfX6RzYKUPlJx0ojngPZF4wPbzmQXUndCID5W1HFOAFBwsEAQ4HDUkFAAYCDEUoM8bfZo6jw5yL+MECy2sfygD0JXfp4ZoAm0fC7EZsAwEKDAQCBwkLl98LjM2/35G0D6kTAQc1BAYDEPHRdkcV3drPKSX/8WkFfHZ4eXUBF/00fSIXkGoEdU7M/J/QJXhNujBeg7Jkgp0irAzFbEY/CJKQlZOcmZuYApF+",
+ "lastValidBlockHeight": "458085214",
+ "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+ "outputMint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+ "router": "metis",
+ "guaranteedPrice": false,
+ "requestId": "01a2637a-4a15-72ad-b34d-04790d554aac",
+ "inUsdValue": 0.9997101038621213,
+ "outUsdValue": 0.995836149108133,
+ "swapUsdValue": 0.9997101038621213,
+ "priceImpact": -0.38750781241705046,
+ "mode": "manual",
+ "transactionVersion": 0,
+ "totalTime": 69
+}

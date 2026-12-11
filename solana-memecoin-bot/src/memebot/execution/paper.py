@@ -40,6 +40,7 @@ class Fill:
     sol_eur: Decimal = Decimal(0)
     error: str | None = None
     quote: dict[str, Any] = field(default_factory=dict)
+    signature: str | None = None          # nur live: Signatur der gesendeten Transaktion
 
 
 def _q(q: SwapQuote) -> dict[str, Any]:

@@ -20,12 +20,14 @@ from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
 import structlog
-from sqlalchemy import select
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from memebot.config import hard_limits as hl
 from memebot.config.models import AppConfig
 from memebot.database import state
-from memebot.database.models import ApprovalRequest, MarketSnapshot, Position, Token
+from memebot.database.models import ApprovalRequest, AuditLog, MarketSnapshot, Order, Position, Token
+from memebot.execution.reconcile import Reconciler, StatusReader, recover_live_orders
 from memebot.market_data.pumpportal import PumpEvent
 from memebot.runtime.approvals import Approvals, signal_from_json
 from memebot.runtime.events import Event, EventBus
@@ -69,6 +71,8 @@ class Bot:
     smart: SmartMoneyService | None = None
     analyzer: TradeAnalyzer | None = None
     learning: LearningService | None = None
+    reconciler: Reconciler | None = None          # nur live
+    live_chain: StatusReader | None = None        # nur live: Signaturstatus für die Recovery
 
     def __post_init__(self) -> None:
         self.approvals = Approvals(self.sessions)
@@ -80,15 +84,28 @@ class Bot:
         self._health_seen: dict[str, str] = {}
 
     # ------------------------------------------------------------------ Start / Stop
+    async def _unclear_live_orders(self, s: AsyncSession) -> bool:
+        """Gibt es eine unklare Live-Order (STUCK), die neuer ist als deine letzte Kauf-Freigabe?"""
+        stuck = (await s.execute(select(func.max(Order.updated_at)).where(
+            Order.mode == "live", Order.state == "STUCK"))).scalar_one_or_none()
+        if stuck is None:
+            return False
+        ok = (await s.execute(select(func.max(AuditLog.ts)).where(
+            AuditLog.actor == "user", AuditLog.action == "buys_unblocked"))).scalar_one_or_none()
+        return ok is None or as_utc(ok) < as_utc(stuck)
+
     async def start(self) -> dict[str, int]:
         rec = await self.engine.recover()
         async with self.sessions() as s, s.begin():
             st = await state.get_state(s)
-            if st.buys_blocked and not st.kill_switch:
+            if st.buys_blocked and not st.kill_switch and not await self._unclear_live_orders(s):
                 await state.set_buys_blocked(s, False, actor="system", reason="neue Sitzung")
             if not st.kill_switch:
                 await state.set_trading_enabled(s, True, actor="system")
             self._kill_seen = st.kill_switch
+        if self.live_chain is not None:
+            rec = {**rec, **{f"live_{k}": v for k, v in (await recover_live_orders(
+                self.sessions, self.live_chain, self.clock)).items()}}
         self.started_at = self.clock()
         msg = "Sitzung gestartet (Paper)" if self.engine.executor.mode == "paper" else "Sitzung gestartet"
         if self._kill_seen:
@@ -113,6 +130,8 @@ class Bot:
         ]
         if self.smart is not None:
             loops.append(("wallets", rt.wallet_loop_sec, self.wallet_tick))
+        if self.reconciler is not None:
+            loops.append(("reconcile", 60, self.reconciler.tick))
         if self.analyzer is not None or self.learning is not None:
             loops.append(("analysis", rt.analysis_loop_sec, self.analysis_tick))
         self._tasks = [asyncio.create_task(self._loop(n, sec, fn), name=n) for n, sec, fn in loops]

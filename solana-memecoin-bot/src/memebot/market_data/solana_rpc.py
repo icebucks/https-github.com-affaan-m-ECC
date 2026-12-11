@@ -74,6 +74,27 @@ class SolanaRpc:
         res = await self.call("getSignatureStatuses", [signatures, {"searchTransactionHistory": False}])
         return list(res.get("value", []))
 
+    async def get_transaction_meta(self, signature: str) -> dict[str, Any] | None:
+        """``meta`` einer bestätigten Transaktion (Salden vorher/nachher) oder ``None``."""
+        res = await self.call("getTransaction", [signature, {
+            "encoding": "json", "commitment": "confirmed", "maxSupportedTransactionVersion": 0}])
+        if not res:
+            return None
+        meta = res.get("meta")
+        return dict(meta) if isinstance(meta, dict) else None
+
+    async def get_token_balances(self, owner: str) -> dict[str, int]:
+        """Alle Token-Bestände einer Wallet (Token und Token-2022), Mint -> Rohwert."""
+        out: dict[str, int] = {}
+        for program in (TOKEN_PROGRAM, TOKEN_2022_PROGRAM):
+            res = await self.call("getTokenAccountsByOwner", [
+                owner, {"programId": program}, {"encoding": "jsonParsed", "commitment": "confirmed"}])
+            for acc in res.get("value", []):
+                info = acc["account"]["data"]["parsed"]["info"]
+                mint, amount = str(info["mint"]), int(info["tokenAmount"]["amount"])
+                out[mint] = out.get(mint, 0) + amount
+        return out
+
 
 def parse_mint_account(mint: str, res: dict[str, Any] | None) -> MintInfo | None:
     value = (res or {}).get("value")

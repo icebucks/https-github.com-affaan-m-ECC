@@ -49,3 +49,29 @@ MANUAL_APPROVAL_TTL_MIN: Final = 10
 ALL: Final = MappingProxyType(
     {k: v for k, v in globals().items() if k.isupper() and k != "ALL"}
 )
+
+# ---------------------------------------------------------------- Live-Ausführung / Signer (M10)
+# Senden ist im Code abgeschaltet. Umschalten nur per Code-Änderung nach deiner ausdrücklichen
+# Freigabe (M12) – ein Test schlägt fehl, solange diese Freigabe nicht dokumentiert ist.
+LIVE_SUBMISSION_ENABLED: Final = False
+
+USDC_MINT: Final = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+# Programme, die eine signierte Transaktion auf oberster Ebene aufrufen darf (live verifiziert am
+# 11.12.2026 an echten Jupiter-/order-Transaktionen, Router „metis“).
+SIGNER_ALLOWED_PROGRAMS: Final = frozenset({
+    "ComputeBudget111111111111111111111111111111",
+    "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",   # Jupiter Aggregator v6
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",   # SPL Token
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",   # Token-2022
+    "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",  # Associated Token Account
+    "11111111111111111111111111111111",              # System (nur Überweisung an eigene Konten)
+})
+# Jupiter-Router, die ausgeschlossen werden: RFQ/gasless (fremder Gebührenzahler, zweiter Signer)
+# und Router, deren Transaktionen nicht geprüft wurden.
+JUPITER_EXCLUDED_ROUTERS: Final = ("jupiterz", "dflow", "okx")
+SIGNER_MAX_USDC_RAW_PER_TX: Final = 50_000_000            # 50 USDC ≥ 40 € (MAX_POSITION_EUR) bei EURUSD ≤ 1,25
+SIGNER_MAX_SOL_SPEND_LAMPORTS: Final = 10_000_000         # 0,01 SOL je Tx: Gebühren + Konto-Miete
+SIGNER_MAX_PRIORITY_FEE_LAMPORTS: Final = 2_000_000       # 0,002 SOL
+SIGNER_MAX_COMPUTE_UNITS: Final = 1_400_000
+SIGNER_MAX_TX_PER_HOUR: Final = 12
+SIGNER_MAX_TX_PER_DAY: Final = 60
