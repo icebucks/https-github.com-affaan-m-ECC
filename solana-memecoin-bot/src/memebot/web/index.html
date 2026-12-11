@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memecoin-Bot</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">Memecoin-Bot <span id="mode" class="badge">…</span></div>
+    <div id="status-line" class="status-line"></div>
+  </header>
+  <nav id="tabs">
+    <button data-tab="overview" class="active">Übersicht</button>
+    <button data-tab="scanner">Scanner</button>
+    <button data-tab="active">Aktive Trades</button>
+    <button data-tab="analytics">Auswertung</button>
+    <button data-tab="trades">Trade-Analyse</button>
+    <button data-tab="security">Sicherheit</button>
+    <button data-tab="strategies">Strategien</button>
+    <button data-tab="control">Steuerung <span id="approval-count" class="badge warn hidden"></span></button>
+  </nav>
+  <main>
+    <section id="tab-overview" class="tab">
+      <div id="kill-banner" class="banner danger hidden"></div>
+      <div class="cards" id="cards"></div>
+      <h3>Offene Positionen</h3>
+      <div id="ov-positions"></div>
+      <div class="two">
+        <div><h3>Ereignisse</h3><ul id="events" class="events"></ul></div>
+        <div><h3>Regime &amp; Dienste</h3><div id="regime"></div><div id="loops"></div></div>
+      </div>
+    </section>
+    <section id="tab-scanner" class="tab hidden"><div id="scanner"></div></section>
+    <section id="tab-active" class="tab hidden"><div id="active"></div></section>
+    <section id="tab-analytics" class="tab hidden">
+      <p id="paper-note" class="note hidden">Paper-Ergebnisse: simuliert mit echten Quotes. Echte Ausführung kann schlechter sein.</p>
+      <canvas id="equity" width="1000" height="220"></canvas>
+      <div id="analytics"></div>
+    </section>
+    <section id="tab-trades" class="tab hidden">
+      <div class="two"><div id="closed"></div><div id="trade-detail" class="detail"></div></div>
+    </section>
+    <section id="tab-security" class="tab hidden"><div id="security"></div></section>
+    <section id="tab-strategies" class="tab hidden"><div id="strategies"></div></section>
+    <section id="tab-control" class="tab hidden">
+      <h3>Bot</h3>
+      <div class="buttons">
+        <button data-act="resume">Handel starten</button>
+        <button data-act="pause">Pausieren</button>
+        <button data-act="block_buys">Käufe blockieren</button>
+        <button data-act="unblock_buys">Käufe erlauben</button>
+        <button data-act="kill_switch" class="danger">NOTFALL-STOPP</button>
+      </div>
+      <p class="note">Notfall-Stopp: keine neuen Orders, nichts wird automatisch verkauft, Live bleibt gesperrt.</p>
+      <div id="ack-box" class="hidden">
+        <h3>Notfall-Stopp quittieren</h3>
+        <p>Tippe <code>NOTFALL QUITTIEREN</code>, um zu bestätigen. Der Handel bleibt danach pausiert.</p>
+        <input id="ack-input" autocomplete="off"><button id="ack-btn">Quittieren</button>
+      </div>
+      <h3>Freigabe-Queue (WARNING-Tokens)</h3>
+      <div id="approvals"></div>
+      <h3>Steuer-Export (CSV, FIFO)</h3>
+      <div class="buttons">
+        <select id="tax-mode"><option value="paper">Paper</option><option value="live">Live</option></select>
+        <input id="tax-year" type="number" min="2024" max="2100" placeholder="Jahr (leer = alle)">
+        <button id="tax-btn">CSV herunterladen</button>
+      </div>
+      <p class="note">Keine Steuerberatung. Bitte mit Steuerberatung prüfen.</p>
+      <h3>Risiko-Entscheidungen</h3><div id="risk"></div>
+      <h3>Limits</h3><div id="limits"></div>
+      <h3>Vorfälle &amp; Audit-Log</h3><div id="incidents"></div>
+    </section>
+  </main>
+
+  <div id="shutdown" class="modal hidden">
+    <div class="modal-box">
+      <h2>App beenden</h2>
+      <div id="shutdown-body"></div>
+      <div class="buttons" id="shutdown-buttons"></div>
+      <div id="leave-box" class="hidden">
+        <p>Positionen bleiben <b>ohne Stop-Loss</b> offen, bis du die App wieder startest. Tippe
+          <code>UNGESCHUETZT OFFEN LASSEN</code>:</p>
+        <input id="leave-input" autocomplete="off"><button id="leave-btn" class="danger">Bestätigen und beenden</button>
+      </div>
+      <p id="shutdown-msg" class="note"></p>
+    </div>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

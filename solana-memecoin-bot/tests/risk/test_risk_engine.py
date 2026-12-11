@@ -125,3 +125,16 @@ def test_size_invariants(cfg: RiskConfig, stop: Decimal, rt: Decimal, reward: De
         assert d.size_eur <= cash and d.size_eur <= liq
         assert d.risk_eur <= hl.MAX_RISK_PER_TRADE_EUR + Decimal("0.01")
         assert invested + d.size_eur <= s.trading_equity * Decimal("0.6") + Decimal("0.01")
+
+
+def test_manual_approval_only_for_warning_and_capped(cfg: RiskConfig) -> None:
+    ok = run(cfg, intent(security_class="WARNING", risk_score=25, manual_approval=True))
+    assert ok.approved
+    assert not run(cfg, intent(security_class="WARNING", risk_score=25)).approved      # ohne Freigabe nie
+    too_risky = run(cfg, intent(security_class="WARNING", risk_score=31, manual_approval=True))
+    assert not too_risky.approved and any("manuelle Freigabe" in r for r in too_risky.reasons)
+    for cls in ("DANGEROUS", "UNKNOWN"):
+        assert not run(cfg, intent(security_class=cls, risk_score=5, manual_approval=True)).approved
+    # Freigabe hebt keine anderen Grenzen auf
+    assert not run(cfg, intent(security_class="WARNING", risk_score=20, manual_approval=True,
+                               data_quality=Decimal("0.5"))).approved

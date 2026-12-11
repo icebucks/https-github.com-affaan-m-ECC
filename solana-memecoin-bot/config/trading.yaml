@@ -43,3 +43,19 @@ scanner:
   collapse:                         # wird als Ereignis gespeichert (Survivorship-Daten)
     price_drop_from_peak_pct: 90
     liquidity_drop_from_peak_pct: 80
+
+# Sitzungsbetrieb (M8): läuft, solange die App offen ist
+runtime:
+  monitor_sec: 15                   # offene Positionen prüfen (Stop/TP/Trailing)
+  security_loop_sec: 60             # fällige Sicherheitsprüfungen
+  security_max_per_loop: 6          # Rate-Limits der freien APIs schonen
+  scoring_loop_sec: 120             # Score, Regime, Strategie-Signale
+  strategy_history_hours: 6         # Kerzen-Historie für Strategien
+  status_every_min: 60              # Status-Zusammenfassung (Telegram)
+
+# Benachrichtigungen (M8). Das Bot-Token steht NICHT hier, sondern in der Umgebungsvariable
+# MEMEBOT_TELEGRAM_TOKEN (oder in <Datenordner>/secrets/telegram_token).
+notify:
+  telegram_enabled: false
+  telegram_chat_id: null            # nur diese Chat-ID darf Befehle senden
+  telegram_min_interval_sec: 3      # Spam-Schutz: Meldungen werden gebündelt

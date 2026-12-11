@@ -5,10 +5,11 @@
   (nur lesend, keine Transaktionen).
 - ``python -m memebot security <MINT>`` prüft ein Token (Rug-Risk-Score, Klassifizierung).
 - ``python -m memebot score`` bewertet alle beobachteten Tokens und misst das Marktregime.
+- ``python -m memebot run`` startet die Sitzung: Desktop-Fenster mit Dashboard (pywebview). Mit ``--headless``
+  ohne Fenster – die Dashboard-Adresse wird ausgegeben. Der Bot läuft, bis die Sitzung beendet wird.
 - ``python -m memebot backtest [--out DIR] [--seed N]`` testet die Strategien auf der eigenen Aufzeichnung
   (Walk-Forward, Profitabilitäts-Gate) und schreibt einen Bericht.
 
-Die Desktop-Oberfläche folgt in Meilenstein M8.
 """
 
 from __future__ import annotations
@@ -123,11 +124,56 @@ async def _backtest(out: str | None, seed: int) -> int:
     return 0
 
 
+async def _run_headless() -> int:
+    import signal
+
+    from memebot.runtime.session import run_session
+
+    try:
+        ctx = await bootstrap()
+    except ConfigError as e:
+        print(f"KONFIGURATIONSFEHLER – Bot startet nicht.\n{e}", file=sys.stderr)
+        return 2
+    done = asyncio.Event()
+    presses = 0
+
+    def on_sigint() -> None:
+        nonlocal presses
+        presses += 1
+        if presses == 1:
+            print("\nBeenden bitte im Dashboard („App beenden“ unter Steuerung bzw. Fenster schließen), damit du "
+                  "über offene Positionen entscheiden kannst. Nochmals Strg+C beendet sofort (Positionen bleiben "
+                  "ungeschützt offen).", flush=True)
+        else:
+            done.set()
+
+    loop = asyncio.get_running_loop()
+    try:
+        loop.add_signal_handler(signal.SIGINT, on_sigint)
+    except NotImplementedError:   # Windows: Strg+C beendet sofort (KeyboardInterrupt)
+        pass
+    try:
+        await run_session(ctx, on_ready=lambda url: print(f"Dashboard: {url}", flush=True), exit_event=done)
+    except PermissionError as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    finally:
+        await ctx.engine.dispose()
+    return 0
+
+
+def _run_desktop() -> int:
+    from memebot.runtime.session import run_desktop
+
+    return run_desktop(bootstrap)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="memebot")
-    parser.add_argument("command", choices=["check", "scan", "security", "score", "backtest"])
+    parser.add_argument("command", choices=["check", "run", "scan", "security", "score", "backtest"])
     parser.add_argument("mint", nargs="?", help="Token-Adresse (für security)")
     parser.add_argument("--minutes", type=float, default=10.0, help="Laufzeit für scan (Minuten)")
+    parser.add_argument("--headless", action="store_true", help="run ohne Fenster (Dashboard im Browser)")
     parser.add_argument("--out", help="Zielordner für den Backtest-Bericht")
     parser.add_argument("--seed", type=int, default=7, help="Zufalls-Seed (Backtest, reproduzierbar)")
     args = parser.parse_args()
@@ -139,6 +185,13 @@ def main() -> None:
         sys.exit(asyncio.run(_scan(args.minutes)))
     if args.command == "score":
         sys.exit(asyncio.run(_score()))
+    if args.command == "run":
+        if args.headless:
+            try:
+                sys.exit(asyncio.run(_run_headless()))
+            except KeyboardInterrupt:
+                sys.exit(130)
+        sys.exit(_run_desktop())
     if args.command == "backtest":
         sys.exit(asyncio.run(_backtest(args.out, args.seed)))
     if args.command == "security":

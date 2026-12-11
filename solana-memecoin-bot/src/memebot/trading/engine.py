@@ -100,7 +100,7 @@ class TradingEngine:
         return (dec(liquidity_usd) / 2 * impact * usdc_eur).quantize(Decimal("0.01"))
 
     # ------------------------------------------------------------------ Kauf
-    async def try_entry(self, sig: EntrySignal) -> EntryResult:
+    async def try_entry(self, sig: EntrySignal, *, manual_approval: bool = False) -> EntryResult:
         now = self.clock()
         sol_eur, usdc_eur = await self.rates.get()
         async with self.sessions() as s:
@@ -119,6 +119,7 @@ class TradingEngine:
             data_quality=dec(tok.last_data_quality), stop_pct=stop_pct, roundtrip_cost_pct=cost_pct,
             expected_reward_pct=sig.expected_reward_pct,
             liquidity_cap_eur=self.liquidity_cap_eur(snap.liquidity_usd, usdc_eur),
+            manual_approval=manual_approval,
         )
         rcfg = self.cfg.strategies.regime
         async with immediate_transaction(self.sessions) as s:
@@ -144,6 +145,7 @@ class TradingEngine:
                     "signal": sig.reason, "score": tok.last_score, "data_quality": tok.last_data_quality,
                     "security_class": tok.security_class, "risk_score": tok.risk_score,
                     "risk": d.limits, "expected_reward_pct": str(sig.expected_reward_pct),
+                    "manual_approval": manual_approval,
                 },
             )
             s.add(pos)

@@ -83,6 +83,27 @@ class Scanner(_Strict):
     collapse: Collapse
 
 
+class Runtime(_Strict):
+    monitor_sec: int = Field(ge=5, le=120)
+    security_loop_sec: int = Field(ge=10, le=600)
+    security_max_per_loop: int = Field(ge=1, le=50)
+    scoring_loop_sec: int = Field(ge=30, le=1800)
+    strategy_history_hours: int = Field(ge=1, le=72)
+    status_every_min: int = Field(ge=5, le=1440)
+
+
+class Notify(_Strict):
+    telegram_enabled: bool = False
+    telegram_chat_id: int | None = None
+    telegram_min_interval_sec: float = Field(ge=1, le=60)
+
+    @model_validator(mode="after")
+    def _chat(self) -> Notify:
+        if self.telegram_enabled and self.telegram_chat_id is None:
+            raise ValueError("notify: telegram_enabled braucht telegram_chat_id")
+        return self
+
+
 class TradingConfig(_Strict):
     mode: Literal["paper", "live"] = "paper"
     base_currency: Literal["EUR"] = "EUR"
@@ -90,6 +111,8 @@ class TradingConfig(_Strict):
     session: Session
     paper: Paper
     scanner: Scanner
+    runtime: Runtime
+    notify: Notify
 
 
 # ---------------------------------------------------------------- risk.yaml

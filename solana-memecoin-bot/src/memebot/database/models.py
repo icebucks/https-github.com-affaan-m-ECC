@@ -380,3 +380,30 @@ class BacktestRun(Base):
     gate_passed: Mapped[bool] = mapped_column(Boolean)
     gate_reasons: Mapped[list[str]] = mapped_column(JSON)
     report_path: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+# ---------------------------------------------------------------- M8: Freigabe-Queue
+APPROVAL_STATUSES = ("pending", "approved", "rejected", "expired", "executed", "failed")
+
+
+class ApprovalRequest(Base):
+    """WARNING-Signal, das nur nach menschlicher Freigabe gehandelt werden darf (Plan K6)."""
+
+    __tablename__ = "approval_requests"
+    __table_args__ = (CheckConstraint(f"status IN {APPROVAL_STATUSES}", name="ck_approval_status"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    mint: Mapped[str] = mapped_column(String(64), index=True)
+    symbol: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    strategy: Mapped[str] = mapped_column(String(32))
+    strategy_version: Mapped[str] = mapped_column(String(16))
+    signal: Mapped[dict[str, Any]] = mapped_column(JSON)
+    security_class: Mapped[str] = mapped_column(String(16))
+    risk_score: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(16), default="pending", index=True)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    decided_by: Mapped[str | None] = mapped_column(String(16), nullable=True)   # dashboard | telegram
+    position_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)

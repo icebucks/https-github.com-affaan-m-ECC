@@ -53,3 +53,14 @@ Der Bot läuft nur, solange die App geöffnet ist.
 ## Unveränderliche Sicherheitsgrenzen (`HARD_LIMITS`)
 
 Die zentralen Risiko- und Sicherheitsgrenzen stehen als Konstanten im Code (`memebot.config.hard_limits`). Die YAML-Konfiguration darf nur **strenger** sein. Ein lockererer Wert verhindert den Start. Diese Grenzen kann weder der Bot noch sein Lernsystem ändern. Das geht nur durch eine Code-Änderung, und Tests sichern es ab.
+
+## Umsetzungsentscheidungen M7/M8 (vom Plan abweichend oder präzisiert)
+
+| Thema | Plan | Umsetzung | Grund |
+|---|---|---|---|
+| Dashboard-Technik | React + Vite | HTML/CSS/JavaScript ohne Build-Schritt | Kein Node.js nötig, weniger Abhängigkeiten, strenge CSP (kein Inline-Script). Der Funktionsumfang ist gleich. |
+| Login | Passwort + optional TOTP | Einmal-Token je Start (Fenster/URL) → HttpOnly-Cookie, CSRF, Host- und Origin-Prüfung | Lokal auf `127.0.0.1` ohne Fernzugriff ist ein zufälliges Sitzungstoken stärker als ein Passwort. Ein Passwort kommt hinzu, falls je Fernzugriff gewünscht wird. |
+| WARNING-Freigabe | Freigabe-Queue | Harte Grenzen: nur WARNING, Risk ≤ 30, 10 Min. gültig, einmalig. Die Risk Engine prüft beim Kauf erneut. | Werte von 31–49 sind zu nah an DANGEROUS (≥ 50). |
+| „Käufe blockieren“ | – | gilt für die laufende Sitzung; der Notfall-Stopp gilt dauerhaft bis zur Quittierung | Das Beenden blockiert Käufe; ein Neustart soll wieder normal handeln. |
+| Erwartetes Kursziel | – | ATR-basierte Schätzung, Backtest misst die Trefferquote | ehrlich als Schätzung gekennzeichnet; Chance/Risiko ≥ 2 gilt trotzdem |
+| Verteilung als `.exe` | PyInstaller | in M8 noch nicht gebaut; Start per `python -m memebot run` | Der Build muss auf Windows geschehen und wird nach der Fenster-Prüfung auf deinem PC nachgezogen. |

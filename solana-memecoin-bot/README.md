@@ -18,9 +18,23 @@ sind und du ihn ausdrücklich freigibst.
 | M5 | Scoring 0–100 mit Datenqualität und Erklärung (Perzentile im Universum), Marktregime mit Hysterese ([`docs/05_scoring_regime.md`](docs/05_scoring_regime.md)) | ✅ fertig |
 | M6 | Risk Engine (unabhängig), Portfolio/Kassenbuch, Order-Zustandsmaschine, realistische Paper-Fills, Exit Engine, Sitzungsende Option A, Recovery ([`docs/06_risk_portfolio_paper.md`](docs/06_risk_portfolio_paper.md)) | ✅ fertig |
 | M7 | Strategien A/B/C (versioniert), ereignisgetriebener Backtester ohne Vorausschau, Walk-Forward, Profitabilitäts-Gate ([`docs/07_strategies_backtest.md`](docs/07_strategies_backtest.md)) | ✅ fertig |
-| M8–M12 | siehe [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md) | offen |
+| M8 | Sitzungsbetrieb (`run`), lokales Dashboard (8 Seiten, Token/CSRF), WARNING-Freigabe-Queue, Telegram (Long Polling), Steuer-CSV (FIFO) ([`docs/08_dashboard_telegram.md`](docs/08_dashboard_telegram.md)) | ✅ fertig (Fenster auf Windows zu prüfen) |
+| M9–M12 | siehe [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md) | offen |
 
 Planung und Entscheidungen: [`docs/00_phase1_plan.md`](docs/00_phase1_plan.md), [`docs/01_decisions.md`](docs/01_decisions.md).
+
+## Starten
+
+```powershell
+cd solana-memecoin-bot
+python -m venv .venv
+.venv\Scripts\activate
+pip install -e ".[desktop]"
+python -m memebot run            # App-Fenster mit Dashboard; der Bot läuft, solange es offen ist
+python -m memebot run --headless # ohne Fenster, Dashboard im Browser
+```
+
+Details: [`docs/08_dashboard_telegram.md`](docs/08_dashboard_telegram.md).
 
 ## Entwicklung
 
@@ -45,7 +59,7 @@ Daten (Datenbank, Logs) liegen unter `%LOCALAPPDATA%\memebot` (Windows) bzw.
 
 ## Konfiguration
 
-- `config/trading.yaml`: Kapitalaufteilung (500 € = 400 Trading + 75 Reserve + 25 Gebühren), Sitzung, Paper-Simulation, Scanner
+- `config/trading.yaml`: Kapitalaufteilung (500 € = 400 Trading + 75 Reserve + 25 Gebühren), Sitzung, Paper-Simulation, Scanner, Schleifen-Takte, Telegram
 - `config/risk.yaml`: Risiko-Limits, Ausführungsschutz, Sicherheitsschwellen
 - `config/strategies.yaml`: Score-Gewichte (Summe 100), Strategien, Profitabilitäts-Gate
 
@@ -65,6 +79,11 @@ src/memebot/
   scoring/       Score 0–100 mit Erklärung, Marktregime
   strategies/    Kerzen/Indikatoren, Strategien A/B/C, Versionierung
   backtest/      ereignisgetriebener Backtest, Walk-Forward, Profitabilitäts-Gate, Berichte
+  runtime/       Orchestrator (Sitzung), Freigabe-Queue, Steuerbefehle, Ereignisbus, Start (Fenster/headless)
+  api/           lokales Dashboard-Backend (FastAPI, nur 127.0.0.1)
+  web/           Dashboard (HTML/JS ohne Build)
+  notify/        Telegram (Long Polling)
+  tax/           Steuer-CSV (FIFO)
   risk/          unabhängige Risk Engine (letzte Instanz vor jeder Order)
   portfolio/     Kassenbuch, Equity, Verlust-Serien
   execution/     Order-Zustandsmaschine, Paper-Fills

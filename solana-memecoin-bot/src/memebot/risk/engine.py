@@ -36,6 +36,7 @@ class OrderIntent:
     expected_reward_pct: Decimal       # erwarteter Bruttogewinn laut Strategie in %
     liquidity_cap_eur: Decimal | None  # max. Größe bei Preiswirkung ≤ Limit (None = unbekannt)
     is_buy: bool = True
+    manual_approval: bool = False      # vom Menschen freigegeben (nur WARNING, siehe hard_limits)
 
 
 @dataclass(frozen=True)
@@ -120,10 +121,16 @@ def evaluate(  # noqa: C901 - bewusst eine lineare Prüfliste
         reasons.append(breach)
 
     # ---------------------------------------------------------------- Sicherheit / Daten
-    if intent.security_class in hl.NEVER_AUTO_BUY or intent.security_class != "SAFE":
-        reasons.append(f"Sicherheitsklasse {intent.security_class} – kein automatischer Kauf")
-    if intent.risk_score > cfg.security.max_risk_score:
-        reasons.append(f"Rug-Risk-Score {intent.risk_score} > {cfg.security.max_risk_score}")
+    manual = intent.manual_approval and intent.security_class in hl.MANUAL_APPROVAL_CLASSES
+    if manual:
+        if intent.risk_score > hl.MANUAL_APPROVAL_MAX_RISK_SCORE:
+            reasons.append(f"Rug-Risk-Score {intent.risk_score} > {hl.MANUAL_APPROVAL_MAX_RISK_SCORE} "
+                           "(Grenze für manuelle Freigabe)")
+    else:
+        if intent.security_class in hl.NEVER_AUTO_BUY or intent.security_class != "SAFE":
+            reasons.append(f"Sicherheitsklasse {intent.security_class} – kein automatischer Kauf")
+        if intent.risk_score > cfg.security.max_risk_score:
+            reasons.append(f"Rug-Risk-Score {intent.risk_score} > {cfg.security.max_risk_score}")
     if intent.data_quality < cfg.security.min_data_quality:
         reasons.append(f"Datenqualität {intent.data_quality:.2f} < {cfg.security.min_data_quality}")
 

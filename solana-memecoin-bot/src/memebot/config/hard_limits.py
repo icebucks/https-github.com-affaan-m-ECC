@@ -41,6 +41,11 @@ KILL_SWITCH_FORCES_PAPER: Final = True         # nach Notfall nie automatisch zu
 # Klassifizierungen, die nie automatisch gekauft werden dürfen
 NEVER_AUTO_BUY: Final = frozenset({"DANGEROUS", "UNKNOWN", "WARNING"})
 
+# Manuelle Freigabe (Plan K6): nur WARNING, nur bis zu diesem Rug-Risk-Score, Freigabe verfällt.
+MANUAL_APPROVAL_CLASSES: Final = frozenset({"WARNING"})
+MANUAL_APPROVAL_MAX_RISK_SCORE: Final = 30
+MANUAL_APPROVAL_TTL_MIN: Final = 10
+
 ALL: Final = MappingProxyType(
     {k: v for k, v in globals().items() if k.isupper() and k != "ALL"}
 )

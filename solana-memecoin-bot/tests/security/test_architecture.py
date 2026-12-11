@@ -38,6 +38,10 @@ RULES = {
     "scoring": ("memebot.execution", "memebot.trading", "memebot.signer"),
     "security": ("memebot.execution", "memebot.trading", "memebot.signer"),
     "backtest": ("memebot.execution", "memebot.trading", "memebot.signer", "memebot.market_data"),
+    # Telegram und Dashboard steuern nur über runtime.control / orchestrator – nie direkt Ausführung oder Signer
+    "notify": ("memebot.execution", "memebot.trading", "memebot.signer", "memebot.risk", "memebot.database"),
+    "api": ("memebot.execution", "memebot.signer", "memebot.market_data"),
+    "tax": ("memebot.execution", "memebot.trading", "memebot.signer"),
 }
 
 
