@@ -83,3 +83,13 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
   - Themen nur mit belastbaren Quellen (Behörde, Patent, Fachmagazin). Das Vorhängeschloss-Loch wurde verworfen, weil es nur Blogquellen gab. Stattdessen kam das Stoppschild (FHWA-MUTCD-Geschichte).
 - **Warum:** Im ersten Kontaktbogen stand „STOP“ um 90° gedreht. Außerdem verdeckten Köpfe die Schilder, weil 2D-Figuren immer über dem 3D-Bild liegen. Lösung: Kamera höher, Figuren seitlich und weiter vorn.
 - **Messen:** Ab #5 im ersten Kontaktbogen keine gedrehten oder verdeckten Schildtexte.
+
+## 11.12.2026 – Story-Kanal #5: Requisiten-Nahaufnahmen und Ladenschilder
+- **Was:**
+  - Den Abstand für Nahaufnahmen zuerst ausrechnen. Bei fov 42 und 9:16 ist die halbe Bildbreite ≈ 0,216 × Abstand. Für zwei Requisiten im Abstand von 0,75 m braucht man ≈ 2,8 m.
+  - Emoji und Sonderzeichen wie „♪“ fehlen in der Schrift F_CAP und erscheinen als leere Kästchen. Solche Symbole mit skia zeichnen.
+  - Schildtexte mit eigener Schriftgröße rendern (`TEX.label(..., "bold 104px")`), sonst wird der Text breiter als die Textur.
+  - Jahres-Chips in Laden- und Fabrik-Shots tiefer setzen (y ≈ 780–1010), weil das Schild oben im Bild hängt.
+- **Warum:** Im ersten Kontaktbogen von #5 waren 3 Requisiten-Shots nur weiße Flächen, das Schild „FREE SAMPLES“ war abgeschnitten, und der Chip 1980 lag auf dem Schild.
+- **Messen:** Bei #6 im ersten Kontaktbogen höchstens 2 Shots, die korrigiert werden müssen.
+- **Neue Sets:** `gluelab` (Teststreifen über `peel`, Papierstapel über `stack`), `church` (Pult mit Gesangbuch, Zettel über `note`/`peel`), `store` (Schild über `label`, Regal über `stock`, Probentisch über `table`). `office` hat jetzt `notes` (0..1, gelbe Zettel überall).

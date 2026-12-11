@@ -545,7 +545,16 @@ const SETS = {
     add(chair, put(cyl(0.035, 0.035, 0.42, 0x9aa0aa, { m: 0.7 }), 0, 0.25, 0));
     for (let k = 0; k < 5; k++) add(chair, put(rbox(0.32, 0.04, 0.05, 0x3a404a), Math.cos(k * 1.257) * 0.14, 0.05, Math.sin(k * 1.257) * 0.14, -k * 1.257));
     for (let k = 0; k < 6; k++) add(scene, put(rbox(1.0, 0.03, 0.5, 0xffffff, { material: mat(0xffffff, { e: 0xffffff, ei: 0.8 }) }), -3 + k * 1.2, 4.38, -1.2 + (k % 2) * 0.8));
-    return { update(s) { chair.visible = !!s.chair; if (s.chair) chair.position.set(...s.chair); } };
+    const NOTES = []; const nr = rng(77); const noteM = [0xffe45c, 0xffd84a, 0xfff07a].map((c) => mat(c, { r: 0.8, e: c, ei: 0.12, side: THREE.DoubleSide }));
+    const addNote = (x, y, z, ry = 0, sz = 0.11) => { const n = plane(sz, sz, noteM[NOTES.length % 3]); put(n, x, y, z, ry, 0, (nr() - 0.5) * 0.35); n.visible = false; scene.add(n); NOTES.push(n); };
+    for (const x of [-2.4, 0, 2.4]) {
+      for (let k = 0; k < 9; k++) addNote(x - 0.25 + (nr() - 0.5) * 0.66, 1.18 + (nr() - 0.5) * 0.36, -2.9);
+      for (let k = 0; k < 3; k++) addNote(x - 0.6 + k * 0.17, 1.38 + nr() * 0.04, -2.9);
+      for (let k = 0; k < 5; k++) { const n = plane(0.11, 0.11, noteM[k % 3]); put(n, x + 0.1 + (nr() - 0.5) * 1.3, 0.795, -2.75 + (nr() - 0.5) * 0.5, nr() * 3, -Math.PI / 2); n.visible = false; scene.add(n); NOTES.push(n); }
+    }
+    for (let k = 0; k < 40; k++) addNote(-4 + nr() * 8, 0.15 + nr() * 0.8, -3.28, 0, 0.14);
+    for (let i = NOTES.length - 1; i > 0; i--) { const j = Math.floor(nr() * (i + 1)); [NOTES[i], NOTES[j]] = [NOTES[j], NOTES[i]]; }
+    return { update(s) { chair.visible = !!s.chair; if (s.chair) chair.position.set(...s.chair); const k = Math.round((s.notes ?? 0) * NOTES.length); NOTES.forEach((n, i) => (n.visible = i < k)); } };
   },
 
   classroom(scene) {
@@ -863,6 +872,120 @@ const SETS = {
       },
     };
   },
+  gluelab(scene) {
+    scene.background = new THREE.Color(0xcfe0dc);
+    lights(scene, { sun: [-4, 7, 4], target: [0, 0, -2], sunI: 2.3, hemi: 1.0, env: 0.6 });
+    const fl = plane(16, 14, mat(0xffffff, { map: TEX.tiles("#e6e2d6", "#cfc9b8", [8, 7]), r: 0.6 })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    const wm = mat(0xffffff, { map: TEX.blocks("#a9cfc6", [4, 2]), r: 0.9 });
+    add(scene, put(mesh(new THREE.BoxGeometry(16, 4.6, 0.2), wm), 0, 2.3, -3.4));
+    add(scene, put(mesh(new THREE.BoxGeometry(0.2, 4.6, 12), wm), -4.4, 2.3, 1.0));
+    const cal = plane(0.55, 0.69, mat(0xffffff, { map: TEX.calendar("1968"), r: 0.8 })); put(cal, -1.6, 2.1, -3.29); scene.add(cal);
+    // shelf with bottles
+    add(scene, put(rbox(2.6, 0.05, 0.3, 0x8d6440), 1.1, 2.0, -3.15));
+    const R = rng(41);
+    for (let i = 0; i < 9; i++) { const c = [0x5aa7d6, 0xd6a35a, 0x7cc48a, 0xe07a6a][i % 4]; add(scene, put(cyl(0.07, 0.07, 0.18 + R() * 0.12, c, { r: 0.2, t: true, o: 0.8 }), 0.0 + i * 0.27, 2.12, -3.15)); }
+    // bench
+    const top = rbox(4.2, 0.1, 0.9, 0xffffff, { material: mat(0xffffff, { map: TEX.planks("#3c4a52", [2, 1]), r: 0.5 }), rad: 0.02 }); put(top, 0, 0.92, -2.55); scene.add(top);
+    for (const x of [-2.0, 2.0]) for (const z of [-2.9, -2.2]) add(scene, put(rbox(0.08, 0.9, 0.08, 0x4b4f55, { m: 0.5 }), x, 0.45, z));
+    // beakers
+    const glass = mat(0xdff4ff, { r: 0.05, t: true, o: 0.35, side: THREE.DoubleSide });
+    for (const [x, h, c] of [[-1.5, 0.26, 0x7cc48a], [-1.2, 0.2, 0x5aa7d6], [1.3, 0.3, 0xe0a85a]]) {
+      add(scene, put(cyl(0.08, 0.08, h, 0, { material: glass, open: true, cast: false }), x, 0.97 + h / 2, -2.6));
+      add(scene, put(cyl(0.075, 0.075, h * 0.55, c, { r: 0.2, cast: false }), x, 0.97 + h * 0.28, -2.6));
+    }
+    // glue jar
+    const jar = new THREE.Group(); put(jar, -0.55, 0.97, -2.45); scene.add(jar);
+    add(jar, put(cyl(0.13, 0.13, 0.26, 0, { material: glass, open: true, cast: false }), 0, 0.13, 0));
+    add(jar, put(cyl(0.125, 0.125, 0.2, 0xf2efe4, { r: 0.3, cast: false }), 0, 0.1, 0));
+    add(jar, put(cyl(0.14, 0.14, 0.04, 0x3a3f48, { r: 0.4 }), 0, 0.28, 0));
+    add(jar, put(plane(0.2, 0.08, mat(0xffffff, { map: TEX.label("ADHESIVE", "#ffffff", "#2a62c9", 512, 200, "bold 90px Arial"), r: 0.6 })), 0, 0.12, 0.132));
+    const stick = cyl(0.01, 0.01, 0.34, 0xc9a06a); put(stick, 0.04, 0.3, 0, 0, 0, -0.35); jar.add(stick);
+    // test card on a stand + strip that peels (state.peel)
+    const stand = new THREE.Group(); put(stand, 0.2, 0.97, -2.5); scene.add(stand);
+    add(stand, put(rbox(0.5, 0.36, 0.02, 0xffffff, { r: 0.7 }), 0, 0.26, 0, 0, -0.12));
+    add(stand, put(rbox(0.04, 0.3, 0.12, 0x4b4f55), 0, 0.12, -0.08));
+    const strip = new THREE.Group(); put(strip, 0, 0.42, 0.03, 0, -0.12); stand.add(strip);
+    const sm = plane(0.3, 0.22, mat(0xfff07a, { r: 0.8, side: THREE.DoubleSide })); put(sm, 0, -0.11, 0.005); strip.add(sm);
+    // yellow scrap paper stack (state.stack)
+    const stack = new THREE.Group(); put(stack, 1.0, 0.97, -2.4, 0.2); scene.add(stack);
+    for (let k = 0; k < 14; k++) add(stack, put(rbox(0.36, 0.012, 0.28, [0xfff07a, 0xffe45c][k % 2], { r: 0.8 }), (R() - 0.5) * 0.03, 0.006 + k * 0.013, (R() - 0.5) * 0.03, (R() - 0.5) * 0.2));
+    add(scene, put(plant(1.2), 3.4, 0, -2.6));
+    return { update(s) { const p = s.peel ?? 0; strip.rotation.set(-0.12 - p * 1.1, 0, p * 0.7); strip.position.set(-p * 0.06, 0.42 - Math.max(0, p - 0.45) * 0.5, 0.03 + p * 0.06); stack.visible = !!s.stack; } };
+  },
+
+  church(scene) {
+    scene.background = new THREE.Color(0xe9dcc6);
+    lights(scene, { sun: [-3, 7, 4], target: [0, 0, -2], sunI: 2.0, hemi: 1.0, env: 0.6, sunColor: 0xffe8c8 });
+    const fl = plane(16, 16, mat(0xffffff, { map: TEX.planks("#9a6a42", [5, 5]) })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    const wm = mat(0xf1e6d0, { r: 0.9 });
+    add(scene, put(mesh(new THREE.BoxGeometry(16, 6, 0.2), wm), 0, 3, -3.6));
+    const glassTex = canvasTex(256, 512, (g, w, h) => {
+      const cols = ["#d94a4a", "#3d7fd6", "#f2c84a", "#4aa86a", "#8a5ad6"]; const r = rng(5);
+      for (let y = 0; y < 8; y++) for (let x = 0; x < 4; x++) { g.fillStyle = cols[Math.floor(r() * 5)]; g.fillRect(x * 64, y * 64, 64, 64); }
+      g.strokeStyle = "#2a2a2a"; g.lineWidth = 6; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); } for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.stroke(); }
+    });
+    for (const x of [-2.6, 0, 2.6]) {
+      const win = plane(0.9, 1.9, mat(0xffffff, { map: glassTex, e: 0xffffff, ei: 0.0, emap: glassTex, r: 0.4 }));
+      win.material.emissiveMap = glassTex; win.material.emissive = new THREE.Color(0xffffff); win.material.emissiveIntensity = 0.85;
+      put(win, x, 2.9, -3.48); scene.add(win);
+      add(scene, put(sph(0.45, 0xffffff, { material: mat(0xf2c84a, { e: 0xf2c84a, ei: 0.6 }), seg2: 12 }), x, 3.85, -3.52)).scale.set(1, 0.6, 0.1);
+      add(scene, put(rbox(1.04, 0.08, 0.12, 0x6b4a30), x, 1.92, -3.45));
+    }
+    // choir pews (rows behind) and front pew
+    const pew = (x, z, w = 3.0) => { const g = new THREE.Group(); put(g, x, 0, z); scene.add(g);
+      add(g, put(rbox(w, 0.08, 0.42, 0x7a4a2a, { rad: 0.02 }), 0, 0.48, 0)); add(g, put(rbox(w, 0.55, 0.06, 0x7a4a2a, { rad: 0.02 }), 0, 0.78, -0.2));
+      for (const dx of [-w / 2 + 0.06, w / 2 - 0.06]) add(g, put(rbox(0.08, 1.0, 0.5, 0x6b3f22, { rad: 0.02 }), dx, 0.5, -0.02)); return g; };
+    pew(-1.8, -2.7); pew(1.8, -2.7); pew(-1.8, 1.4); pew(1.8, 1.4);
+    // lectern with open hymnal
+    const lec = new THREE.Group(); put(lec, 0, 0, -2.2); scene.add(lec);
+    add(lec, put(rbox(0.12, 1.05, 0.12, 0x6b3f22), 0, 0.52, 0)); add(lec, put(rbox(0.5, 0.06, 0.4, 0x6b3f22), 0, 0.02, 0));
+    const deskG = new THREE.Group(); put(deskG, 0, 1.08, 0, 0, 0.42); lec.add(deskG);
+    add(deskG, put(rbox(0.66, 0.04, 0.48, 0x7a4a2a, { rad: 0.01 }), 0, 0, 0));
+    const page = canvasTex(256, 360, (g, w, h) => { g.fillStyle = "#f8f2e2"; g.fillRect(0, 0, w, h); g.fillStyle = "#555";
+      for (let i = 0; i < 5; i++) { for (let k = 0; k < 5; k++) g.fillRect(16, 40 + i * 64 + k * 7, w - 32, 1.5); for (let n = 0; n < 6; n++) g.fillRect(28 + n * 36, 42 + i * 64 + (n * 13 % 5) * 7, 8, 6); } });
+    for (const side of [-1, 1]) { const pg = plane(0.28, 0.38, mat(0xffffff, { map: page, r: 0.9, side: THREE.DoubleSide })); put(pg, side * 0.145, 0.035, 0, side * 0.08, -Math.PI / 2); deskG.add(pg); }
+    add(deskG, put(rbox(0.6, 0.02, 0.4, 0x8a2a2a), 0, 0.022, 0));
+    const note = new THREE.Group(); put(note, 0.2, 0.04, -0.08); deskG.add(note);
+    const nm = plane(0.1, 0.1, mat(0xfff07a, { r: 0.8, side: THREE.DoubleSide, e: 0xfff07a, ei: 0.15 })); put(nm, 0, 0, 0.05, 0, -Math.PI / 2); note.add(nm);
+    const flower = new THREE.Group(); put(flower, 2.9, 0, -2.9); scene.add(flower); add(flower, put(plant(1.3), 0, 0, 0));
+    return { update(s) { note.visible = !!s.note; note.rotation.x = -(s.peel ?? 0) * 1.3; note.position.y = 0.04 + (s.peel ?? 0) * 0.03; } };
+  },
+
+  store(scene) {
+    scene.background = new THREE.Color(0xeef1f4);
+    lights(scene, { sun: [-3, 7, 5], target: [0, 0, -2], sunI: 2.1, hemi: 1.1, env: 0.7 });
+    const fl = plane(16, 14, mat(0xffffff, { map: TEX.tiles("#f4f4f2", "#dcdcd8", [10, 8]), r: 0.35 })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    add(scene, put(mesh(new THREE.BoxGeometry(16, 4.6, 0.2), mat(0xf6efe0, { r: 0.9 })), 0, 2.3, -3.5));
+    add(scene, put(mesh(new THREE.BoxGeometry(16, 0.5, 0.06), mat(0x2a62c9, { r: 0.6 })), 0, 3.5, -3.38));
+    const sign = new THREE.Group(); put(sign, 0, 2.9, -3.3); scene.add(sign);
+    add(sign, rbox(2.7, 0.56, 0.08, 0xd9473e, { rad: 0.05 }));
+    const SL = (x) => TEX.label(x, "#d9473e", "#ffffff", 1024, 220, "bold 104px Poppins, Arial");
+    const signFace = add(sign, put(plane(2.56, 0.5, mat(0xffffff, { map: SL("PRESS 'N PEEL"), r: 0.6 })), 0, 0, 0.05)); let signTxt = "PRESS 'N PEEL";
+    // shelf unit
+    const shelf = new THREE.Group(); put(shelf, 0, 0, -3.0); scene.add(shelf);
+    add(shelf, put(rbox(4.0, 2.2, 0.06, 0xd8dde3), 0, 1.1, -0.2));
+    for (const y of [0.35, 0.85, 1.35, 1.85]) add(shelf, put(rbox(4.0, 0.05, 0.45, 0xc4ccd6), 0, y, 0));
+    for (const x of [-2.0, 2.0]) add(shelf, put(rbox(0.06, 2.2, 0.45, 0xb0b8c4), x, 1.1, 0));
+    const PN = 64, pads = new THREE.InstancedMesh(new THREE.BoxGeometry(0.2, 0.06, 0.2), mat(0xffffff, { r: 0.8 }), PN); pads.castShadow = true; shelf.add(pads);
+    const dmy = new THREE.Object3D(), R = rng(9), PV = [];
+    for (let i = 0; i < PN; i++) { const row = i % 4, col = Math.floor(i / 4); PV.push([-1.85 + col * 0.245, [0.35, 0.85, 1.35, 1.85][row] + 0.055, (R() - 0.5) * 0.08, R()]); pads.setColorAt(i, new THREE.Color([0xfff07a, 0xffe45c, 0xffd84a][i % 3])); }
+    // sample table
+    const table = new THREE.Group(); put(table, 0, 0, -1.2); scene.add(table);
+    add(table, put(rbox(1.8, 0.06, 0.7, 0xffffff, { material: mat(0xffffff, { map: TEX.planks("#d8b48a", [2, 1]) }), rad: 0.02 }), 0, 0.78, 0));
+    add(table, put(rbox(1.78, 0.6, 0.02, 0xd9473e), 0, 0.46, 0.34));
+    add(table, put(plane(1.4, 0.3, mat(0xffffff, { map: TEX.label("FREE!", "#d9473e", "#ffffff"), r: 0.6 })), 0, 0.5, 0.36));
+    for (let k = 0; k < 10; k++) add(table, put(rbox(0.2, 0.06, 0.2, [0xfff07a, 0xffe45c][k % 2], { r: 0.8 }), -0.6 + (k % 5) * 0.3, 0.84 + Math.floor(k / 5) * 0.065, (R() - 0.5) * 0.2, R() - 0.5));
+    add(scene, put(plant(1.2), -3.4, 0, -2.8)); add(scene, put(plant(1.0), 3.4, 0, -2.8));
+    return {
+      update(s) {
+        if (s.label && s.label !== signTxt) { signTxt = s.label; signFace.material.map = SL(s.label); signFace.material.needsUpdate = true; }
+        const st = s.stock ?? 1;
+        for (let i = 0; i < PN; i++) { const [x, y, z, r] = PV[i]; dmy.position.set(x, y, z); dmy.rotation.set(0, (r - 0.5) * 0.3, 0); dmy.scale.setScalar(r < st ? 1 : 0.0001); dmy.updateMatrix(); pads.setMatrixAt(i, dmy.matrix); }
+        pads.instanceMatrix.needsUpdate = true; table.visible = !!s.table;
+      },
+    };
+  },
+
 };
 
 // ------------------------------------------------------------------ stage

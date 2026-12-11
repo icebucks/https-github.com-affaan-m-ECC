@@ -45,10 +45,10 @@ python3 ../clips/tiktok_upload.py --account builtlikethat draft out/<NAME>.mp4
 |---|---|---|---|
 | 1 | 💡 | ✅ Bubble Wrap | 1957 als Tapete gedacht, dann Gewächshaus-Isolierung, dann IBM-Computer-Versand |
 | 2 | 🛠 | ✅ Loch in der Kugelschreiberkappe | Erstickungsschutz, ISO 11540 (min. 8 l/min Luft) |
-| 3 | 💡 | 🔎 Mikrowelle | Percy Spencer, geschmolzener Schokoriegel am Radar-Magnetron (1945) |
-| 4 | 🛠 | 🔎 Loch unten im Vorhängeschloss | Wasser läuft ab, friert nicht ein |
-| 5 | 💡 | 🔎 Post-it | „Misslungener“ schwacher Kleber (Silver, 1968) + Lesezeichen im Gesangbuch (Fry, 1974) |
-| 6 | 🛠 | 🔎 Stoppschild achteckig | Form von hinten erkennbar, 1920er-Regel „mehr Ecken = mehr Gefahr“ |
+| 3 | 💡 | ✅ Mikrowelle | Percy Spencer, geschmolzener Schokoriegel am Radar-Magnetron (1945) |
+| 4 | 🛠 | ❌ (nur Blogquellen) Loch unten im Vorhängeschloss | Wasser läuft ab, friert nicht ein |
+| 5 | 💡 | ✅ Post-it | „Misslungener“ schwacher Kleber (Silver, 1968) + Lesezeichen im Gesangbuch (Fry, 1974) |
+| 6 | 🛠 | ✅ Stoppschild achteckig | Form von hinten erkennbar, 1920er-Regel „mehr Ecken = mehr Gefahr“ |
 | 7 | 💡 | 🔎 Play-Doh | War Tapetenreiniger, wurde Spielzeug |
 | 8 | 🛠 | 🔎 Rillen am Münzrand | Gegen das Abschneiden von Silber (Newton als Münzmeister) |
 | 9 | 💡 | 🔎 Sekundenkleber | Harry Coover, zweimal als „zu klebrig“ verworfen |
