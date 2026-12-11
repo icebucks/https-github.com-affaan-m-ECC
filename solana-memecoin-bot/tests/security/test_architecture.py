@@ -108,7 +108,7 @@ def test_execute_only_called_from_live_executor() -> None:
     offenders = []
     for f in SRC.rglob("*.py"):
         rel = f.relative_to(SRC)
-        if str(rel) in ("market_data/jupiter.py", "execution/live.py"):
+        if rel.as_posix() in ("market_data/jupiter.py", "execution/live.py"):
             continue
         if ".execute(" in f.read_text(encoding="utf-8") and "/execute" in f.read_text(encoding="utf-8"):
             offenders.append(str(rel))

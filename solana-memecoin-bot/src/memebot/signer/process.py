@@ -100,6 +100,12 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "serve":
         from memebot.monitoring.logging import configure_logging
 
+        # Windows nutzt für umgeleitete Pipes sonst die System-Codepage (cp1252): alles explizit UTF-8.
+        for stream in (sys.stdin, sys.stdout, sys.stderr):
+            reconfigure = getattr(stream, "reconfigure", None)
+            if reconfigure is not None:
+                reconfigure(encoding="utf-8")
+
         configure_logging(stream=sys.stderr)       # stdout gehört allein dem Protokoll
         return asyncio.run(serve(a.keystore, a.rpc, a.state, sys.stdin, sys.stdout))
     if a.cmd == "pubkey":
