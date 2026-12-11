@@ -39,6 +39,9 @@ class Session(_Strict):
 class Paper(_Strict):
     simulated_latency_sec: tuple[float, float]
     simulated_tx_failure_rate: float = Field(ge=0, le=0.5)
+    slippage_surcharge_bps: int = Field(ge=0, le=500)
+    priority_fee_lamports: int = Field(ge=0, le=10_000_000)
+    seed: int | None = None
 
     @field_validator("simulated_latency_sec")
     @classmethod
@@ -124,6 +127,33 @@ class Security(_Strict):
     recheck_interval_min: int = Field(ge=1, le=60)
 
 
+class Exits(_Strict):
+    """Exit Engine (Plan 7.3). Prozentwerte relativ zum Einstiegspreis."""
+
+    tp1_pct: Decimal = Field(gt=0)
+    tp1_sell_pct: Decimal = Field(gt=0, lt=100)
+    tp2_pct: Decimal = Field(gt=0)
+    tp2_sell_pct: Decimal = Field(gt=0, lt=100)
+    breakeven_after_tp1: bool = True
+    trailing_atr_mult: Decimal = Field(gt=0)
+    trailing_min_pct: Decimal = Field(gt=0)
+    trailing_max_pct: Decimal = Field(gt=0, le=hl.MAX_STOP_LOSS_PCT)
+    atr_stop_mult: Decimal = Field(gt=0)
+    max_hold_hours: int = Field(ge=1, le=168)
+    momentum_exit_score: int = Field(ge=0, le=100)
+    momentum_exit_buy_share: Decimal = Field(ge=0, le=1)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Exits:
+        if self.tp1_pct >= self.tp2_pct:
+            raise ValueError("exits: tp1_pct muss kleiner als tp2_pct sein")
+        if self.tp1_sell_pct + self.tp2_sell_pct >= 100:
+            raise ValueError("exits: Teilverkäufe müssen zusammen < 100 % sein (Rest läuft mit Trailing)")
+        if self.trailing_min_pct > self.trailing_max_pct:
+            raise ValueError("exits: trailing_min_pct > trailing_max_pct")
+        return self
+
+
 class RiskConfig(_Strict):
     risk_per_trade_pct: Decimal = Field(gt=0, le=hl.MAX_RISK_PER_TRADE_PCT)
     max_risk_per_trade_eur: Decimal = Field(gt=0, le=hl.MAX_RISK_PER_TRADE_EUR)
@@ -139,6 +169,7 @@ class RiskConfig(_Strict):
     cooldown: Cooldown
     execution: Execution
     security: Security
+    exits: Exits
 
     @model_validator(mode="after")
     def _consistent(self) -> RiskConfig:

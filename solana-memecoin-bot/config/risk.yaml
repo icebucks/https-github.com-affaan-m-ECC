@@ -36,3 +36,18 @@ security:
   min_data_quality: 0.8            # Anteil vorhandener Score-Gewichte
   min_independent_security_sources: 2
   recheck_interval_min: 10         # Kandidaten und offene Positionen werden so oft neu geprüft
+
+# Exit Engine: Teilgewinne, Trailing Stop, weitere Verkaufsgründe
+exits:
+  tp1_pct: 20                      # bei +20 % ...
+  tp1_sell_pct: 25                 # ... 25 % der Anfangsmenge verkaufen
+  tp2_pct: 40
+  tp2_sell_pct: 25
+  breakeven_after_tp1: true        # nach TP1 Stop auf Einstand (abzüglich Kosten nie Verlust)
+  trailing_atr_mult: 2.0           # Rest: Trailing-Abstand = 2 x ATR ...
+  trailing_min_pct: 8              # ... mindestens 8 %
+  trailing_max_pct: 20             # ... höchstens 20 %
+  atr_stop_mult: 3.0               # initialer Stop = 3 x ATR, begrenzt auf stop_loss.min/max
+  max_hold_hours: 24
+  momentum_exit_score: 40          # Score fällt darunter UND ...
+  momentum_exit_buy_share: 0.40    # ... Kaufanteil (1 h) darunter -> Ausstieg

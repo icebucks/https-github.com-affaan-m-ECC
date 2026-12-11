@@ -99,6 +99,8 @@ class SecurityService:
                 tok.security_class, tok.risk_score, tok.security_checked_at = (
                     report.classification, report.risk_score, now,
                 )
+                if onchain is not None:
+                    tok.decimals = onchain.decimals
                 if old != report.classification:
                     s.add(TokenEvent(mint=mint, ts=now, kind="security_change", data={
                         "from": old, "to": report.classification, "risk_score": report.risk_score,

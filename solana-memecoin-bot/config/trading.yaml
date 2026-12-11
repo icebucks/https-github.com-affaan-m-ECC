@@ -15,6 +15,9 @@ session:
 paper:
   simulated_latency_sec: [2, 6]
   simulated_tx_failure_rate: 0.05
+  slippage_surcharge_bps: 50       # Zuschlag auf die zweite Quote (realistischer Fill)
+  priority_fee_lamports: 100000    # geschätzte Priority-Fee pro Transaktion (0,0001 SOL)
+  seed: null                       # fester Wert = reproduzierbare Simulation
 
 # Market Scanner (M3)
 scanner:

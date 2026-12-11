@@ -116,6 +116,7 @@ class Token(Base):
     security_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     last_score: Mapped[float | None] = mapped_column(nullable=True)
     last_data_quality: Mapped[float | None] = mapped_column(nullable=True)
+    decimals: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
 
 class Pool(Base):
@@ -217,3 +218,129 @@ class RegimeHistory(Base):
     raw: Mapped[str] = mapped_column(String(16))
     effective: Mapped[str] = mapped_column(String(16))
     inputs: Mapped[dict[str, Any]] = mapped_column(JSON)
+
+
+# ---------------------------------------------------------------- M6: Portfolio / Orders
+ORDER_STATES = (
+    "CREATED", "RISK_APPROVED", "QUOTED", "VALIDATED", "SIGNED", "SUBMITTED", "CONFIRMED", "RECONCILED",
+    "REJECTED", "FAILED", "EXPIRED", "STUCK",
+)
+POSITION_STATUSES = ("pending", "open", "closed", "unsellable", "failed")
+
+
+class Position(Base):
+    __tablename__ = "positions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    mint: Mapped[str] = mapped_column(String(64), index=True)
+    symbol: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    mode: Mapped[str] = mapped_column(String(8))
+    status: Mapped[str] = mapped_column(String(16), index=True)
+    strategy: Mapped[str] = mapped_column(String(32))
+    strategy_version: Mapped[str] = mapped_column(String(32))
+    opened_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    decimals: Mapped[int] = mapped_column(Integer)
+    qty_initial: Mapped[int] = mapped_column(Integer, default=0)
+    qty_remaining: Mapped[int] = mapped_column(Integer, default=0)
+    entry_price_usd: Mapped[float | None] = mapped_column(nullable=True)
+    cost_eur: Mapped[float] = mapped_column(default=0.0)          # Einstand inkl. Kaufgebühren
+    cost_remaining_eur: Mapped[float] = mapped_column(default=0.0)  # anteiliger Einstand der Restmenge
+    proceeds_eur: Mapped[float] = mapped_column(default=0.0)      # Verkaufserlöse netto
+    fees_eur: Mapped[float] = mapped_column(default=0.0)
+    realized_pnl_eur: Mapped[float] = mapped_column(default=0.0)
+    planned_size_eur: Mapped[float] = mapped_column()
+    risk_eur: Mapped[float] = mapped_column()
+    stop_pct: Mapped[float] = mapped_column()
+    stop_price_usd: Mapped[float | None] = mapped_column(nullable=True)
+    high_water_usd: Mapped[float | None] = mapped_column(nullable=True)
+    tp_stage: Mapped[int] = mapped_column(Integer, default=0)
+    trailing_active: Mapped[bool] = mapped_column(Boolean, default=False)
+    atr_pct: Mapped[float] = mapped_column()
+    roundtrip_cost_pct: Mapped[float] = mapped_column()
+    regime_at_entry: Mapped[str] = mapped_column(String(16))
+    entry_context: Mapped[dict[str, Any]] = mapped_column(JSON)   # Score, Sicherheit, Signal, Gründe
+    exit_reason: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    last_price_usd: Mapped[float | None] = mapped_column(nullable=True)
+    last_price_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    mae_pct: Mapped[float] = mapped_column(default=0.0)   # größter Buchverlust
+    mfe_pct: Mapped[float] = mapped_column(default=0.0)   # größter Buchgewinn
+
+
+class Order(Base):
+    __tablename__ = "orders"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    idempotency_key: Mapped[str] = mapped_column(String(128), unique=True)
+    position_id: Mapped[int] = mapped_column(Integer, index=True)
+    mint: Mapped[str] = mapped_column(String(64))
+    side: Mapped[str] = mapped_column(String(4))
+    stage: Mapped[str] = mapped_column(String(32))
+    mode: Mapped[str] = mapped_column(String(8))
+    state: Mapped[str] = mapped_column(String(16), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    amount_in_raw: Mapped[int] = mapped_column(Integer)
+    expected_out_raw: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    actual_in_raw: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    actual_out_raw: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    fee_eur: Mapped[float] = mapped_column(default=0.0)
+    value_eur: Mapped[float | None] = mapped_column(nullable=True)
+    usdc_eur: Mapped[float | None] = mapped_column(nullable=True)
+    sol_eur: Mapped[float | None] = mapped_column(nullable=True)
+    tx_attempts: Mapped[int] = mapped_column(Integer, default=0)
+    signature: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    last_valid_block_height: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    quote: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class OrderEvent(Base):
+    __tablename__ = "order_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    order_id: Mapped[int] = mapped_column(Integer, index=True)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    from_state: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    to_state: Mapped[str] = mapped_column(String(16))
+    detail: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+
+
+class LedgerEntry(Base):
+    """Kassenbuch des (Paper-)Kontos in EUR. Summe = freies Kapital."""
+
+    __tablename__ = "ledger"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    mode: Mapped[str] = mapped_column(String(8))
+    kind: Mapped[str] = mapped_column(String(16))      # deposit | buy | sell | fee | rent | rent_refund
+    amount_eur: Mapped[float] = mapped_column()
+    position_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    order_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class EquitySnapshot(Base):
+    __tablename__ = "equity_snapshots"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    mode: Mapped[str] = mapped_column(String(8))
+    cash_eur: Mapped[float] = mapped_column()
+    positions_eur: Mapped[float] = mapped_column()
+    equity_eur: Mapped[float] = mapped_column()
+    realized_total_eur: Mapped[float] = mapped_column()
+
+
+class RiskDecisionRow(Base):
+    __tablename__ = "risk_decisions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    mint: Mapped[str] = mapped_column(String(64), index=True)
+    strategy: Mapped[str] = mapped_column(String(32))
+    approved: Mapped[bool] = mapped_column(Boolean)
+    size_eur: Mapped[float] = mapped_column()
+    reasons: Mapped[list[str]] = mapped_column(JSON)
+    detail: Mapped[dict[str, Any]] = mapped_column(JSON)
