@@ -59,6 +59,8 @@ Stand 04.12.: #46 = Part 43 Skips Leg Day vs Trains Legs (`ep46_v2.py`, Sport, K
 Stand 05.12.: #48 = Part 45 Drinks Water Tomorrow vs Drinks Now (`ep48_v2.py`, Büro, 3-PM-Crash), #49 = Part 46 Spoils Every Show vs Keeps It Quiet (`ep49_v2.py`, teilbar, Couch, Popcorn); retention_qa ✅, Entwürfe hochgeladen, Tagespaket 07.12.
 Stand 06.12.: #50 = Part 47 One More Episode vs Goes to Bed (`ep50_v2.py`, Split-Screen Schlafzimmer, Decke + Zzz), #51 = Part 48 Borrows Without Asking vs Asks First (`ep51_v2.py`, teilbar, Kleiderschrank, er trägt ihren pinken Hoodie = Körperfarbe); retention_qa ✅, Entwürfe hochgeladen, Tagespaket 08.12.
 **Versprochen in Part 48:** „Part 49 next: the guy who's 'too tired' for everything“ → nächste Folge = intern **#52**, **Part 49 – Too Tired vs Moves Anyway** (Sport/Energie: 10-min-Spaziergang gibt Energie). Danach teilbar.
+Stand 12.12.: #52 = Part 49 Too Tired vs Moves Anyway (`ep52_v2.py`, Split-Screen Sofa | Abendstraße, ENERGY-Chips, Pizzakartons + Spinnweben, Wendung: sie winkt ihn raus; die Straße läuft in Schleife mit einer Kulissenperiode = 1200, damit Loop ✅). retention_qa ✅, auf Halde (Caption/Pin: `tagespaket/halde_part49.md`).
+**Versprochen in Part 49:** „Part 50 next: the 'I'm on my way' friend“ → nächste Folge = intern **#53**, **Part 50 – "On My Way" (Still Home) vs Actually Leaves** (teilbar/Freunde: Split-Screen, sie wartet im Café, er sitzt noch im Bademantel; Uhr läuft).
 
 ## Retention-Standard v2 (PFLICHT ab Part 26, freigegeben von der Person am 22.11.2026)
 **Beleg (TikTok Studio, Part 19 Waiter vs Builder):** nach 3 s nur noch **53 %** der Zuschauer, danach Abfall ~2–3 %/s,

@@ -239,6 +239,23 @@ function truck() {
 }
 
 // ------------------------------------------------------------------ sets
+
+// closed sedan, front = +x; fuel door on the right (+z, capSide 1) or left (-z, capSide -1)
+function sedan(color, capSide = 1) {
+  const g = new THREE.Group();
+  add(g, put(rbox(3.0, 0.55, 1.45, color, { r: 0.35, m: 0.25, rad: 0.12 }), 0, 0.62, 0));
+  add(g, put(rbox(1.5, 0.55, 1.3, color, { r: 0.35, m: 0.25, rad: 0.12 }), -0.2, 1.15, 0));
+  add(g, put(rbox(1.36, 0.4, 1.32, 0, { material: mat(0x2a3440, { r: 0.1, m: 0.3 }), rad: 0.08 }), -0.2, 1.17, 0));
+  for (const x of [-1.0, 1.0]) for (const z of [-0.72, 0.72]) { const w = cyl(0.34, 0.34, 0.24, 0x202228, { r: 0.9 }); put(w, x, 0.34, z, 0, Math.PI / 2); g.add(w); add(g, put(cyl(0.17, 0.17, 0.26, 0xd9dde3, { m: 0.8, r: 0.2 }), x, 0.34, z, 0, Math.PI / 2)); }
+  for (const z of [-0.5, 0.5]) { add(g, put(sph(0.1, 0xfff3c4, { material: mat(0xfff3c4, { e: 0xfff0b0, ei: 0.8 }) }), 1.5, 0.72, z)); add(g, put(sph(0.08, 0xd03030, { material: mat(0xd03030, { e: 0xd03030, ei: 0.6 }) }), -1.5, 0.75, z)); }
+  const capZ = capSide * 0.735;
+  const door = new THREE.Group(); put(door, -1.05, 0.82, capZ); g.add(door);
+  const cap = rbox(0.24, 0.2, 0.03, 0, { material: mat(new THREE.Color(color).multiplyScalar(0.8).getHex(), { r: 0.35, m: 0.25 }), rad: 0.02 }); put(cap, 0.12, 0, capSide * 0.012); door.add(cap);
+  add(g, put(rbox(0.26, 0.22, 0.02, 0x15161a), -0.93, 0.82, capZ));
+  g.userData.open = (k) => { door.rotation.y = -capSide * k * 1.6; };
+  return g;
+}
+
 const SETS = {
   garage(scene) {
     scene.background = new THREE.Color(0xb9c4d0);
@@ -982,6 +999,96 @@ const SETS = {
         const st = s.stock ?? 1;
         for (let i = 0; i < PN; i++) { const [x, y, z, r] = PV[i]; dmy.position.set(x, y, z); dmy.rotation.set(0, (r - 0.5) * 0.3, 0); dmy.scale.setScalar(r < st ? 1 : 0.0001); dmy.updateMatrix(); pads.setMatrixAt(i, dmy.matrix); }
         pads.instanceMatrix.needsUpdate = true; table.visible = !!s.table;
+      },
+    };
+  },
+
+  gasstation(scene) {
+    scene.background = new THREE.Color(0x9aa7b4);
+    const L = lights(scene, { sun: [4, 9, 6], target: [0, 0, 0], sunI: 2.2, hemi: 1.0, env: 0.6, box: 10 });
+    const sky = backdrop(scene, TEX.sky("#7d8a99", "#c5cdd6"), -30, 140, 60, 10);
+    const wet = mat(0xffffff, { map: TEX.concrete("#9a9ea5", [8, 8]), r: 0.35, m: 0.1 });
+    const fl = plane(60, 40, wet); put(fl, 0, 0, -2, 0, -Math.PI / 2); scene.add(fl);
+    const road = plane(60, 4, mat(0xffffff, { map: TEX.concrete("#55595f", [20, 2]), r: 0.4 })); put(road, 0, 0.004, 6.5, 0, -Math.PI / 2); scene.add(road);
+    for (const [x, z, r] of [[-2.2, 3.1, 0.7], [1.6, 3.4, 0.9], [3.5, 2.6, 0.5], [-4.2, 1.2, 0.8]]) { const pd = mesh(new THREE.CircleGeometry(r, 24), mat(0x6f7c8c, { r: 0.05, m: 0.4, t: true, o: 0.85 }), false); put(pd, x, 0.006, z, 0, -Math.PI / 2); pd.scale.set(1.4, 1, 1); scene.add(pd); }
+    // canopy
+    add(scene, put(rbox(11, 0.45, 5.4, 0xf2f2f0, { rad: 0.04 }), 0, 4.3, 0.3));
+    add(scene, put(rbox(11.05, 0.18, 5.45, 0xd9473e, { rad: 0.03 }), 0, 4.5, 0.3));
+    for (let i = 0; i < 6; i++) add(scene, put(plane(0.9, 0.5, mat(0xffffff, { e: 0xfff6e0, ei: 1.0 })), -4 + i * 1.6, 4.07, 0.3, 0, Math.PI / 2));
+    for (const x of [-3.8, 3.8]) add(scene, put(rbox(0.3, 4.1, 0.3, 0xd8dde3, { m: 0.3 }), x, 2.05, 0));
+    // pump island + pumps
+    add(scene, put(rbox(5.2, 0.16, 1.0, 0xc9ccd1, { rad: 0.04 }), 0, 0.08, 0));
+    const pump = (x) => { const g = new THREE.Group(); put(g, x, 0.16, 0); scene.add(g);
+      add(g, put(rbox(0.7, 1.9, 0.5, 0xd9473e, { rad: 0.06 }), 0, 0.95, 0));
+      add(g, put(rbox(0.72, 0.3, 0.52, 0xf2f2f0, { rad: 0.04 }), 0, 1.95, 0));
+      for (const sd of [-1, 1]) { add(g, put(plane(0.42, 0.3, mat(0x10301a, { e: 0x6aff8a, ei: 0.5 })), 0, 1.45, sd * 0.255, sd > 0 ? 0 : Math.PI));
+        add(g, put(rbox(0.12, 0.3, 0.1, 0x2b2b30, { rad: 0.03 }), 0.2, 0.9, sd * 0.3));
+        const hose = mesh(new THREE.TorusGeometry(0.28, 0.025, 8, 24, Math.PI), mat(0x1d1e22)); put(hose, 0.2, 0.75, sd * 0.33, 0, 0, Math.PI); g.add(hose); }
+      return g; };
+    pump(-1.2); pump(1.4);
+    // sign
+    add(scene, put(cyl(0.12, 0.12, 5, 0x9aa0a8, { m: 0.6 }), 6.2, 2.5, -2.5));
+    add(scene, put(rbox(1.6, 1.1, 0.25, 0xd9473e, { rad: 0.06 }), 6.2, 5.2, -2.5));
+    add(scene, put(plane(1.4, 0.8, mat(0xffffff, { map: TEX.label("GAS", "#d9473e", "#ffffff", 512, 300, "bold 200px Poppins, Arial") })), 6.2, 5.2, -2.37));
+    add(scene, put(plant(1.4), -6.2, 0, -2.6)); add(scene, put(plant(1.2), 7.5, 0, 1.5));
+    // cars
+    const A = sedan(0xc9b98f, 1), B = sedan(0xc94a3a, 1), Cc = sedan(0x3a73c9, -1);
+    for (const c of [A, B, Cc]) { c.visible = false; scene.add(c); }
+    // rain
+    const RN = 900, rain = new THREE.InstancedMesh(new THREE.BoxGeometry(0.008, 0.32, 0.008), basic(0xdfe8f2, { t: true, o: 0.55 }), RN); rain.frustumCulled = false; scene.add(rain);
+    const dmy = new THREE.Object3D(), R = rng(17), RV = [];
+    for (let i = 0; i < RN; i++) RV.push([-7 + R() * 14, R() * 7, -3 + R() * 10]);
+    const placeCar = (car, v) => { if (!v) { car.visible = false; return; } car.visible = true; put(car, v[0], 0, v[2] ?? 1.7, v[1] ? Math.PI : 0); car.userData.open(v[3] ?? 0); };
+    return {
+      update(s) {
+        const t = s.t ?? 0, wetk = s.rain ?? 0;
+        scene.background.setRGB(...(wetk ? [0.56, 0.6, 0.66] : [0.62, 0.79, 0.94]));
+        sky.material.map = wetk ? (sky.userData.wet ||= TEX.sky("#6f7b8a", "#b9c2cc")) : (sky.userData.dry ||= TEX.sky());
+        L.sun.intensity = wetk ? 1.4 : 2.6;
+        placeCar(A, s.a); placeCar(B, s.b); placeCar(Cc, s.c);
+        rain.visible = !!wetk;
+        if (wetk) { for (let i = 0; i < RN; i++) { const [x, y0, z] = RV[i]; const y = ((y0 - t * 9) % 7 + 7) % 7;
+          const under = Math.abs(x) < 5.4 && z > -2.3 && z < 2.9 && y > 4.0; dmy.position.set(x, under ? -5 : y, z); dmy.rotation.set(0, 0, 0.08); dmy.scale.setScalar(1); dmy.updateMatrix(); rain.setMatrixAt(i, dmy.matrix); }
+          rain.instanceMatrix.needsUpdate = true; }
+      },
+    };
+  },
+
+  dash(scene) {
+    scene.background = new THREE.Color(0x15181e);
+    lights(scene, { sun: [1, 4, 4], target: [0, 1, 0], sunI: 1.4, hemi: 0.8, env: 0.4 });
+    add(scene, put(rbox(4, 0.9, 1.2, 0x23262d, { r: 0.8, rad: 0.1 }), 0, 0.85, -0.76));
+    add(scene, put(rbox(4, 0.42, 0.5, 0x23262d, { r: 0.8, rad: 0.1 }), 0, 0.62, -0.05));
+    add(scene, put(rbox(1.6, 0.3, 0.6, 0x1b1d22, { r: 0.8, rad: 0.12 }), 0, 1.78, -0.1));
+    add(scene, put(rbox(1.5, 0.7, 0.1, 0x0d0e11, { r: 0.6, rad: 0.05 }), 0, 1.2, -0.12));
+    const gauge = (side, glow) => canvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = "#0b0d12"; g.fillRect(0, 0, w, h);
+      g.strokeStyle = "#e9edf3"; g.lineWidth = 10; g.beginPath(); g.arc(256, 300, 190, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+      for (let k = 0; k <= 8; k++) { const a = Math.PI * (1.15 + 0.7 * k / 8), r0 = k % 4 ? 168 : 150; g.lineWidth = k % 4 ? 6 : 10; g.beginPath(); g.moveTo(256 + Math.cos(a) * r0, 300 + Math.sin(a) * r0); g.lineTo(256 + Math.cos(a) * 190, 300 + Math.sin(a) * 190); g.stroke(); }
+      g.fillStyle = "#e9edf3"; g.font = "bold 64px Arial"; g.textAlign = "center"; g.fillText("E", 112, 250); g.fillText("F", 400, 250);
+      g.fillStyle = "#f08a3a"; g.fillRect(80, 160, 60, 10);
+      // pump icon
+      g.fillStyle = "#e9edf3"; g.fillRect(222, 330, 56, 78); g.fillStyle = "#0b0d12"; g.fillRect(232, 342, 36, 22); g.fillStyle = "#e9edf3"; g.fillRect(212, 404, 76, 10);
+      g.strokeStyle = "#e9edf3"; g.lineWidth = 8; g.beginPath(); g.moveTo(278, 345); g.lineTo(300, 360); g.lineTo(300, 395); g.lineTo(312, 395); g.stroke();
+      if (side) { const dx = side > 0 ? 1 : -1, cx = 256 + dx * 92, cy = 370;
+        g.fillStyle = glow ? "#ffb347" : "#e9edf3"; g.shadowColor = glow ? "#ffb347" : "transparent"; g.shadowBlur = glow ? 30 : 0;
+        g.beginPath(); g.moveTo(cx + dx * 30, cy); g.lineTo(cx - dx * 14, cy - 26); g.lineTo(cx - dx * 14, cy + 26); g.closePath(); g.fill(); g.shadowBlur = 0; }
+    });
+    const T = { "0": gauge(0, false), "1": gauge(1, false), "1g": gauge(1, true), "-1": gauge(-1, false), "-1g": gauge(-1, true) };
+    const face = plane(0.62, 0.62, mat(0xffffff, { map: T["1"], e: 0xffffff, emap: T["1"], ei: 0.9, r: 0.4 })); put(face, 0.0, 1.2, -0.065); scene.add(face);
+    const spd = canvasTex(512, 512, (g, w, h) => { g.fillStyle = "#0b0d12"; g.fillRect(0, 0, w, h); g.strokeStyle = "#e9edf3"; g.lineWidth = 8; g.beginPath(); g.arc(256, 256, 200, Math.PI * 0.75, Math.PI * 2.25); g.stroke();
+      g.fillStyle = "#e9edf3"; g.font = "bold 48px Arial"; g.textAlign = "center"; for (let k = 0; k <= 6; k++) { const a = Math.PI * (0.75 + 1.5 * k / 6); g.fillText(String(k * 20), 256 + Math.cos(a) * 150, 272 + Math.sin(a) * 150); } });
+    for (const x of [-0.5, 0.5]) add(scene, put(plane(0.42, 0.42, mat(0xffffff, { map: spd, e: 0xffffff, emap: spd, ei: 0.7 })), x, 1.22, -0.066));
+    const piv = new THREE.Group(); put(piv, 0.0, 1.2 - 0.0275, -0.055); scene.add(piv);
+    const needle = rbox(0.012, 0.2, 0.006, 0, { material: mat(0xff5a3a, { e: 0xff5a3a, ei: 0.8 }) }); put(needle, 0, 0.1, 0); piv.add(needle);
+    add(scene, put(cyl(0.025, 0.025, 0.02, 0x2b2b30), 0, 1.2 - 0.0275, -0.05, 0, Math.PI / 2));
+    const wheel = mesh(new THREE.TorusGeometry(0.62, 0.05, 16, 48), mat(0x1c1d21, { r: 0.6 })); put(wheel, 0, 0.42, 0.5, 0, -0.35); scene.add(wheel);
+    let cur = "1";
+    return {
+      update(s) {
+        const side = s.side ?? 1, key = side === 0 ? "0" : String(side) + ((s.glow ?? 0) > 0.5 ? "g" : "");
+        if (key !== cur) { cur = key; face.material.map = T[key]; face.material.emissiveMap = T[key]; face.material.needsUpdate = true; }
+        piv.rotation.z = (0.55 - (s.fuel ?? 0.2)) * 2.2;
       },
     };
   },

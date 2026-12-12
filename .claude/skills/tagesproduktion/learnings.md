@@ -93,3 +93,11 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
 - **Warum:** Im ersten Kontaktbogen von #5 waren 3 Requisiten-Shots nur weiße Flächen, das Schild „FREE SAMPLES“ war abgeschnitten, und der Chip 1980 lag auf dem Schild.
 - **Messen:** Bei #6 im ersten Kontaktbogen höchstens 2 Shots, die korrigiert werden müssen.
 - **Neue Sets:** `gluelab` (Teststreifen über `peel`, Papierstapel über `stack`), `church` (Pult mit Gesangbuch, Zettel über `note`/`peel`), `store` (Schild über `label`, Regal über `stock`, Probentisch über `table`). `office` hat jetzt `notes` (0..1, gelbe Zettel überall).
+
+## 12.12.2026 – BE-Loop mit laufender Kulisse und Story-Kanal #6 (Armaturenbrett)
+- **Was:**
+  - Bei Folgen mit scrollender Kulisse (z. B. Gehen auf der Straße) die Kulisse periodisch bauen, also Hausformen nach `i % 4` und feste Laternen-Abstände. Die Gesamtstrecke bis T_END muss genau eine Periode sein (hier 1200), und der Gehzyklus muss volle Schritte machen (`WALKD = 1200 / (8π)`). Erst dann passt das letzte Bild zum ersten (Loop 15,8 → 11,7 ✅).
+  - Zusätzlich hilft es, die Zähler-Chips in den letzten 1,0 s wieder einzublenden („DAY 15“), weil Frame 0 sie auch zeigt.
+  - Im 3D-Set zuerst prüfen, ob ein Bauteil **vor** dem Zielobjekt liegt (Vorderkante z), bevor man an der Kamera dreht. Bei #6 hat der Armaturenbrett-Körper die Tankanzeige verdeckt.
+- **Warum:** Part 49 fiel zuerst durch die Loop-Prüfung. Bei #6 waren die drei Armaturenbrett-Shots im ersten Kontaktbogen schwarz.
+- **Messen:** Nächste BE-Folge mit Bewegung: Loop ✅ im ersten Render. Nächste Story-Folge: höchstens 2 Korrekturrunden.
