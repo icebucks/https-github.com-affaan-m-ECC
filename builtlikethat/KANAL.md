@@ -49,7 +49,7 @@ python3 ../clips/tiktok_upload.py --account builtlikethat draft out/<NAME>.mp4
 | 4 | 🛠 | ❌ (nur Blogquellen) Loch unten im Vorhängeschloss | Wasser läuft ab, friert nicht ein |
 | 5 | 💡 | ✅ Post-it | „Misslungener“ schwacher Kleber (Silver, 1968) + Lesezeichen im Gesangbuch (Fry, 1974) |
 | 6 | 🛠 | ✅ Stoppschild achteckig | Form von hinten erkennbar, 1920er-Regel „mehr Ecken = mehr Gefahr“ |
-| 7 | 💡 | 🔎 Play-Doh | War Tapetenreiniger, wurde Spielzeug |
+| 7 | 💡 | ✅ Play-Doh | War Tapetenreiniger, wurde Spielzeug |
 | 8 | 🛠 | 🔎 Rillen am Münzrand | Gegen das Abschneiden von Silber (Newton als Münzmeister) |
 | 9 | 💡 | 🔎 Sekundenkleber | Harry Coover, zweimal als „zu klebrig“ verworfen |
 | 10 | 🛠 | 🔎 Nieten an Jeans | Jacob Davis + Levi Strauss, Patent 1873 |

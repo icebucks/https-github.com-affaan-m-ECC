@@ -603,7 +603,15 @@ const SETS = {
     for (const x of [-2.2, -0.75, 0.75, 2.2]) kd(x, -2.2);
     for (const x of [-2.2, 2.2]) kd(x, -0.9);
     add(scene, put(plant(1.2), -3.6, 0, -2.9));
-    return { update() {} };
+    const dough = [];
+    desks.forEach((g, i) => {
+      const d = new THREE.Group(); put(d, 0.05, 0.66, 0.0); g.add(d); dough.push(d);
+      const dm = mat(0xf3ecd9, { r: 0.95 });
+      add(d, put(sph(0.06, 0, { material: dm }), -0.22, 0.04, 0.08));
+      const sn = mesh(new THREE.CapsuleGeometry(0.025, 0.22, 6, 12), dm); put(sn, 0.05, 0.025, 0.1, 0.4 + i, 0, Math.PI / 2); d.add(sn);
+      add(d, put(sph(0.05, 0, { material: dm }), 0.22, 0.05, -0.05)); add(d, put(sph(0.032, 0, { material: dm }), 0.25, 0.12, -0.03));
+    });
+    return { update(s) { const k = s.dough ?? 0; dough.forEach((d) => { d.visible = k > 0.01; d.scale.setScalar(Math.max(0.001, k)); }); } };
   },
 
   macro(scene) {
@@ -993,12 +1001,96 @@ const SETS = {
     add(table, put(plane(1.4, 0.3, mat(0xffffff, { map: TEX.label("FREE!", "#d9473e", "#ffffff"), r: 0.6 })), 0, 0.5, 0.36));
     for (let k = 0; k < 10; k++) add(table, put(rbox(0.2, 0.06, 0.2, [0xfff07a, 0xffe45c][k % 2], { r: 0.8 }), -0.6 + (k % 5) * 0.3, 0.84 + Math.floor(k / 5) * 0.065, (R() - 0.5) * 0.2, R() - 0.5));
     add(scene, put(plant(1.2), -3.4, 0, -2.8)); add(scene, put(plant(1.0), 3.4, 0, -2.8));
+    const CN = 60, cans = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.1, 0.2, 24), mat(0xffffff, { r: 0.45 }), CN); cans.castShadow = true; shelf.add(cans);
+    const CV = []; for (let i = 0; i < CN; i++) { const row = i % 4, col = Math.floor(i / 4); CV.push([-1.82 + col * 0.26, [0.35, 0.85, 1.35, 1.85][row] + 0.125, 0.02, R()]); }
+    const CC = [0xe2483d, 0xf2c230, 0x3d7fe2, 0xf3ecd9]; let cMode = -1;
     return {
       update(s) {
+        const cm = s.color ? 1 : 0;
+        if (cm !== cMode) { cMode = cm; for (let i = 0; i < CN; i++) cans.setColorAt(i, new THREE.Color(cm ? CC[(i + Math.floor(i / 4)) % 4] : 0xf3ecd9)); cans.instanceColor.needsUpdate = true; }
+        const cs = s.cans ?? 0;
+        for (let i = 0; i < CN; i++) { const [x, y, z, r] = CV[i]; dmy.position.set(x, y, z); dmy.rotation.set(0, 0, 0); dmy.scale.setScalar(r < cs ? 1 : 0.0001); dmy.updateMatrix(); cans.setMatrixAt(i, dmy.matrix); }
+        cans.instanceMatrix.needsUpdate = true;
         if (s.label && s.label !== signTxt) { signTxt = s.label; signFace.material.map = SL(s.label); signFace.material.needsUpdate = true; }
         const st = s.stock ?? 1;
         for (let i = 0; i < PN; i++) { const [x, y, z, r] = PV[i]; dmy.position.set(x, y, z); dmy.rotation.set(0, (r - 0.5) * 0.3, 0); dmy.scale.setScalar(r < st ? 1 : 0.0001); dmy.updateMatrix(); pads.setMatrixAt(i, dmy.matrix); }
         pads.instanceMatrix.needsUpdate = true; table.visible = !!s.table;
+      },
+    };
+  },
+
+  parlor(scene) {
+    // 1950s room: patterned wallpaper, coal stove, soot (state.soot 0..1), wiped clean bands (state.wipe 0..3) with a dough blob,
+    // side table with a wallpaper-cleaner can (state.can), dough gets dirty while wiping.
+    scene.background = new THREE.Color(0xefe3cf);
+    lights(scene, { sun: [-3, 6, 5], target: [0, 0, -2], sunI: 2.1, hemi: 1.0, env: 0.6 });
+    const fl = plane(16, 14, mat(0xffffff, { map: TEX.planks("#9c6a42", [4, 4]) })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    const REP = [7, 2.2];
+    const paper = (rep) => canvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = "#efe0c0"; g.fillRect(0, 0, w, h);
+      g.strokeStyle = "rgba(160,120,80,0.35)"; g.lineWidth = 3; for (const x of [0, w / 2]) { g.beginPath(); g.moveTo(x + 2, 0); g.lineTo(x + 2, h); g.stroke(); }
+      for (const [x, y] of [[w / 4, h / 4], [3 * w / 4, 3 * h / 4]]) {
+        g.fillStyle = "#c9695a"; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x + Math.cos(k * 1.26) * 14, y + Math.sin(k * 1.26) * 14, 11, 0, 7); g.fill(); }
+        g.fillStyle = "#f2c94c"; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill();
+        g.fillStyle = "#6f9a5a"; g.beginPath(); g.ellipse(x + 26, y + 22, 14, 6, 0.7, 0, 7); g.fill(); g.beginPath(); g.ellipse(x - 26, y + 22, 14, 6, -0.7, 0, 7); g.fill();
+      }
+    }, rep);
+    const wallTex = paper(REP);
+    add(scene, put(mesh(new THREE.BoxGeometry(14, 4.4, 0.2), mat(0xffffff, { map: wallTex, r: 0.85 })), 0, 2.2, -3.2));
+    add(scene, put(rbox(14, 0.16, 0.05, 0x6d462c, { rad: 0.01 }), 0, 0.08, -3.08));
+    add(scene, put(rbox(14, 0.06, 0.06, 0x6d462c, { rad: 0.01 }), 0, 0.95, -3.07));
+    // picture
+    add(scene, put(rbox(0.9, 0.7, 0.05, 0x6d462c, { rad: 0.02 }), -2.3, 2.3, -3.07));
+    add(scene, put(plane(0.76, 0.56, mat(0xb9d4e4)), -2.3, 2.3, -3.04));
+    // soot layer
+    const sootA = canvasTex(512, 256, (g, w, h) => {
+      g.fillStyle = "#000"; g.fillRect(0, 0, w, h); const r = rng(77);
+      for (let i = 0; i < 90; i++) { const x = r() * w, y = r() * h * 0.9, rr = 20 + r() * 70; const gr = g.createRadialGradient(x, y, 0, x, y, rr);
+        gr.addColorStop(0, "rgba(255,255,255,0.55)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr); }
+      const top = g.createLinearGradient(0, 0, 0, h); top.addColorStop(0, "rgba(255,255,255,0.6)"); top.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = top; g.fillRect(0, 0, w, h);
+    }, [1, 1], false);
+    const soot = plane(8, 3.4, mat(0x1e1a17, { t: true, o: 0, amap: sootA, dw: false, r: 1 })); put(soot, 0, 2.3, -3.085); scene.add(soot);
+    // clean bands
+    const BANDS = [2.05, 1.55, 1.05], BH = 0.5, X0 = -0.9, BW = 1.8;
+    const bands = BANDS.map((y) => { const t = paper(REP); const m = plane(1, BH, mat(0xffffff, { map: t, r: 0.85 })); m.userData.y = y; scene.add(m); return m; });
+    const blob = sph(0.12, 0xf3ecd9, { r: 0.9 }); blob.scale.set(1, 0.85, 0.5); scene.add(blob);
+    // coal stove
+    const st = new THREE.Group(); put(st, 2.4, 0, -2.5); scene.add(st);
+    add(st, put(rbox(0.8, 0.9, 0.6, 0x24262b, { m: 0.5, r: 0.4, rad: 0.06 }), 0, 0.55, 0));
+    add(st, put(rbox(0.9, 0.06, 0.7, 0x34373e, { m: 0.5, r: 0.4 }), 0, 1.02, 0));
+    for (const x of [-0.32, 0.32]) for (const z of [-0.22, 0.22]) add(st, put(cyl(0.04, 0.05, 0.12, 0x24262b), x, 0.06, z));
+    const grate = plane(0.4, 0.22, mat(0x2a0d05, { e: 0xff6a1a, ei: 1.0 })); put(grate, 0, 0.5, 0.305); st.add(grate);
+    add(st, put(cyl(0.08, 0.08, 3.4, 0x2b2d33, { m: 0.5 }), 0, 2.7, -0.15));
+    const fire = new THREE.PointLight(0xff8a3a, 2.5, 3, 1.6); fire.position.set(2.4, 0.5, -2.0); scene.add(fire);
+    const bucket = cyl(0.17, 0.14, 0.3, 0x3c3f46, { m: 0.5 }); put(bucket, 1.65, 0.15, -2.4); scene.add(bucket);
+    for (let k = 0; k < 7; k++) add(scene, put(sph(0.06, 0x121214, { r: 0.5, seg: 8, seg2: 6 }), 1.6 + (k % 3) * 0.06 - 0.05, 0.3 + Math.floor(k / 3) * 0.03, -2.42 + (k % 2) * 0.05));
+    // armchair + side table with can
+    const ac = 0x8a4a5a;
+    add(scene, put(rbox(1.0, 0.45, 0.85, ac, { rad: 0.1, r: 0.9 }), -2.5, 0.4, -2.4));
+    add(scene, put(rbox(1.0, 0.85, 0.25, ac, { rad: 0.1, r: 0.9 }), -2.5, 0.85, -2.8));
+    for (const x of [-3.0, -2.0]) add(scene, put(rbox(0.2, 0.6, 0.85, ac, { rad: 0.08, r: 0.9 }), x, 0.5, -2.4));
+    const tab = new THREE.Group(); put(tab, 0.9, 0, -2.3); scene.add(tab);
+    add(tab, put(cyl(0.32, 0.32, 0.04, 0x6d462c), 0, 0.7, 0)); add(tab, put(cyl(0.04, 0.05, 0.68, 0x6d462c), 0, 0.34, 0));
+    const can = new THREE.Group(); put(can, 0, 0.72, 0.05); tab.add(can);
+    add(can, put(cyl(0.11, 0.11, 0.2, 0xd8dde3, { m: 0.6, r: 0.3 }), 0, 0.1, 0));
+    add(can, put(cyl(0.112, 0.112, 0.1, 0x2a62c9, { r: 0.5 }), 0, 0.1, 0));
+    add(can, put(plane(0.17, 0.08, mat(0xffffff, { map: TEX.label("KUTOL", "#2a62c9", "#ffffff", 512, 220, "bold 140px Arial"), r: 0.6 })), 0, 0.1, 0.114));
+    const dcan = new THREE.Group(); put(dcan, 0.25, 0.72, 0.0); tab.add(dcan);
+    add(dcan, put(sph(0.09, 0xf3ecd9, { r: 0.9 }), 0, 0.06, 0)); dcan.children[0].scale.set(1, 0.6, 1);
+    return {
+      update(s) {
+        soot.material.opacity = (s.soot ?? 0) * 0.92;
+        const w = s.wipe ?? 0;
+        bands.forEach((b, k) => {
+          const f = Math.max(0, Math.min(1, w - k)); b.visible = f > 0.001 && (s.soot ?? 0) > 0;
+          const bw = Math.max(0.001, f * BW); b.scale.set(bw, 1, 1); b.position.set(X0 + bw / 2, b.userData.y, -3.08);
+          const t = b.material.map; t.repeat.set(REP[0] * bw / 14, REP[1] * BH / 4.4); t.offset.set(REP[0] * (X0 + 7) / 14, REP[1] * (b.userData.y - BH / 2) / 4.4);
+        });
+        const k = Math.min(2, Math.floor(w)), f = Math.max(0, Math.min(1, w - k));
+        blob.visible = !!s.blob; blob.position.set(X0 + f * BW, BANDS[k], -3.0);
+        const d = Math.min(1, w / 3) * 0.55; blob.material.color.setRGB(0.95 - d, 0.92 - d, 0.85 - d * 0.9);
+        can.visible = !!s.can; dcan.visible = !!s.can;
+        grate.material.emissiveIntensity = s.fire ?? 1; fire.intensity = 2.5 * (s.fire ?? 1);
       },
     };
   },

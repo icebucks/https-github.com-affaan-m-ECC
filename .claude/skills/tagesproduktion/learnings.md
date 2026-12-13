@@ -101,3 +101,12 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
   - Im 3D-Set zuerst prüfen, ob ein Bauteil **vor** dem Zielobjekt liegt (Vorderkante z), bevor man an der Kamera dreht. Bei #6 hat der Armaturenbrett-Körper die Tankanzeige verdeckt.
 - **Warum:** Part 49 fiel zuerst durch die Loop-Prüfung. Bei #6 waren die drei Armaturenbrett-Shots im ersten Kontaktbogen schwarz.
 - **Messen:** Nächste BE-Folge mit Bewegung: Loop ✅ im ersten Render. Nächste Story-Folge: höchstens 2 Korrekturrunden.
+
+## 13.12.2026 – Story-Kanal #7 (Play-Doh): Zustand aus Funktionen, Wortindizes prüfen
+- **Was:**
+  - Die Wortindizes für `wt(line, k)` erst nach dem Voice-Lauf setzen. Dafür die Wörter mit Index ausgeben (`out/epNN_voice.json`, Feld `words`) und jeden Pop-Text und jede SFX-Zeit dagegen abgleichen. Bei #7 lagen vorher 9 von 18 Indizes um 1–2 Wörter daneben.
+  - Zeitabhängige Set-Werte (z. B. `wipe`, `cans`) als globale Funktionen `W_X = wipe_f(...)` anlegen. Diese im State **und** im 2D-Draw verwenden. Der `d`-Parameter einer Draw-Funktion ist die Shot-Dauer, nicht der State. `L(**kw)` wertet jetzt Funktionen aus.
+  - Chips und Diagramme nicht auf Höhe des Gesichts legen. In Personen-Nahaufnahmen sitzt das Gesicht bei y ≈ 900–1150, also gehören Infos dort nach oben (y 330–620).
+- **Warum:** Im ersten Kontaktbogen verdeckte das Umsatz-Diagramm Joes Gesicht, ein Chip lag auf Kays Mund, und Kay war in 2 Shots am Rand abgeschnitten.
+- **Messen:** #8: höchstens 1 Korrekturrunde am Kontaktbogen.
+- **Neues Set:** `parlor` (Tapete, Kohleofen, Ruß über `soot`, saubere Wischstreifen über `wipe` 0..3 mit Teigklumpen `blob`, Dose über `can`, Feuer über `fire`). `classroom` hat jetzt `dough` (Knetfiguren auf den Tischen), `store` hat `cans` + `color` (Dosen im Regal).
