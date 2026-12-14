@@ -1,6 +1,6 @@
 # Wait, That's Why?! #8 – Die Rillen am Münzrand (Clipping, Newton an der Royal Mint 1696)
 
-**Datei:** `builtlikethat/out/BLT08_CoinRidges.mp4` (1080×1920, −14 LUFS). Entwurf in der Inbox von WaitThatsWhy (`--account virlix`).
+**Datei:** `builtlikethat/out/BLT08_CoinRidges.mp4` (~51 s, 1080×1920, −14,5 LUFS). Entwurf in der Inbox von WaitThatsWhy (`--account virlix`).
 
 **Posten:** 15.12., 18–21 Uhr (DE). Label „AI-generated content“ anschalten (synthetische Stimme).
 
