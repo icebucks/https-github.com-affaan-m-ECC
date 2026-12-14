@@ -1095,6 +1095,126 @@ const SETS = {
     };
   },
 
+  coin(scene) {
+    // one big coin standing on a desk.  state: face "old"|"new", ridges 0..1, clip 0..1 (flat shaved edge on the right),
+    // spin (rad), shave (falling silver slivers), pair (penny next to a dime-size coin), x/y offset.
+    scene.background = new THREE.Color(0x2b3550);
+    lights(scene, { sun: [-3, 5, 5], target: [0, 1, 0], sunI: 2.6, hemi: 0.9, env: 1.0, box: 4 });
+    const bg = canvasTex(64, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#26304a"); gr.addColorStop(1, "#56688f"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+    backdrop(scene, bg, -8, 40, 24, 4);
+    const desk = plane(14, 10, mat(0xffffff, { map: TEX.planks("#6e4a2e", [3, 3]) })); put(desk, 0, 0, -1, 0, -Math.PI / 2); scene.add(desk);
+    const faceTex = (kind) => canvasTex(1024, 1024, (g, w, h) => {
+      const silver = kind === "old";
+      const gr = g.createRadialGradient(w * 0.4, h * 0.35, 50, w / 2, h / 2, w * 0.55);
+      gr.addColorStop(0, silver ? "#f4f6f8" : "#e9ecef"); gr.addColorStop(1, silver ? "#9ea6b0" : "#8e959e"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.strokeStyle = "rgba(60,64,72,0.55)"; g.lineWidth = 10; g.beginPath(); g.arc(w / 2, h / 2, w * 0.44, 0, 7); g.stroke();
+      if (silver) { g.setLineDash([6, 14]); g.lineWidth = 8; g.beginPath(); g.arc(w / 2, h / 2, w * 0.47, 0, 7); g.stroke(); g.setLineDash([]); }
+      // profile bust
+      g.fillStyle = "rgba(70,74,84,0.55)";
+      g.beginPath(); g.ellipse(w * 0.5, h * 0.46, w * 0.15, h * 0.18, 0, 0, 7); g.fill();
+      g.beginPath(); g.moveTo(w * 0.36, h * 0.47); g.lineTo(w * 0.31, h * 0.5); g.lineTo(w * 0.36, h * 0.53); g.fill();
+      g.beginPath(); g.ellipse(w * 0.52, h * 0.7, w * 0.17, h * 0.07, 0, 0, 7); g.fill();
+      if (silver) for (let k = 0; k < 7; k++) { g.beginPath(); g.arc(w * (0.57 + (k % 2) * 0.04), h * (0.33 + k * 0.05), w * 0.04, 0, 7); g.fill(); }
+      g.fillStyle = "rgba(50,54,62,0.8)"; g.font = `bold ${silver ? 92 : 100}px Georgia, serif`; g.textAlign = "center";
+      g.save(); g.translate(w / 2, h / 2);
+      const txt = silver ? "GVLIELMVS · III · DEI · GRA" : "LIBERTY", R0 = w * 0.36, span = silver ? 4.2 : 1.6;
+      for (let i = 0; i < txt.length; i++) { const a = -Math.PI / 2 - span / 2 + (i + 0.5) * span / txt.length; g.save(); g.rotate(a + Math.PI / 2); g.fillText(txt[i], 0, -R0); g.restore(); }
+      g.restore();
+      g.font = "bold 96px Georgia, serif"; g.fillText(silver ? "1696" : "2026", w / 2, h * 0.9);
+      noise(g, w, h, 6000, 0.05, silver ? 3 : 4);
+    }, [0.5, 0.5]);
+    const FT = { old: faceTex("old"), new: faceTex("new") }; for (const k in FT) FT[k].offset.set(0.5, 0.5);
+    const faceM = mat(0xffffff, { map: FT.old, m: 0.75, r: 0.32 }), sideM = mat(0xc9ced6, { m: 0.85, r: 0.3 });
+    const coin = new THREE.Group(); put(coin, 0, 1.15, 0); scene.add(coin);
+    let body = null, lastClip = -1;
+    const build = (clip) => {
+      const xc = 1.0 - clip * 0.24, sh = new THREE.Shape();
+      for (let i = 0; i <= 96; i++) { const a = (i / 96) * Math.PI * 2; const x = Math.min(Math.cos(a), xc), y = Math.sin(a); if (i === 0) sh.moveTo(x, y); else sh.lineTo(x, y); }
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2, curveSegments: 1 });
+      geo.translate(0, 0, -0.06);
+      if (body) { coin.remove(body); body.geometry.dispose(); }
+      body = mesh(geo, [faceM, sideM]); coin.add(body);
+    };
+    build(0);
+    const NR = 119, rid = new THREE.InstancedMesh(new THREE.BoxGeometry(0.03, 0.028, 0.13), sideM, NR); rid.castShadow = true; coin.add(rid);
+    const dmy = new THREE.Object3D();
+    // shavings
+    const NS = 26, shv = new THREE.InstancedMesh(new THREE.BoxGeometry(0.06, 0.012, 0.03), mat(0xe3e7ec, { m: 0.9, r: 0.25 }), NS); scene.add(shv);
+    const SR = rng(31), SP = []; for (let i = 0; i < NS; i++) SP.push([SR(), SR(), SR()]);
+    // penny for the pair shot
+    const penny = new THREE.Group(); put(penny, 1.05, 1.0, 0); scene.add(penny);
+    add(penny, put(cyl(0.95, 0.95, 0.12, 0xb86a3c, { m: 0.8, r: 0.35, seg: 64 }), 0, 0, 0, 0, Math.PI / 2));
+    const pf = plane(1.6, 1.6, mat(0xffffff, { map: canvasTex(512, 512, (g, w, h) => { g.fillStyle = "#b86a3c"; g.fillRect(0, 0, w, h); g.fillStyle = "rgba(90,40,20,0.5)"; g.beginPath(); g.ellipse(w * 0.5, h * 0.46, 80, 100, 0, 0, 7); g.fill(); g.font = "bold 54px Georgia"; g.textAlign = "center"; g.fillText("ONE CENT", w / 2, h * 0.86); noise(g, w, h, 3000, 0.06, 9); }), m: 0.7, r: 0.4, t: true, amap: canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 2, 0, 7); g.fill(); }, [1, 1], false) }));
+    put(pf, 0, 0, 0.065); penny.add(pf);
+    return {
+      update(s) {
+        const t = s.t ?? 0, clip = Math.round((s.clip ?? 0) * 50) / 50;
+        if (clip !== lastClip) { build(clip); lastClip = clip; }
+        faceM.map = FT[s.face === "new" ? "new" : "old"];
+        const pair = !!s.pair, sc = pair ? 0.9 : 1;
+        coin.position.set(pair ? -1.05 : (s.x ?? 0), 1.15 + (s.y ?? 0) - (pair ? 0.15 : 0), 0); coin.scale.setScalar(sc);
+        coin.rotation.set(0, s.spin ?? 0, 0);
+        const xc = 1.0 - clip * 0.24, rk = s.ridges ?? 0;
+        for (let i = 0; i < NR; i++) {
+          const a = (i / NR) * Math.PI * 2, x = Math.cos(a), y = Math.sin(a);
+          const on = rk > 0 && x * 1.01 < xc && (i / NR) < rk * 1.0001;
+          dmy.position.set(x * 1.0, y * 1.0, 0); dmy.rotation.set(0, 0, a); dmy.scale.setScalar(on ? 1 : 0.0001); dmy.updateMatrix(); rid.setMatrixAt(i, dmy.matrix);
+        }
+        rid.instanceMatrix.needsUpdate = true;
+        const sv = s.shave ?? 0;
+        for (let i = 0; i < NS; i++) {
+          const [a, b, c] = SP[i], u = (t * 0.9 + a) % 1;
+          dmy.position.set(coin.position.x + xc * sc + 0.05 + b * 0.15, 1.15 + (c - 0.5) * 0.8 - u * 1.2, 0.1); dmy.rotation.set(u * 6 + a * 3, b * 4, u * 5);
+          dmy.scale.setScalar(sv > 0 && coin.position.y - u * 1.2 > 0.05 ? 1 : 0.0001); dmy.updateMatrix(); shv.setMatrixAt(i, dmy.matrix);
+        }
+        shv.instanceMatrix.needsUpdate = true;
+        penny.visible = pair;
+      },
+    };
+  },
+
+  oldtown(scene) {
+    // 1690s street: timber-framed houses, cobbles, bakery stall (state.stall), hanging sign (state.label), lamp.
+    scene.background = new THREE.Color(0xbcd6ea);
+    lights(scene, { sun: [-4, 7, 5], target: [0, 0, -2], sunI: 2.3, hemi: 1.0, env: 0.6, box: 9 });
+    const cob = canvasTex(512, 512, (g, w, h) => { g.fillStyle = "#8d8476"; g.fillRect(0, 0, w, h); const r = rng(5);
+      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = hexShade("#a79e8f", 0.85 + r() * 0.3); g.beginPath(); g.ellipse(x * 64 + 32 + (y % 2) * 16, y * 64 + 32, 27, 24, r(), 0, 7); g.fill(); } }, [8, 7]);
+    const fl = plane(20, 14, mat(0xffffff, { map: cob, r: 0.9 })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    const beam = 0x5a3b24, plaster = [0xf3ead6, 0xeedfc4, 0xf6efe2, 0xe9dcc0];
+    for (let i = 0; i < 4; i++) {
+      const x = -5.4 + i * 3.6, hz = 4.6 + (i % 2) * 0.6, g = new THREE.Group(); put(g, x, 0, -3.6); scene.add(g);
+      add(g, put(rbox(3.5, hz, 1.2, plaster[i], { rad: 0.02, r: 0.95 }), 0, hz / 2, 0));
+      for (const bx of [-1.7, -0.6, 0.6, 1.7]) add(g, put(rbox(0.12, hz, 0.06, beam), bx, hz / 2, 0.61));
+      for (const by of [0.15, hz * 0.5, hz - 0.1]) add(g, put(rbox(3.5, 0.12, 0.06, beam), 0, by, 0.62));
+      for (const d of [-1, 1]) add(g, put(rbox(0.1, 1.6, 0.06, beam), d * 1.15, hz * 0.75, 0.62, 0, 0, d * 0.6));
+      const roof = mesh(new THREE.CylinderGeometry(0.01, 1.4, 3.7, 4, 1), mat(0x8e3b2c, { r: 0.8 })); put(roof, 0, hz + 0.7, 0, Math.PI / 4, 0, Math.PI / 2); roof.scale.set(1, 1, 0.55); g.add(roof);
+      for (const wx of [-1.15, 1.15]) { add(g, put(rbox(0.7, 0.8, 0.05, 0x2f4a66, { r: 0.2, m: 0.3 }), wx, hz * 0.32 + 0.6, 0.63)); add(g, put(rbox(0.8, 0.08, 0.1, beam), wx, hz * 0.32 + 0.18, 0.64)); }
+      add(g, put(rbox(0.9, 1.7, 0.06, 0x6b4426, { rad: 0.02 }), 0, 0.85, 0.63));
+    }
+    // hanging sign on the second house
+    const sg = new THREE.Group(); put(sg, 1.6, 2.6, -2.75); scene.add(sg);
+    add(sg, put(rbox(1.5, 0.06, 0.06, 0x2a2a2a, { m: 0.6 }), 0, 0.45, 0));
+    for (const x of [-0.5, 0.5]) add(sg, put(cyl(0.01, 0.01, 0.3, 0x2a2a2a), x, 0.3, 0));
+    const SL = (x) => TEX.label(x, "#2c3e63", "#f2d27a", 1024, 300, "bold 120px Georgia, serif");
+    const board = add(sg, put(rbox(1.7, 0.5, 0.06, 0x2c3e63, { rad: 0.03 }), 0, 0, 0));
+    const face = add(sg, put(plane(1.6, 0.45, mat(0xffffff, { map: SL("BAKERY"), r: 0.7 })), 0, 0, 0.035)); let txt = "BAKERY";
+    // bakery stall
+    const stall = new THREE.Group(); put(stall, -1.5, 0, -1.9); scene.add(stall);
+    add(stall, put(rbox(2.0, 0.08, 0.8, 0x8a5c3a), 0, 0.95, 0));
+    add(stall, put(rbox(2.0, 0.85, 0.05, 0x7a4f30), 0, 0.5, 0.38));
+    for (const x of [-0.95, 0.95]) add(stall, put(rbox(0.07, 2.2, 0.07, 0x6b4426), x, 1.1, 0.35));
+    const aw = canvasTex(256, 64, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? "#ffffff" : "#c8423a"; g.fillRect(i * w / 8, 0, w / 8, h); } });
+    add(stall, put(plane(2.2, 0.9, mat(0xffffff, { map: aw, side: THREE.DoubleSide })), 0, 2.15, 0.1, 0, -1.0));
+    for (let k = 0; k < 7; k++) { const b = mesh(new THREE.CapsuleGeometry(0.09, 0.22, 6, 12), mat(0xc98a45, { r: 0.8 })); put(b, -0.75 + k * 0.25, 1.08, (k % 2) * 0.2 - 0.1, 0.3 * k, 0, Math.PI / 2); stall.add(b); }
+    add(scene, put(plant(1.0), 4.0, 0, -2.8));
+    return {
+      update(s) {
+        if (s.label && s.label !== txt) { txt = s.label; face.material.map = SL(s.label); face.material.needsUpdate = true; }
+        stall.visible = s.stall ?? true;
+      },
+    };
+  },
+
   gasstation(scene) {
     scene.background = new THREE.Color(0x9aa7b4);
     const L = lights(scene, { sun: [4, 9, 6], target: [0, 0, 0], sunI: 2.2, hemi: 1.0, env: 0.6, box: 10 });

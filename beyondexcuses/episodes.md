@@ -150,3 +150,7 @@ YouTube: dieselben Themen-Tags am Ende der Beschreibung, `#beyondexcuses` zuerst
 4. **Kommentare (`/yt-comment`):** Wenn die Person Kommentare schickt: in Fragen / Korrekturen / Lob / Köder sortieren, Antworten unter 30 Wörtern, EINEN Kommentar zum Anpinnen empfehlen (die Frage, die die meisten haben). Fragen = Themen für nächste Folgen.
 5. **Retention (`/yt-retention`):** Exportierte Retention-CSV aus YouTube Studio (Video → Analytics → Engagement → Download) in `beyondexcuses/analytics/` legen und mit `python3 .claude/skills/yt-retention/retention.py <csv> --duration <s>` auswerten. Größtes Leck zuerst.
 6. **Konkurrenz (`/yt-viral`):** `python3 kanaele/youtube/viral_collect.py out.json "<suchbegriff>" …` und `python3 .claude/skills/yt-viral/swipe.py out.json --min 2.0`. Gewertet wird das Vielfache des eigenen Kanal-Medians, nicht die Rohaufrufe. Nur öffentliche Listen.
+
+Stand 14.12.: #53 = Part 50 "On My Way" (Still Home) vs Actually Leaves (`ep53_v2.py`, teilbar/Freunde, Split-Screen Schlafzimmer/Café, 'ON MY WAY' x1 → x4, Kaffee 1 → 4, Wendung: sie geht nach 75 Min., er findet nur den Zettel; Loop per Schnitt auf Freitag 19:00). Halde: Part 49 + 50.
+
+**Versprochen in Part 50:** „Part 51 next: the 'I'll start Monday' guy“ → nächste Folge = intern **#54**, **Part 51 – "I'll Start Monday" vs Starts Today** (Split-Screen, Kalender: er schiebt jeden Montag, sie fängt am Donnerstag an; nach 8 Wochen Vergleich).
