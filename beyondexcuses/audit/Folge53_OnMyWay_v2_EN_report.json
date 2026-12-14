@@ -1,0 +1,60 @@
+{
+ "video": "Folge53_OnMyWay_v2_EN",
+ "duration": 12.5,
+ "ui_overlap": {
+  "top tabs": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  },
+  "right buttons": {
+   "share_of_frames": 0.22,
+   "seconds": [
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    9.5,
+    10.75,
+    11.0,
+    11.25,
+    11.5,
+    11.75
+   ]
+  },
+  "bottom caption": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  }
+ },
+ "motion_per_second": [
+  8.83,
+  1.47,
+  5.39,
+  2.79,
+  3.88,
+  1.84,
+  3.62,
+  6.78,
+  5.97,
+  2.75,
+  0.99,
+  31.46
+ ],
+ "dead_seconds": [
+  10
+ ],
+ "first_second": {
+  "brightness": 114.95730590820312,
+  "contrast": 57.26145935058594,
+  "colourfulness": 48.06889247894287
+ },
+ "loop_difference": 16.4,
+ "font_sizes": [],
+ "audio": {
+  "first_half_s_db": -14.771455764770508,
+  "median_db": -14.37338638305664,
+  "silent_windows": 0,
+  "lufs": -14.2
+ }
+}
