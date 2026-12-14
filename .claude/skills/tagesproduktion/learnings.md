@@ -110,3 +110,12 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
 - **Warum:** Im ersten Kontaktbogen verdeckte das Umsatz-Diagramm Joes Gesicht, ein Chip lag auf Kays Mund, und Kay war in 2 Shots am Rand abgeschnitten.
 - **Messen:** #8: höchstens 1 Korrekturrunde am Kontaktbogen.
 - **Neues Set:** `parlor` (Tapete, Kohleofen, Ruß über `soot`, saubere Wischstreifen über `wipe` 0..3 mit Teigklumpen `blob`, Dose über `can`, Feuer über `fire`). `classroom` hat jetzt `dough` (Knetfiguren auf den Tischen), `store` hat `cans` + `color` (Dosen im Regal).
+
+## 14.12.2026 – 3D-Hintergrund-Cache und BE-Loop per Schnitt
+- **Was:**
+  - Nach jeder Änderung an einer Kamera oder einem Set `out/frames_epNN` löschen, bevor der Kontaktbogen neu gerendert wird. Der Hintergrund-Cache ist nach Frame-Nummer gespeichert und merkt Kamera-Änderungen nicht. Bei #8 zeigte der zweite Kontaktbogen deshalb 4 Shots noch mit der alten Kamera.
+  - Für eine Split-Screen-Folge mit Ortswechsel (er rennt ins Café) eignet sich als Loop der Schnitt auf „nächste Woche, gleiche Uhrzeit“ mit weißem Blitz, wie bei Part 47. Part 50 erreichte damit beim ersten Render Loop 5,3. Den Sprung bei LOOP0, den figure_qa meldet, ist gewollt.
+  - Wortindizes nach dem Voice-Lauf gegen `out/epNN_voice.json` prüfen (Regel vom 13.12.). Bei #8 lagen 6 von 13 daneben, die Prüfung hat sie vor dem Render gefunden.
+- **Warum:** Sonst sieht man im Kontaktbogen Korrekturen, die gar nicht greifen, und dreht unnötig an der Kamera.
+- **Messen:** #9: Kontaktbogen nach jeder Korrektur zeigt die neue Kamera (0 veraltete Shots).
+- **Neue Sets:** `coin` (große Münze mit `face` old/new, `ridges` 0..1 baut die 119 Rillen auf, `clip` 0..1 schabt den Rand flach, `shave` Späne, `pair` Dime + Penny, `spin`), `oldtown` (Fachwerkstraße 1690er, Bäckerstand über `stall`, Hängeschild über `label`).

@@ -50,10 +50,10 @@ def L(**kw): return lambda lt, d, t: dict(dict(t=t), **{k: (v(t) if callable(v) 
 
 # ------------------------------------------------------------------ layout
 C0 = (0.0, 1.15, 0.0)
-EDGE = (([0.0, 1.3, 2.4], [0.0, 1.15, 0.0], 40), ([0.0, 1.28, 2.0], [0.0, 1.15, 0.0], 40))
+EDGE = (([0.5, 1.45, 3.6], [0.2, 1.2, 0.0], 40), ([0.45, 1.4, 3.1], [0.2, 1.2, 0.0], 40))
 FULL = (([0.0, 1.2, 5.4], [0.0, 1.15, 0.0], 40), ([0.0, 1.2, 4.9], [0.0, 1.15, 0.0], 40))
 RIM = (([1.0, 1.3, 2.6], [0.75, 1.15, 0.0], 40), ([0.95, 1.28, 2.3], [0.75, 1.15, 0.0], 40))
-PAIR = (([0.0, 1.25, 10.0], [0.0, 1.05, 0.0], 40), ([0.0, 1.25, 9.2], [0.0, 1.05, 0.0], 40))
+PAIR = (([0.0, 1.2, 12.2], [0.0, 1.05, 0.0], 40), ([0.0, 1.2, 11.6], [0.0, 1.05, 0.0], 40))
 STREET = (([0.2, 1.9, 6.2], [0.0, 1.5, -2.5], 50), ([0.2, 1.85, 5.6], [0.0, 1.5, -2.5], 50))
 JACK_P = (-0.3, -0.9)
 BAKER_P = (-1.6, -1.1)
@@ -121,7 +121,7 @@ def d_silver(c, lt, d, t, cam):
 def d_shave(c, lt, d, t, cam):
     xc = 1.0 - CLIP3(t) * 0.24
     sx, sy, ppm = cam.project((xc, 1.15 + 0.35 - 0.7 * ((t * 1.4) % 1.0), 0.1))
-    knife(c, sx - 10, sy, ppm / 520, -0.35)
+    knife(c, sx - 10, sy, ppm / 240, -0.35)
     pop_text(c, "SHAVE...", 540, 600, lt, 96, YELLOW, 0.4, -0.05)
 
 
@@ -153,8 +153,8 @@ def d_trust(c, lt, d, t, cam):
 
 def d_mint(c, lt, d, t, cam):
     put(NEWTON, c, cam, *NEWT_P, t, expr="smile", arms=(20, 10, 40, 60), look=(-0.4, 0))
-    chip_in(c, "1696", 760, lt, 64)
-    if t > wt(8, W_NEWT) - 0.1: chip_in(c, "Isaac Newton · Royal Mint", 860, t - wt(8, W_NEWT) + 0.1, 46)
+    chip_in(c, "1696", 430, lt, 64)
+    if t > wt(8, W_NEWT) - 0.1: chip_in(c, "Isaac Newton · Royal Mint", 530, t - wt(8, W_NEWT) + 0.1, 46)
 
 
 def d_gravity(c, lt, d, t, cam):
@@ -192,7 +192,7 @@ def d_nosilver(c, lt, d, t, cam):
 
 def d_pair(c, lt, d, t, cam):
     x1, y1, p1 = cam.project((-1.05 + 0.85 * 0.9, 1.0, 0.1))
-    finger(c, x1 + 10, y1, p1 * 0.06)
+    finger(c, x1 + 10, y1, p1 * 0.11)
     if t > wt(14, W_DIME) - 0.1:
         u = back(clamp((t - wt(14, W_DIME) + 0.1) / 0.25))
         a0, b0, _ = cam.project((-1.05, 2.1, 0)); chip(c, "DIME: RIDGES", a0, b0 - 30, 44 * u, bg=(30, 30, 40))
@@ -203,9 +203,9 @@ def d_pair(c, lt, d, t, cam):
 
 
 def d_clipper(c, lt, d, t, cam):
-    j = put(JACK, c, cam, *KIT_J, t, expr="smug", arms=(30, 70, 60, 90), look=(0.3, 0.5))
+    j = put(JACK, c, cam, *KIT_J, t, expr="smug", arms=(30, 70, 30, 70), look=(0.3, 0.5))
     hx, hy = j["hand_l"]; c.drawCircle(hx, hy - 10, j["R"] * 0.2, P((200, 206, 214))); c.drawCircle(hx, hy - 10, j["R"] * 0.2, P(INK, stroke=3))
-    knife(c, j["hand_r"][0], j["hand_r"][1], j["s"] * 0.45, -2.6 + 0.3 * math.sin(t * 9))
+    knife(c, j["hand_r"][0], j["hand_r"][1], j["s"] * 0.45, math.pi - 0.25 + 0.12 * math.sin(t * 9))
 
 
 def d_bad(c, lt, d, t, cam):
@@ -219,18 +219,18 @@ def d_bad(c, lt, d, t, cam):
 
 
 # ------------------------------------------------------------------ shots
-W_CROOKS, W_SILVER, W_HAPP, W_RICH, W_CLIP, W_NEWT, W_GRAV, W_EDGES, W_SEE, W_HIMSELF, W_DIME, W_PENNY, W_SILV2 = 9, 9, 7, 8, 3, 13, 2, 9, 7, 6, 11, 14, 6
+W_CROOKS, W_SILVER, W_HAPP, W_RICH, W_CLIP, W_NEWT, W_GRAV, W_EDGES, W_SEE, W_HIMSELF, W_DIME, W_PENNY, W_SILV2 = 8, 9, 7, 7, 3, 10, 2, 8, 7, 6, 10, 13, 5
 CLIP3 = ramp(wt(3, 0), wt(4, 0) - 0.2)
 CLIP11 = ramp(wt(11, 2), wt(11, 6))
 SHOTS = [
-    S(0.0, "coin", EDGE, COIN(face="new", ridges=1, spin=ramp(0.0, wt(1, 0), 1.25, 0.95)), d_hook),
+    S(0.0, "coin", EDGE, COIN(face="new", ridges=1, spin=ramp(0.0, wt(1, 0), 1.2, 0.75)), d_hook),
     S(wt(1, 0) - 0.05, "coin", FULL, COIN(face="new", ridges=lambda t: clamp((t - wt(1, 0)) / 1.4), spin=0.25), d_count),
     S(wt(2, 0) - 0.05, "coin", FULL, COIN(spin=ramp(wt(2, 0), wt(3, 0), -0.3, 0.2)), d_silver),
     S(wt(3, 0) - 0.05, "coin", RIM, COIN(clip=CLIP3, shave=1, spin=0.0), d_shave),
     S(wt(4, 0) - 0.05, "oldtown", STREET, L(label="BAKERY", stall=True), d_spend),
     S(wt(5, 0) - 0.05, "oldtown", close(*JACK_P, dist=2.8, side=0.3), L(label="BAKERY", stall=True), d_rich),
     S(wt(6, 0) - 0.05, "coin", FULL, COIN(clip=1, spin=ramp(wt(6, 0), wt(7, 0), -0.5, 0.5)), d_clipping),
-    S(wt(7, 0) - 0.05, "oldtown", close(-0.95, -1.0, dist=3.6, side=-0.2), L(label="BAKERY", stall=True), d_trust),
+    S(wt(7, 0) - 0.05, "oldtown", close(-0.95, -1.0, dist=4.8, side=-0.2), L(label="BAKERY", stall=True), d_trust),
     S(wt(8, 0) - 0.05, "oldtown", (([1.3, 1.8, 4.8], [1.2, 1.7, -2.6], 48), ([1.3, 1.75, 4.3], [1.2, 1.7, -2.6], 48)), L(label="ROYAL MINT", stall=False), d_mint),
     S(wt(9, 0) - 0.05, "oldtown", close(*NEWT_P, dist=2.8, side=-0.3), L(label="ROYAL MINT", stall=False), d_gravity),
     S(wt(10, 0) - 0.05, "coin", FULL, COIN(ridges=ramp(wt(10, 0), wt(11, 0) - 0.3), spin=0.15), d_edges),
