@@ -119,3 +119,13 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
 - **Warum:** Sonst sieht man im Kontaktbogen Korrekturen, die gar nicht greifen, und dreht unnötig an der Kamera.
 - **Messen:** #9: Kontaktbogen nach jeder Korrektur zeigt die neue Kamera (0 veraltete Shots).
 - **Neue Sets:** `coin` (große Münze mit `face` old/new, `ridges` 0..1 baut die 119 Rillen auf, `clip` 0..1 schabt den Rand flach, `shave` Späne, `pair` Dime + Penny, `spin`), `oldtown` (Fachwerkstraße 1690er, Bäckerstand über `stall`, Hängeschild über `label`).
+
+## 15.12.2026 – Figurenproportionen und weiche Posenwechsel
+- **Was:**
+  - Die WTW-Figuren haben riesige Köpfe: die Arme (2 × 66 px·s) reichen nicht über den Kopf (Kopf-Oberkante 238 px·s über der Schulter). Wer sich an etwas „über dem Kopf“ festhalten soll, hält bei #9 eine 2D-Stange auf Brusthöhe. Die Stange wird zwischen den Händen aus `put()`-Joints gezogen, die Hände werden danach noch einmal darüber gemalt. Mit Armen bei 150–165° verdecken die Hände sonst das Gesicht.
+  - Info-Chips nie auf Gesichts- oder Kinnhöhe. Wenn Kalender oder Untertitel die Zahl schon zeigen (1942), den Chip ganz weglassen.
+  - BE Part 51: figure_qa-Sprünge an Posen-Übergängen (Atem-Pose, Rede-Pose, Hampelmann-Start) per `mix()`/Lerp über 0,3–0,5 s glätten, statt hart umzuschalten. Danach blieben nur die gewollten Sprünge am Loop-Schnitt.
+  - Wortindizes gegen die Voice-Ausgabe geprüft: bei #9 lagen 5 von 16 daneben (sights, everything, jet, drop, stage), alle vor dem Render gefunden.
+- **Warum:** Im ersten Kontaktbogen von #9 verdeckten beim TV-Stunt die Arme des Moderators sein Gesicht, die zwei Figuren überlappten sich, und der Hook-Text lag über dem 1942-Chip.
+- **Messen:** #10: keine Hand und kein Chip über einem Gesicht im ersten Kontaktbogen.
+- **Neue Set-Teile:** `gluelab` mit Refraktometer (`refr`, `prism` = Klappwinkel, 0 = zugeklebt) und `year`, `lab` mit `year`, `tvstudio` (Vorhang, ON-AIR-Schild, Spots, Studiokamera, Stange am Seil über `lift`/`drop`).

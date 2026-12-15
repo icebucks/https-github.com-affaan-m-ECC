@@ -699,7 +699,7 @@ const SETS = {
     add(scene, put(mesh(new THREE.BoxGeometry(16, 4.6, 0.2), wm), 0, 2.3, -3.4));
     add(scene, put(mesh(new THREE.BoxGeometry(0.2, 4.6, 12), wm), -4.4, 2.3, 1.0));
     const warn = plane(0.9, 0.45, mat(0xffffff, { map: TEX.label("DANGER  HIGH VOLTAGE", "#f0c03a", "#222222", 1024, 512, "bold 92px Arial"), r: 0.7 })); put(warn, 1.9, 2.3, -3.29); scene.add(warn);
-    const cal = plane(0.55, 0.69, mat(0xffffff, { map: TEX.calendar("1945"), r: 0.8 })); put(cal, -1.7, 2.1, -3.29); scene.add(cal);
+    const cal = plane(0.55, 0.69, mat(0xffffff, { map: TEX.calendar("1945"), r: 0.8 })); put(cal, -1.7, 2.1, -3.29); scene.add(cal); let calY = "1945";
     // bench
     const top = rbox(4.2, 0.1, 0.9, 0xffffff, { material: mat(0xffffff, { map: TEX.planks("#8d6440", [2, 1]) }), rad: 0.02 }); put(top, 0, 0.92, -2.55); scene.add(top);
     for (const x of [-2.0, 2.0]) for (const z of [-2.9, -2.2]) add(scene, put(rbox(0.08, 0.9, 0.08, 0x4b4f55, { m: 0.5 }), x, 0.45, z));
@@ -742,6 +742,7 @@ const SETS = {
     return {
       update(s) {
         const t = s.t ?? 0, on = s.on ?? 0;
+        if (s.year && s.year !== calY) { calY = s.year; cal.material.map = TEX.calendar(s.year); cal.material.needsUpdate = true; }
         glow.material.opacity = on * (0.45 + 0.25 * Math.sin(t * 20)); lampL.intensity = on * 5;
         const p = s.pop ?? 0; pop.visible = p > 0;
         if (p > 0) {
@@ -904,7 +905,18 @@ const SETS = {
     const wm = mat(0xffffff, { map: TEX.blocks("#a9cfc6", [4, 2]), r: 0.9 });
     add(scene, put(mesh(new THREE.BoxGeometry(16, 4.6, 0.2), wm), 0, 2.3, -3.4));
     add(scene, put(mesh(new THREE.BoxGeometry(0.2, 4.6, 12), wm), -4.4, 2.3, 1.0));
-    const cal = plane(0.55, 0.69, mat(0xffffff, { map: TEX.calendar("1968"), r: 0.8 })); put(cal, -1.6, 2.1, -3.29); scene.add(cal);
+    const cal = plane(0.55, 0.69, mat(0xffffff, { map: TEX.calendar("1968"), r: 0.8 })); put(cal, -1.6, 2.1, -3.29); scene.add(cal); let calY = "1968";
+    // refractometer (state.refr): base, column, eyepiece, two glass prisms; state.prism = open angle (0 = glued shut)
+    const rf = new THREE.Group(); put(rf, 1.55, 0.97, -2.45, -0.35); scene.add(rf);
+    add(rf, put(rbox(0.5, 0.1, 0.34, 0x3a3f48, { m: 0.5, r: 0.4 }), 0, 0.05, 0));
+    add(rf, put(rbox(0.08, 0.42, 0.08, 0x4b5260, { m: 0.6 }), -0.14, 0.31, -0.08));
+    const tube = cyl(0.035, 0.035, 0.34, 0x22262c, { m: 0.6 }); put(tube, -0.02, 0.5, -0.08, 0, 0, -1.0); rf.add(tube);
+    add(rf, put(cyl(0.045, 0.045, 0.05, 0x111316), 0.13, 0.6, -0.08, 0, 0, -1.0));
+    const glassP = mat(0xbfe6ff, { r: 0.05, m: 0.1, t: true, o: 0.75 });
+    add(rf, put(rbox(0.22, 0.05, 0.16, 0, { material: glassP, rad: 0.008 }), 0.08, 0.13, 0.05));
+    const hinge = new THREE.Group(); put(hinge, -0.03, 0.155, 0.05); rf.add(hinge);
+    add(hinge, put(rbox(0.22, 0.05, 0.16, 0, { material: glassP, rad: 0.008 }), 0.11, 0.025, 0));
+    add(hinge, put(rbox(0.24, 0.02, 0.18, 0x3a3f48, { m: 0.5 }), 0.11, 0.06, 0));
     // shelf with bottles
     add(scene, put(rbox(2.6, 0.05, 0.3, 0x8d6440), 1.1, 2.0, -3.15));
     const R = rng(41);
@@ -935,7 +947,7 @@ const SETS = {
     const stack = new THREE.Group(); put(stack, 1.0, 0.97, -2.4, 0.2); scene.add(stack);
     for (let k = 0; k < 14; k++) add(stack, put(rbox(0.36, 0.012, 0.28, [0xfff07a, 0xffe45c][k % 2], { r: 0.8 }), (R() - 0.5) * 0.03, 0.006 + k * 0.013, (R() - 0.5) * 0.03, (R() - 0.5) * 0.2));
     add(scene, put(plant(1.2), 3.4, 0, -2.6));
-    return { update(s) { const p = s.peel ?? 0; strip.rotation.set(-0.12 - p * 1.1, 0, p * 0.7); strip.position.set(-p * 0.06, 0.42 - Math.max(0, p - 0.45) * 0.5, 0.03 + p * 0.06); stack.visible = !!s.stack; } };
+    return { update(s) { if (s.year && s.year !== calY) { calY = s.year; cal.material.map = TEX.calendar(s.year); cal.material.needsUpdate = true; } rf.visible = !!s.refr; hinge.rotation.set(0, 0, s.prism ?? 0.5); const p = s.peel ?? 0; strip.rotation.set(-0.12 - p * 1.1, 0, p * 0.7); strip.position.set(-p * 0.06, 0.42 - Math.max(0, p - 0.45) * 0.5, 0.03 + p * 0.06); stack.visible = !!s.stack; } };
   },
 
   church(scene) {
@@ -1211,6 +1223,41 @@ const SETS = {
       update(s) {
         if (s.label && s.label !== txt) { txt = s.label; face.material.map = SL(s.label); face.material.needsUpdate = true; }
         stall.visible = s.stall ?? true;
+      },
+    };
+  },
+
+  tvstudio(scene) {
+    // 1950s live TV stage: curtain, spotlights, ON AIR sign, studio camera, metal bar on a cable (state.lift 0..1 raises it).
+    scene.background = new THREE.Color(0x14141c);
+    lights(scene, { sun: [-2, 7, 5], target: [0, 1, -1], sunI: 2.2, hemi: 0.6, env: 0.5, box: 6 });
+    const fl = plane(16, 14, mat(0xffffff, { map: TEX.planks("#4a3a32", [5, 5]), r: 0.5 })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    const cur = canvasTex(512, 256, (g, w, h) => { for (let i = 0; i < 32; i++) { const gr = g.createLinearGradient(i * 16, 0, i * 16 + 16, 0); gr.addColorStop(0, "#5e0f17"); gr.addColorStop(0.5, "#b3242f"); gr.addColorStop(1, "#5e0f17"); g.fillStyle = gr; g.fillRect(i * 16, 0, 16, h); } }, [3, 1]);
+    add(scene, put(plane(16, 6, mat(0xffffff, { map: cur, r: 0.9 })), 0, 3, -3.4));
+    add(scene, put(rbox(6, 0.3, 3, 0x2a2a34, { rad: 0.04 }), 0, 0.15, -1.6));
+    const sign = new THREE.Group(); put(sign, 0, 3.6, -3.3); scene.add(sign);
+    add(sign, rbox(1.8, 0.5, 0.1, 0x1a1a1a, { rad: 0.05 }));
+    add(sign, put(plane(1.6, 0.38, mat(0xffffff, { map: TEX.label("ON AIR", "#d32f2f", "#ffffff", 1024, 256, "bold 150px Arial"), e: 0xff5555, ei: 0.5 })), 0, 0, 0.06));
+    for (const x of [-2.6, 2.6]) {
+      add(scene, put(cyl(0.04, 0.04, 4, 0x222222, { m: 0.6 }), x, 2, -2.9));
+      const sp = mesh(new THREE.ConeGeometry(0.9, 3.4, 32, 1, true), basic(0xfff3c4, { t: true, o: 0.09, side: THREE.DoubleSide }), false); put(sp, x * 0.6, 2.6, -1.4, 0, 0, x > 0 ? -0.35 : 0.35); scene.add(sp);
+      const L = new THREE.SpotLight(0xfff0d0, 30, 12, 0.5, 0.5, 1.2); L.position.set(x, 4.5, 1.5); L.target.position.set(0, 0.5, -1.6); scene.add(L, L.target);
+    }
+    // studio camera
+    const cam = new THREE.Group(); put(cam, -2.8, 0, 0.4, 0.5); scene.add(cam);
+    for (let k = 0; k < 3; k++) add(cam, put(cyl(0.02, 0.02, 1.3, 0x333333, { m: 0.6 }), Math.cos(k * 2.1) * 0.25, 0.6, Math.sin(k * 2.1) * 0.25, 0, Math.sin(k * 2.1) * 0.2, -Math.cos(k * 2.1) * 0.2));
+    add(cam, put(rbox(0.45, 0.4, 0.7, 0x55595f, { m: 0.5, rad: 0.04 }), 0, 1.35, 0));
+    add(cam, put(cyl(0.09, 0.09, 0.25, 0x111111, { m: 0.6 }), 0, 1.35, 0.45, 0, Math.PI / 2));
+    // hoist: cable + metal bar
+    const bar = new THREE.Group(); scene.add(bar);
+    add(bar, put(cyl(0.035, 0.035, 1.6, 0xc9ced6, { m: 0.9, r: 0.25 }), 0, 0, 0, 0, 0, Math.PI / 2));
+    const cable = cyl(0.012, 0.012, 1, 0x888888, { m: 0.6 }); scene.add(cable);
+    const drop = sph(0.03, 0xeef8ff, { r: 0.05, t: true, o: 0.8 }); scene.add(drop);
+    return {
+      update(s) {
+        const y = 2.05 + (s.lift ?? 0) * 0.9;
+        put(bar, 0, y, -1.2); const top = 5.5; cable.scale.set(1, top - y, 1); put(cable, 0, (top + y) / 2, -1.2);
+        drop.visible = !!s.drop; put(drop, 0, y + 0.04, -1.16);
       },
     };
   },
