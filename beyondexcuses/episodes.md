@@ -154,3 +154,7 @@ YouTube: dieselben Themen-Tags am Ende der Beschreibung, `#beyondexcuses` zuerst
 Stand 14.12.: #53 = Part 50 "On My Way" (Still Home) vs Actually Leaves (`ep53_v2.py`, teilbar/Freunde, Split-Screen Schlafzimmer/Café, 'ON MY WAY' x1 → x4, Kaffee 1 → 4, Wendung: sie geht nach 75 Min., er findet nur den Zettel; Loop per Schnitt auf Freitag 19:00). Halde: Part 49 + 50.
 
 **Versprochen in Part 50:** „Part 51 next: the 'I'll start Monday' guy“ → nächste Folge = intern **#54**, **Part 51 – "I'll Start Monday" vs Starts Today** (Split-Screen, Kalender: er schiebt jeden Montag, sie fängt am Donnerstag an; nach 8 Wochen Vergleich).
+
+Stand 15.12.: #54 = Part 51 "I'll Start Monday" vs Starts Today (`ep54_v2.py`, Split-Screen Wohnzimmer mit Kalender / ihr Zimmer, Zettel START MONDAY wandert jede Woche, MONDAYS SKIPPED 0 → 8 vs DAYS IN A ROW 1 → 56, Hampelmänner; Wendung: er schafft einen, reißt den Zettel ab → TODAY; Loop per Schnitt auf Donnerstag Woche 1). Halde: Part 50 + 51.
+
+**Versprochen in Part 51:** „Part 52 next: the 'I'll just check my phone' guy“ → nächste Folge = intern **#55**, **Part 52 – "Just Checking My Phone" vs Phone Away** (Split-Screen, gleiche Aufgabe/Lernen: er schaut „kurz“ aufs Handy → 2 Stunden weg, sie legt es in die Schublade).
