@@ -281,7 +281,7 @@ def d_camp(c, lt, d, t, cam):
 
 
 def d_war(c, lt, d, t, cam):
-    if t > wt(17, 3) - 0.1: chip_in(c, "WORLD WAR II", 430, t - wt(17, 3) + 0.1, 56)
+    if t > wt(17, 3) - 0.1: chip_in(c, "WORLD WAR II", 600, t - wt(17, 3) + 0.1, 56)
     if t > wt(17, 6) - 0.1: doc(c, 540, 860, 560, 330, "SAVE METAL", ["for the war effort", "no extra rivets"], t - wt(17, 6) + 0.1, 3)
 
 
@@ -380,6 +380,8 @@ def soundtrack(path):
     sfx(wt(14, 4), "data-decrease-short", -10)
     sfx(wt(16, 10), "cinematic-slam-big", -18)
     sfx(wt(17, 6), "cinematic-slam-big", -18)
+    pk = np.abs(mix).max(); mix = mix / max(pk, 1e-6) * 0.95
+    sf.write(path, mix.astype(np.float32), SR)
 
 
 if __name__ == "__main__":
