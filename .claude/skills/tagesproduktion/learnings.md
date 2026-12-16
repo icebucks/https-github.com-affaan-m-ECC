@@ -129,3 +129,17 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
 - **Warum:** Im ersten Kontaktbogen von #9 verdeckten beim TV-Stunt die Arme des Moderators sein Gesicht, die zwei Figuren überlappten sich, und der Hook-Text lag über dem 1942-Chip.
 - **Messen:** #10: keine Hand und kein Chip über einem Gesicht im ersten Kontaktbogen.
 - **Neue Set-Teile:** `gluelab` mit Refraktometer (`refr`, `prism` = Klappwinkel, 0 = zugeklebt) und `year`, `lab` mit `year`, `tvstudio` (Vorhang, ON-AIR-Schild, Spots, Studiokamera, Stange am Seil über `lift`/`drop`).
+
+## 16.12.2026 – Fakten-Check vor dem Skript und Themen-Dubletten
+- **Was:**
+  - WTW #10: Vor dem Skript 3 Suchen zu den Kernzahlen. Die „68-Dollar-Patentgebühr“ und die Lagerfeuer-Geschichte sind nicht sicher belegt.
+    - Die Gebühr ist rausgeflogen.
+    - Das Lagerfeuer steht als „Legend says“ im Video, mit Chip „LEGEND“. Der belegte Grund (Metall sparen im Zweiten Weltkrieg) ist der Twist am Ende, das ist sogar die bessere Pointe.
+  - BE Part 52: Das versprochene Thema („just check my phone“, Lernen) wäre fast eine Kopie von Part 20 (Bibliothek, PAGE 1 vs PAGE 212) geworden. Vor jeder neuen Folge `episodes.md` nach Ort und Zähler durchsuchen. Bei Ähnlichkeit gleiches Versprechen, aber anderer Ort und anderer Zähler (hier Homeoffice, TASKS 0/5 vs 5/5, freier Abend).
+  - `L(**kw)`-Wrapper mit Standardwerten als `L(**dict(defaults, **kw))` schreiben. Sonst führt ein überschriebener Wert (`old=1`) zu „multiple values for keyword argument“.
+- **Warum:** Zwei Folgen mit gleichem Bild ermüden Stammzuschauer. Eine falsche Zahl in einem Fakten-Kanal kostet Glaubwürdigkeit in den Kommentaren.
+- **Messen:** Ab #11 steht in jedem Paket unter „Hinweise“, welche verbreitete Behauptung bewusst weggelassen wurde.
+- **Neue Sets:**
+  - `jeans`: Jeans an Holzwand, Kupfernieten mit `rivets` 0..1 (erscheinen nacheinander), `crotch` (Schrittniete), `rip` (eingerissene Taschenecke), `old` (dunkleres Indigo).
+  - `tailor`: Schneiderwerkstatt der 1870er mit Stoffballen, Theke, Nietenkiste über `box`, Pferdedecke mit Nietenriemen über `blanket`, Schild über `label`.
+  - `campfire`: Nacht, Sterne, Tannen, Zelt, flackerndes Feuer über `t`/`fire`.

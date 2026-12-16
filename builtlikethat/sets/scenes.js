@@ -1262,6 +1262,174 @@ const SETS = {
     };
   },
 
+  jeans(scene) {
+    // close-up of a pair of jeans hanging on a plank wall: copper rivets at the pocket corners (state.rivets 0..1),
+    // crotch rivet at the base of the fly (state.crotch 0..1), torn pocket corner (state.rip 0/1), worn 1870s look (state.old).
+    scene.background = new THREE.Color(0xd9c7a8);
+    lights(scene, { sun: [-2.5, 5, 6], target: [0, 1.6, -1], sunI: 2.3, hemi: 1.0, env: 0.7, box: 5 });
+    add(scene, put(plane(14, 8, mat(0xffffff, { map: TEX.planks("#a7794f", [3, 4]), r: 0.85 })), 0, 2.5, -1.25));
+    const fl = plane(14, 10, mat(0xffffff, { map: TEX.planks("#8b5e3c", [4, 4]) })); put(fl, 0, 0, 1, 0, -Math.PI / 2); scene.add(fl);
+    const W = 2.4, H = 3.4, Y0 = 3.3;            // panel top edge at Y0 (waistband), centre x = 0, z = -1.1
+    const U = (u, v) => [(u - 0.5) * W, Y0 - v * H];
+    const RIV = [[0.315, 0.1], [0.045, 0.33], [0.685, 0.1], [0.955, 0.33], [0.705, 0.115], [0.84, 0.115]];
+    const CROTCH = [0.5, 0.415];
+    const jeansTex = (rip, old) => canvasTex(1024, 1452, (g, w, h) => {
+      const base = old ? "#2f4a78" : "#34558c", dark = old ? "#243a60" : "#27426f", st = "#e0a03a";
+      // silhouette: waist + two legs
+      g.fillStyle = base; g.beginPath();
+      g.moveTo(0, 0); g.lineTo(w, 0); g.lineTo(w * 1.0, h * 0.5); g.lineTo(w * 0.98, h); g.lineTo(w * 0.54, h); g.lineTo(w * 0.5, h * 0.44);
+      g.lineTo(w * 0.46, h); g.lineTo(w * 0.02, h); g.lineTo(0, h * 0.5); g.closePath(); g.fill();
+      // twill lines
+      g.save(); g.clip(); g.strokeStyle = "rgba(255,255,255,0.06)"; g.lineWidth = 2;
+      for (let i = -h; i < w; i += 9) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h * 0.6, h); g.stroke(); }
+      noise(g, w, h, 26000, 0.08, 3); noise(g, w, h, 9000, 0.07, 4, false);
+      if (old) { const r = rng(8); for (let i = 0; i < 40; i++) { g.fillStyle = "rgba(200,215,235,0.10)"; g.beginPath(); g.ellipse(r() * w, h * 0.5 + r() * h * 0.5, 30 + r() * 60, 10 + r() * 20, 0, 0, 7); g.fill(); } }
+      g.restore();
+      const stitch = (pts, col = st, lw = 5) => { g.save(); g.setLineDash([16, 9]); g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); pts.forEach(([u, v], i) => i ? g.lineTo(u * w, v * h) : g.moveTo(u * w, v * h)); g.stroke(); g.restore(); };
+      // waistband
+      g.fillStyle = dark; g.fillRect(0, 0, w, h * 0.07); stitch([[0, 0.012], [1, 0.012]]); stitch([[0, 0.062], [1, 0.062]]);
+      for (const u of [0.12, 0.36, 0.64, 0.88]) { g.fillStyle = dark; g.fillRect(u * w - 22, -4, 44, h * 0.095); stitch([[u - 0.016, 0.01], [u - 0.016, 0.085]], st, 3); stitch([[u + 0.016, 0.01], [u + 0.016, 0.085]], st, 3); }
+      // button
+      g.fillStyle = "#b8bcc4"; g.beginPath(); g.arc(w * 0.5, h * 0.035, 30, 0, 7); g.fill(); g.strokeStyle = "#6c717a"; g.lineWidth = 5; g.stroke();
+      // fly (J-stitch)
+      g.strokeStyle = "rgba(0,0,0,0.35)"; g.lineWidth = 4; g.beginPath(); g.moveTo(w * 0.5, h * 0.07); g.lineTo(w * 0.5, h * 0.4); g.stroke();
+      stitch([[0.56, 0.075], [0.56, 0.36], [0.545, 0.395], [0.505, 0.41]]);
+      // front pockets (opening curve) + coin pocket
+      for (const sd of [-1, 1]) {
+        const P = (u, v) => [0.5 + sd * (u - 0.5), v];
+        const curve = []; for (let i = 0; i <= 20; i++) { const k = i / 20; curve.push(P(0.69 + 0.265 * Math.pow(k, 1.6), 0.075 + 0.255 * Math.sin(k * Math.PI / 2))); }
+        g.fillStyle = "rgba(0,0,0,0.28)"; g.beginPath(); curve.forEach(([u, v], i) => i ? g.lineTo(u * w, v * h) : g.moveTo(u * w, v * h)); g.lineTo(P(1, 0.075)[0] * w, h * 0.075); g.closePath(); g.fill();
+        g.strokeStyle = "rgba(0,0,0,0.45)"; g.lineWidth = 5; g.beginPath(); curve.forEach(([u, v], i) => i ? g.lineTo(u * w, v * h) : g.moveTo(u * w, v * h)); g.stroke();
+        stitch(curve.map(([u, v]) => [u + sd * -0.012, v + 0.012]));
+      }
+      g.fillStyle = base; g.fillRect(w * 0.7, h * 0.115, w * 0.14, h * 0.105);
+      stitch([[0.7, 0.115], [0.7, 0.22], [0.84, 0.22], [0.84, 0.115]], st, 4); stitch([[0.7, 0.125], [0.84, 0.125]], st, 4);
+      // side seams + inseams
+      stitch([[0.008, 0.33], [0.02, 1]], st, 4); stitch([[0.992, 0.33], [0.98, 1]], st, 4);
+      if (rip) {
+        // torn pocket corner on the left: dark gap + frayed threads
+        g.fillStyle = "#121722"; g.beginPath(); g.moveTo(w * 0.03, h * 0.3); g.quadraticCurveTo(w * 0.1, h * 0.36, w * 0.06, h * 0.43); g.quadraticCurveTo(w * 0.02, h * 0.38, w * 0.03, h * 0.3); g.fill();
+        g.strokeStyle = "#dfe6f2"; g.lineWidth = 3; const r = rng(4);
+        for (let i = 0; i < 18; i++) { const v = 0.31 + r() * 0.11, u = 0.03 + r() * 0.05; g.beginPath(); g.moveTo(u * w, v * h); g.lineTo((u + (r() - 0.5) * 0.04) * w, (v + r() * 0.02) * h); g.stroke(); }
+      }
+    }, [1, 1]);
+    const alpha = canvasTex(256, 363, (g, w, h) => { g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.beginPath();
+      g.moveTo(0, 0); g.lineTo(w, 0); g.lineTo(w, h * 0.5); g.lineTo(w * 0.98, h); g.lineTo(w * 0.54, h); g.lineTo(w * 0.5, h * 0.44); g.lineTo(w * 0.46, h); g.lineTo(w * 0.02, h); g.lineTo(0, h * 0.5); g.closePath(); g.fill(); }, [1, 1], false);
+    const TX = {}; const tex = (rip, old) => (TX[`${rip}${old}`] ??= jeansTex(rip, old));
+    const panelM = mat(0xffffff, { map: tex(0, 0), r: 0.95, t: true, amap: alpha });
+    const panel = plane(W, H, panelM, true); put(panel, 0, Y0 - H / 2, -1.1); scene.add(panel);
+    // hanger hooks
+    for (const x of [-0.9, 0.9]) add(scene, put(cyl(0.03, 0.03, 0.25, 0x3a3a3a, { m: 0.7 }), x, Y0 + 0.05, -1.15, 0, Math.PI / 2));
+    // rivets
+    const rivM = mat(0xc77a45, { m: 0.85, r: 0.28 });
+    const mk = ([u, v]) => { const g = new THREE.Group(); const [x, y] = U(u, v); put(g, x, y, -1.08); scene.add(g);
+      const d = sph(0.045, 0, { material: rivM, seg: 24, seg2: 12 }); d.scale.set(1, 1, 0.45); g.add(d);
+      add(g, put(cyl(0.055, 0.055, 0.008, 0, { material: rivM }), 0, 0, -0.005, 0, Math.PI / 2)); return g; };
+    const rivs = RIV.map(mk), crotch = mk(CROTCH);
+    let cur = "00";
+    return {
+      update(s) {
+        const k = `${s.rip ? 1 : 0}${s.old ? 1 : 0}`; if (k !== cur) { cur = k; panelM.map = tex(s.rip ? 1 : 0, s.old ? 1 : 0); panelM.needsUpdate = true; }
+        const rv = s.rivets ?? 1;
+        rivs.forEach((g, i) => { const f = Math.max(0, Math.min(1, rv * RIV.length - i)); g.visible = f > 0.01; g.scale.setScalar(Math.max(0.01, f)); });
+        const c = s.crotch ?? 0; crotch.visible = c > 0.01; crotch.scale.setScalar(Math.max(0.01, c));
+      },
+    };
+  },
+
+  tailor(scene) {
+    // 1870s tailor shop in Reno: plank walls, shelves with fabric bolts, counter with a box of copper rivets (state.box),
+    // horse blanket with riveted straps on a sawhorse (state.blanket), shop sign (state.label), pants on the counter (state.pants).
+    scene.background = new THREE.Color(0xe8d9bd);
+    lights(scene, { sun: [-3, 6, 5], target: [0, 0.8, -2], sunI: 2.2, hemi: 1.0, env: 0.6, box: 8 });
+    const fl = plane(16, 14, mat(0xffffff, { map: TEX.planks("#8f6340", [4, 4]) })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    add(scene, put(mesh(new THREE.BoxGeometry(14, 4.6, 0.2), mat(0xffffff, { map: TEX.planks("#b58a5e", [5, 2]), r: 0.85 })), 0, 2.3, -3.3));
+    add(scene, put(rbox(14, 0.14, 0.06, 0x5e3d24, { rad: 0.01 }), 0, 0.07, -3.17));
+    // window
+    add(scene, put(rbox(1.5, 1.3, 0.08, 0x5e3d24, { rad: 0.02 }), -2.6, 2.2, -3.18));
+    add(scene, put(plane(1.34, 1.14, basic(0xcfe6f5)), -2.6, 2.2, -3.13));
+    add(scene, put(rbox(0.05, 1.2, 0.04, 0x5e3d24), -2.6, 2.2, -3.11)); add(scene, put(rbox(1.36, 0.05, 0.04, 0x5e3d24), -2.6, 2.2, -3.11));
+    // shelves with fabric bolts
+    const COLS = [0x2f4a78, 0x8a6a45, 0xd8cdb4, 0x3d5c3a, 0x6b2e2e, 0x34558c, 0xc9b48a];
+    for (let r = 0; r < 3; r++) {
+      add(scene, put(rbox(2.6, 0.06, 0.5, 0x6b4426), 0.6, 1.0 + r * 0.7, -3.0));
+      for (let i = 0; i < 6; i++) add(scene, put(rbox(0.36, 0.42, 0.44, COLS[(i + r * 2) % COLS.length], { rad: 0.06, r: 0.95 }), -0.5 + i * 0.43, 1.24 + r * 0.7, -2.98));
+    }
+    // sign
+    const SL = (x) => TEX.label(x, "#3b2a1a", "#f2d27a", 1024, 260, "bold 110px Georgia, serif");
+    const face = add(scene, put(plane(2.0, 0.5, mat(0xffffff, { map: SL("J. DAVIS · TAILOR"), r: 0.7 })), 0.6, 3.35, -3.18)); let txt = "J. DAVIS · TAILOR";
+    // counter
+    const ct = new THREE.Group(); put(ct, -0.2, 0, -1.9); scene.add(ct);
+    add(ct, put(rbox(2.6, 0.08, 0.9, 0x7a4f30), 0, 1.0, 0)); add(ct, put(rbox(2.5, 0.95, 0.8, 0x6b4426, { rad: 0.02 }), 0, 0.5, 0));
+    const pants = new THREE.Group(); put(pants, 0.35, 1.05, 0.05); ct.add(pants);
+    add(pants, put(rbox(0.7, 0.04, 0.55, 0x2f4a78, { r: 0.95 }), 0, 0, 0)); add(pants, put(rbox(0.3, 0.04, 0.5, 0x2f4a78, { r: 0.95 }), -0.15, 0.03, 0.02, 0.2));
+    add(ct, put(cyl(0.03, 0.03, 0.06, 0xd6d0c4), 0.95, 1.08, 0.1)); add(ct, put(cyl(0.035, 0.035, 0.07, 0xc8423a), 1.05, 1.08, -0.05));
+    // scissors
+    add(ct, put(rbox(0.32, 0.015, 0.04, 0x9aa0a8, { m: 0.8 }), -0.6, 1.05, 0.15, 0.4)); add(ct, put(rbox(0.32, 0.015, 0.04, 0x9aa0a8, { m: 0.8 }), -0.6, 1.055, 0.15, -0.3));
+    // rivet box
+    const box = new THREE.Group(); put(box, -0.95, 1.04, -0.05); ct.add(box);
+    add(box, put(rbox(0.36, 0.1, 0.26, 0x6e4a2e, { rad: 0.015 }), 0, 0.05, 0));
+    const rivM = mat(0xc77a45, { m: 0.85, r: 0.28 }); const R = rng(12);
+    for (let i = 0; i < 26; i++) { const d = sph(0.022, 0, { material: rivM, seg: 12, seg2: 8 }); d.scale.set(1, 0.5, 1); put(d, (R() - 0.5) * 0.3, 0.1 + R() * 0.02, (R() - 0.5) * 0.2); box.add(d); }
+    // horse blanket on a sawhorse
+    const bl = new THREE.Group(); put(bl, 2.3, 0, -2.2, -0.3); scene.add(bl);
+    add(bl, put(rbox(1.3, 0.1, 0.12, 0x6b4426), 0, 0.85, 0));
+    for (const x of [-0.55, 0.55]) for (const z of [-1, 1]) add(bl, put(rbox(0.07, 0.95, 0.07, 0x6b4426), x, 0.42, z * 0.18, 0, z * 0.25));
+    const plaid = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#9c2f2b"; g.fillRect(0, 0, w, h); g.fillStyle = "rgba(30,20,20,0.35)";
+      for (let i = 0; i < 4; i++) { g.fillRect(i * 64 + 20, 0, 18, h); g.fillRect(0, i * 64 + 20, w, 18); } g.fillStyle = "rgba(240,210,120,0.5)"; for (let i = 0; i < 4; i++) { g.fillRect(i * 64 + 50, 0, 4, h); g.fillRect(0, i * 64 + 50, w, 4); } }, [2, 2]);
+    add(bl, put(rbox(1.25, 0.04, 0.9, 0, { material: mat(0xffffff, { map: plaid, r: 0.95 }) }), 0, 0.92, 0));
+    for (const sd of [-1, 1]) {
+      add(bl, put(rbox(1.15, 0.5, 0.03, 0, { material: mat(0xffffff, { map: plaid, r: 0.95 }) }), 0, 0.68, sd * 0.45));
+      for (const x of [-0.35, 0.35]) {
+        add(bl, put(rbox(0.09, 0.42, 0.02, 0x4a2e1a, { r: 0.6 }), x, 0.62, sd * 0.47));
+        for (const y of [0.78, 0.5]) add(bl, put(cyl(0.022, 0.022, 0.02, 0, { material: rivM }), x, y, sd * 0.485, 0, Math.PI / 2));
+      }
+    }
+    // lamp + stool
+    add(scene, put(cyl(0.2, 0.2, 0.05, 0x6b4426), -2.4, 0.6, -2.4)); add(scene, put(cyl(0.04, 0.04, 0.6, 0x6b4426), -2.4, 0.3, -2.4));
+    return {
+      update(s) {
+        if (s.label && s.label !== txt) { txt = s.label; face.material.map = SL(s.label); face.material.needsUpdate = true; }
+        box.visible = s.box ?? true; bl.visible = s.blanket ?? true; pants.visible = s.pants ?? true;
+      },
+    };
+  },
+
+  campfire(scene) {
+    // night camp: starry sky, pine silhouettes, tent, log seats, flickering fire (state.t drives the flicker, state.fire 0..1).
+    scene.background = new THREE.Color(0x0e1530);
+    const { hemi, sun } = lights(scene, { sun: [3, 6, 4], target: [0, 0, -1], sunI: 0.5, hemi: 0.5, env: 0.25, sky: 0x4a5a9a, ground: 0x1a1a22, sunColor: 0x9fb0ff });
+    const stars = canvasTex(1024, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#070b1e"); gr.addColorStop(1, "#22305c"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      const r = rng(21); for (let i = 0; i < 380; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + r() * 0.7})`; const s = r() < 0.08 ? 3 : 1.6; g.fillRect(r() * w, r() * h * 0.8, s, s); }
+      g.fillStyle = "#f4f0d8"; g.beginPath(); g.arc(w * 0.78, h * 0.2, 26, 0, 7); g.fill(); });
+    backdrop(scene, stars, -18, 80, 30, 8);
+    const gr = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#2c3324"; g.fillRect(0, 0, w, h); noise(g, w, h, 4000, 0.2, 2); }, [8, 8]);
+    const fl = plane(40, 30, mat(0xffffff, { map: gr, r: 1 })); put(fl, 0, 0, -6, 0, -Math.PI / 2); scene.add(fl);
+    const R = rng(5);
+    for (let i = 0; i < 16; i++) { const x = -9 + i * 1.2 + R() * 0.6, z = -7 - R() * 4, hh = 2.5 + R() * 2;
+      add(scene, put(mesh(new THREE.ConeGeometry(0.7 + R() * 0.3, hh, 8), mat(0x101a18, { r: 1 })), x, hh / 2, z)); }
+    // tent
+    const tent = mesh(new THREE.ConeGeometry(1.3, 1.8, 4, 1), mat(0xc9b48a, { r: 0.9 })); put(tent, 2.6, 0.9, -3.2, Math.PI / 4); scene.add(tent);
+    add(scene, put(plane(0.5, 0.9, basic(0x1a140e)), 2.6, 0.45, -2.27));
+    // fire ring + logs
+    const F = new THREE.Group(); put(F, 0, 0, -1.6); scene.add(F);
+    for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; add(F, put(sph(0.1, 0x5c5c62, { r: 0.9, seg: 10, seg2: 8 }), Math.cos(a) * 0.45, 0.06, Math.sin(a) * 0.45)); }
+    for (let i = 0; i < 4; i++) add(F, put(cyl(0.06, 0.06, 0.7, 0x4a2e1a), 0, 0.12, 0, i * Math.PI / 4, 0, Math.PI / 2 - 0.25));
+    const fM = [mat(0xff6a1a, { e: 0xff5a10, ei: 2.2, r: 1 }), mat(0xffc23a, { e: 0xffb020, ei: 2.4, r: 1 })];
+    const flames = []; for (let i = 0; i < 6; i++) { const f = mesh(new THREE.ConeGeometry(0.12 - (i % 2) * 0.04, 0.6, 10), fM[i % 2], false); F.add(f); flames.push(f); }
+    const fire = new THREE.PointLight(0xff8a3a, 6, 7, 1.4); fire.position.set(0, 0.6, -1.6); fire.castShadow = true; scene.add(fire);
+    // log seats
+    for (const [x, z, r] of [[-1.5, -1.3, 0.3], [1.5, -1.3, -0.3]]) add(scene, put(cyl(0.17, 0.17, 1.2, 0x5a3a22), x, 0.17, z, r, 0, Math.PI / 2));
+    return {
+      update(s) {
+        const t = s.t ?? 0, k = s.fire ?? 1;
+        flames.forEach((f, i) => { const a = i / 6 * Math.PI * 2, j = 0.75 + 0.25 * Math.sin(t * 11 + i * 1.7) + 0.1 * Math.sin(t * 23 + i);
+          f.position.set(Math.cos(a) * 0.12 * (i % 2 ? 0.4 : 1), 0.3 * j * k + 0.1, Math.sin(a) * 0.12 * (i % 2 ? 0.4 : 1)); f.scale.set(1, j * k + 0.01, 1); f.visible = k > 0.01; });
+        fire.intensity = 6 * k * (0.85 + 0.15 * Math.sin(t * 13));
+      },
+    };
+  },
+
   gasstation(scene) {
     scene.background = new THREE.Color(0x9aa7b4);
     const L = lights(scene, { sun: [4, 9, 6], target: [0, 0, 0], sunI: 2.2, hemi: 1.0, env: 0.6, box: 10 });
