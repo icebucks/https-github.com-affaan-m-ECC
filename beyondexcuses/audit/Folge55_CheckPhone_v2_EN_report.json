@@ -1,0 +1,65 @@
+{
+ "video": "Folge55_CheckPhone_v2_EN",
+ "duration": 12.5,
+ "ui_overlap": {
+  "top tabs": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  },
+  "right buttons": {
+   "share_of_frames": 0.36,
+   "seconds": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0,
+    2.25,
+    2.5,
+    10.0,
+    11.0,
+    11.25,
+    11.5,
+    11.75,
+    12.0,
+    12.25
+   ]
+  },
+  "bottom caption": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  }
+ },
+ "motion_per_second": [
+  10.33,
+  2.15,
+  4.58,
+  4.43,
+  3.42,
+  1.62,
+  3.4,
+  2.6,
+  2.96,
+  3.14,
+  1.4,
+  22.76
+ ],
+ "dead_seconds": [],
+ "first_second": {
+  "brightness": 158.0093231201172,
+  "contrast": 56.33517837524414,
+  "colourfulness": 33.760552406311035
+ },
+ "loop_difference": 19.9,
+ "font_sizes": [],
+ "audio": {
+  "first_half_s_db": -11.183988571166992,
+  "median_db": -14.350194931030273,
+  "silent_windows": 0,
+  "lufs": -14.3
+ }
+}

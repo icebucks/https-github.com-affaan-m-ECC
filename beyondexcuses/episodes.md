@@ -158,3 +158,7 @@ Stand 14.12.: #53 = Part 50 "On My Way" (Still Home) vs Actually Leaves (`ep53_v
 Stand 15.12.: #54 = Part 51 "I'll Start Monday" vs Starts Today (`ep54_v2.py`, Split-Screen Wohnzimmer mit Kalender / ihr Zimmer, Zettel START MONDAY wandert jede Woche, MONDAYS SKIPPED 0 → 8 vs DAYS IN A ROW 1 → 56, Hampelmänner; Wendung: er schafft einen, reißt den Zettel ab → TODAY; Loop per Schnitt auf Donnerstag Woche 1). Halde: Part 50 + 51.
 
 **Versprochen in Part 51:** „Part 52 next: the 'I'll just check my phone' guy“ → nächste Folge = intern **#55**, **Part 52 – "Just Checking My Phone" vs Phone Away** (Split-Screen, gleiche Aufgabe/Lernen: er schaut „kurz“ aufs Handy → 2 Stunden weg, sie legt es in die Schublade).
+
+Stand 16.12.: #55 = Part 52 "Just Checking My Phone" vs Phone Away (`ep55_v2.py`, Split-Screen Homeoffice, damit es sich von Part 20 (Bibliothek/Seiten) abhebt: 14:00 → 18:00, SCREEN TIME 1 MIN → 3H 12M vs TASKS 0/5 → 5/5, To-do-Zettel an der Wand, Schublade; Wendung: sie klappt um 18:00 den Laptop zu, er: "...it's 6 PM?!", Handy in die Schublade, Aufgabe 1 ✓; Loop per Schnitt auf 14:00 mit Vibrieren). retention_qa ✅ (Loop 5,1), figure_qa 0. Halde: Part 51 + 52.
+
+**Versprochen in Part 52:** „Part 53 next: the 'I'll save next month' guy“ → nächste Folge = intern **#56**, **Part 53 – "I'll Save Next Month" vs Saves Now** (Geld: Split-Screen, Sparschwein/Konto-Chip, er schiebt jeden Monat, sie legt 50 $ am Zahltag weg; nach 12 Monaten Vergleich).
