@@ -894,6 +894,7 @@ const SETS = {
           const a = t * 0.7 + (i * Math.PI * 2) / 9;
           b.position.set(Math.cos(a) * 2.35, Math.sin(a * 1.0 + i) * 0.35 + Math.sin(a) * 0.9, Math.sin(a) * 2.35 * 0.6);
           b.rotation.set(t * 0.8 + i, t * 0.6 + i * 2, 0);
+          b.visible = s.boxes ?? true;
         });
       },
     };
@@ -1088,6 +1089,13 @@ const SETS = {
     add(can, put(cyl(0.112, 0.112, 0.1, 0x2a62c9, { r: 0.5 }), 0, 0.1, 0));
     add(can, put(plane(0.17, 0.08, mat(0xffffff, { map: TEX.label("KUTOL", "#2a62c9", "#ffffff", 512, 220, "bold 140px Arial"), r: 0.6 })), 0, 0.1, 0.114));
     const dcan = new THREE.Group(); put(dcan, 0.25, 0.72, 0.0); tab.add(dcan);
+    const scope = new THREE.Group(); put(scope, 0, 0.72, 0, -0.5); tab.add(scope); scope.visible = false;
+    add(scope, put(rbox(0.22, 0.03, 0.18, 0x2a2d33, { rad: 0.01 }), 0, 0.015, 0));
+    add(scope, put(rbox(0.05, 0.28, 0.05, 0x2a2d33, { rad: 0.01 }), -0.07, 0.16, 0, 0, 0, -0.15));
+    add(scope, put(rbox(0.14, 0.015, 0.12, 0x3a3d44), 0.02, 0.12, 0));
+    add(scope, put(cyl(0.028, 0.028, 0.24, 0x3c4048, { m: 0.6, r: 0.3 }), 0.0, 0.3, 0, 0, 0, 0.35));
+    add(scope, put(cyl(0.018, 0.018, 0.06, 0xb0b6bf, { m: 0.8 }), 0.04, 0.17, 0, 0, 0, 0.35));
+    add(scope, put(cyl(0.03, 0.03, 0.05, 0x111111), -0.045, 0.43, 0, 0, 0, 0.35));
     add(dcan, put(sph(0.09, 0xf3ecd9, { r: 0.9 }), 0, 0.06, 0)); dcan.children[0].scale.set(1, 0.6, 1);
     return {
       update(s) {
@@ -1102,6 +1110,7 @@ const SETS = {
         blob.visible = !!s.blob; blob.position.set(X0 + f * BW, BANDS[k], -3.0);
         const d = Math.min(1, w / 3) * 0.55; blob.material.color.setRGB(0.95 - d, 0.92 - d, 0.85 - d * 0.9);
         can.visible = !!s.can; dcan.visible = !!s.can;
+        scope.visible = !!s.scope;
         grate.material.emissiveIntensity = s.fire ?? 1; fire.intensity = 2.5 * (s.fire ?? 1);
       },
     };
@@ -1426,6 +1435,83 @@ const SETS = {
         flames.forEach((f, i) => { const a = i / 6 * Math.PI * 2, j = 0.75 + 0.25 * Math.sin(t * 11 + i * 1.7) + 0.1 * Math.sin(t * 23 + i);
           f.position.set(Math.cos(a) * 0.12 * (i % 2 ? 0.4 : 1), 0.3 * j * k + 0.1, Math.sin(a) * 0.12 * (i % 2 ? 0.4 : 1)); f.scale.set(1, j * k + 0.01, 1); f.visible = k > 0.01; });
         fire.intensity = 6 * k * (0.85 + 0.15 * Math.sin(t * 13));
+      },
+    };
+  },
+
+  alps(scene) {
+    // Swiss mountain meadow 1941: snowy peaks backdrop, pines, path, burdock bushes full of burrs (state.burrs 0..1 = how many).
+    scene.background = new THREE.Color(0x9fcaf0);
+    lights(scene, { sun: [4, 8, 5], target: [0, 0, -2], sunI: 2.8, hemi: 1.0, env: 0.55, box: 10 });
+    const sky = canvasTex(1024, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#7fb6ea"); gr.addColorStop(1, "#dcecf8"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      const peaks = [[0.0, 0.62], [0.12, 0.3], [0.24, 0.5], [0.38, 0.18], [0.52, 0.46], [0.66, 0.26], [0.8, 0.5], [0.92, 0.32], [1.0, 0.55]];
+      g.fillStyle = "#8a9bb3"; g.beginPath(); g.moveTo(0, h); peaks.forEach(([x, y]) => g.lineTo(x * w, y * h)); g.lineTo(w, h); g.fill();
+      g.fillStyle = "#f4f7fb"; for (let i = 1; i < peaks.length - 1; i++) { const [x, y] = peaks[i]; if (y > 0.4) continue;
+        g.beginPath(); g.moveTo(x * w, y * h); g.lineTo(x * w - 46, y * h + 60); g.lineTo(x * w - 14, y * h + 48); g.lineTo(x * w + 10, y * h + 66); g.lineTo(x * w + 44, y * h + 56); g.closePath(); g.fill(); }
+      g.fillStyle = "#6f8f5a"; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 32) g.lineTo(x, h * 0.72 + Math.sin(x * 0.012) * 18); g.lineTo(w, h); g.fill();
+    });
+    backdrop(scene, sky, -26, 90, 34, 8);
+    const grass = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#79a85a"; g.fillRect(0, 0, w, h); const r = rng(9);
+      for (let i = 0; i < 900; i++) { g.strokeStyle = `rgba(${40 + r() * 40},${100 + r() * 60},${30 + r() * 30},0.7)`; g.lineWidth = 2; const x = r() * w, y = r() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 6, y - 8 - r() * 8); g.stroke(); } }, [10, 8]);
+    const fl = plane(40, 30, mat(0xffffff, { map: grass, r: 1 })); put(fl, 0, 0, -6, 0, -Math.PI / 2); scene.add(fl);
+    const path = plane(1.4, 30, mat(0xc9b08a, { r: 1 })); put(path, 0.3, 0.005, -6, 0.12, -Math.PI / 2); scene.add(path);
+    const R = rng(3);
+    for (let i = 0; i < 14; i++) { const x = (i % 2 ? 1 : -1) * (2.6 + R() * 5), z = -3 - R() * 10, hh = 2.2 + R() * 1.6;
+      add(scene, put(cyl(0.08, 0.1, 0.6, 0x5a3a22), x, 0.3, z));
+      for (let k = 0; k < 3; k++) add(scene, put(mesh(new THREE.ConeGeometry(0.85 - k * 0.22, hh * 0.5, 9), mat(0x2f5a3a, { r: 0.9 })), x, 0.6 + k * hh * 0.25 + hh * 0.2, z)); }
+    // burdock bushes with burrs
+    const burrM = mat(0x7a5a30, { r: 0.95 }), leafM = mat(0x4f8a3e, { r: 0.85, side: THREE.DoubleSide });
+    const allBurrs = [];
+    for (const [bx, bz, sc] of [[-1.3, -1.9, 1.0], [1.6, -2.3, 1.15], [-2.4, -3.2, 0.9], [2.6, -3.6, 1.0]]) {
+      const b = new THREE.Group(); put(b, bx, 0, bz); b.scale.setScalar(sc); scene.add(b);
+      for (let k = 0; k < 7; k++) { const lf = sph(0.32, 0, { material: leafM, seg: 12, seg2: 8 }); lf.scale.set(1.2, 0.35, 0.8); put(lf, Math.cos(k * 0.9) * 0.4, 0.15 + (k % 3) * 0.12, Math.sin(k * 0.9) * 0.3, k * 0.9, 0.2); b.add(lf); }
+      for (let k = 0; k < 4; k++) add(b, put(cyl(0.015, 0.02, 0.9, 0x5c7a3a), Math.cos(k * 1.6) * 0.18, 0.45, Math.sin(k * 1.6) * 0.15, 0, 0, (k - 1.5) * 0.15));
+      for (let k = 0; k < 14; k++) { const u = sph(0.05, 0, { material: burrM, seg: 8, seg2: 6 }); put(u, (R() - 0.5) * 0.6, 0.7 + R() * 0.3, (R() - 0.5) * 0.3); b.add(u); allBurrs.push(u); }
+    }
+    for (let i = 0; i < 6; i++) add(scene, put(sph(0.18 + R() * 0.15, 0x9a9a94, { r: 0.9, seg: 10, seg2: 8 }), (R() - 0.5) * 7, 0.08, -1 - R() * 5));
+    return { update(s) { const k = s.burrs ?? 1; allBurrs.forEach((u, i) => (u.visible = i / allBurrs.length < k)); } };
+  },
+
+  burr(scene) {
+    // microscope view: a giant burr covered in hook-tipped spines over a fabric full of loops.
+    // state.press 0..1 lowers the burr into the loops; state.strip swaps to two flat strips (hooks above, loops below).
+    scene.background = new THREE.Color(0x0e1a24);
+    lights(scene, { sun: [-3, 5, 4], target: [0, 0.6, 0], sunI: 2.6, hemi: 0.8, env: 0.8, box: 4, sky: 0xcfe8ff, ground: 0x203040 });
+    const vig = canvasTex(512, 512, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, w / 2); gr.addColorStop(0, "#2d4c5e"); gr.addColorStop(1, "#071017"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+    backdrop(scene, vig, -10, 30, 30, 2);
+    const fab = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#c9b48a"; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(90,70,40,0.35)"; g.lineWidth = 3;
+      for (let i = 0; i < w; i += 12) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } }, [4, 4]);
+    const base = plane(8, 6, mat(0xffffff, { map: fab, r: 0.95 })); put(base, 0, 0, -0.5, 0, -Math.PI / 2); scene.add(base);
+    // loops (fur / fabric)
+    const loopM = mat(0xe7d9b8, { r: 0.7 }), loops = new THREE.InstancedMesh(new THREE.TorusGeometry(0.09, 0.012, 6, 16, Math.PI * 1.3), loopM, 140);
+    loops.castShadow = true; const d = new THREE.Object3D(), RL = rng(17);
+    for (let i = 0; i < 140; i++) { d.position.set((RL() - 0.5) * 3.6, 0.07, -0.5 + (RL() - 0.5) * 2.4); d.rotation.set(0, RL() * Math.PI, -0.35 * Math.PI + (RL() - 0.5) * 0.6); d.updateMatrix(); loops.setMatrixAt(i, d.matrix); }
+    scene.add(loops);
+    // burr: core + spines with a hook at the tip
+    const burr = new THREE.Group(); scene.add(burr);
+    const spM = mat(0x9a7442, { r: 0.6 }), coreM = mat(0x6e5230, { r: 0.85 });
+    add(burr, sph(0.38, 0, { material: coreM }));
+    const N = 90, phi = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = phi * i, dir = new THREE.Vector3(Math.cos(th) * r, y, Math.sin(th) * r);
+      const sp = new THREE.Group(); sp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); burr.add(sp);
+      add(sp, put(cyl(0.008, 0.02, 0.36, 0, { material: spM, seg: 6 }), 0, 0.52, 0));
+      const hk = mesh(new THREE.TorusGeometry(0.03, 0.008, 6, 10, Math.PI * 1.2), spM); put(hk, 0.03, 0.7, 0, 0, 0, 0); sp.add(hk);
+    }
+    // flat strips for the "idea" shot
+    const strips = new THREE.Group(); scene.add(strips);
+    const top = rbox(2.6, 0.06, 0.8, 0x2f5fb8, { rad: 0.02 }); strips.add(top);
+    const hooksM = mat(0x2f5fb8, { r: 0.5 }), hooks = new THREE.InstancedMesh(new THREE.TorusGeometry(0.03, 0.007, 6, 10, Math.PI * 1.2), hooksM, 120);
+    for (let i = 0; i < 120; i++) { d.position.set(-1.2 + (i % 20) * 0.126, -0.06, -0.3 + Math.floor(i / 20) * 0.12); d.rotation.set(0, 0, Math.PI); d.updateMatrix(); hooks.setMatrixAt(i, d.matrix); }
+    top.add(hooks);
+    const bot = rbox(2.6, 0.06, 0.8, 0xf1efe6, { rad: 0.02 }); put(bot, 0, 0.03, 0); strips.add(bot);
+    return {
+      update(s) {
+        const p = s.press ?? 0, st = !!s.strip, t = s.t ?? 0;
+        burr.visible = !st; loops.visible = !st;
+        burr.position.set(0, 1.35 - p * 0.62, -0.5); burr.rotation.set(0.3, t * 0.25 * (1 - p), 0.1);
+        strips.visible = st; put(strips, 0, 0.1, -0.5); top.position.set(0, 0.75 - p * 0.62, 0);
       },
     };
   },
