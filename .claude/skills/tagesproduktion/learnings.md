@@ -143,3 +143,20 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
   - `jeans`: Jeans an Holzwand, Kupfernieten mit `rivets` 0..1 (erscheinen nacheinander), `crotch` (Schrittniete), `rip` (eingerissene Taschenecke), `old` (dunkleres Indigo).
   - `tailor`: Schneiderwerkstatt der 1870er mit Stoffballen, Theke, Nietenkiste über `box`, Pferdedecke mit Nietenriemen über `blanket`, Schild über `label`.
   - `campfire`: Nacht, Sterne, Tannen, Zelt, flackerndes Feuer über `t`/`fire`.
+
+## 17.12.2026 – Kamera-Abstand bei Nahaufnahmen und Makro-Sets
+- **Beobachtung:** Im ersten Kontaktbogen von WTW #11 waren mehrere Bilder unbrauchbar:
+  - `close(dist=3.0)` schnitt Köpfe an, und Chips lagen über dem Gesicht.
+  - Die Hunde-Nahaufnahme hatte den Kopf am Bildrand.
+  - Die Streifen-Kamera im `burr`-Set zeigte zu 60 % leeren Hintergrund.
+- **Änderung:**
+  - Für Figuren-Nahaufnahmen `dist` ≥ 4.0 nehmen (bei 1080×1920 ist das Brust aufwärts mit Platz für Chips). Chips oben auf y≈330 setzen, sobald der Hook-Text weg ist (ab 5,6 s).
+  - Makro-Objekte mit Augenhöhe knapp über dem Objekt filmen. Für die Streifen hat Auge y 0.85, Ziel y 0.5, Abstand ≈ 1.7 funktioniert.
+  - Das Fabrikschild (`factory.label`) fasst höchstens ~14 Zeichen, sonst wird es abgeschnitten.
+- **BE:** Vor jedem neuen Thema in episodes.md nach ähnlichen älteren Parts suchen. Part 53 „Save next month“ wäre fast ein Klon von Part 23 (Glas/1 $) geworden und spielt deshalb jetzt in einer Garage mit Notgroschen und Autoreparatur.
+- **Neue Sets:**
+  - `alps`: Schweizer Bergwiese mit Tannen, Weg und Klettenbüschen; `burrs` 0..1.
+  - `burr`: Mikroskop-Optik, Riesenklette mit Hakenstacheln über Stoffschlaufen; `press` 0..1, `strip` für zwei flache Streifen (Haken/Schlaufen).
+  - `parlor.scope`: Mikroskop auf dem Beistelltisch.
+  - `globe.boxes`: Pakete ausblendbar.
+- **Neue 2D-Helfer in `ep11_velcro.py`:** `dog()` (Fell, Lauf-Beine, wedelnder Schwanz, Kletten nach `burrs`), `helmet()` für Astronauten, `floaty()` für schwebende Gegenstände, `word_card()` für Wortzusammensetzungen.
