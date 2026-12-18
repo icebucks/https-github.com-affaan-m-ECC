@@ -56,7 +56,7 @@ python3 ../clips/tiktok_upload.py --account builtlikethat draft out/<NAME>.mp4
 | 11 | 💡 | ✅ Klettverschluss | George de Mestral, Kletten im Hundefell |
 | 12 | 🛠 | ✅ Pfeil an der Tankanzeige (Jim Moylan, Ford 1986) | Zeigt die Tankseite |
 | 13 | 💡 | 🔎 Herzschrittmacher | Greatbatch, falscher Widerstand eingebaut (1956) |
-| 14 | 🛠 | 🔎 Ampel: Rot oben | Erkennbarkeit auch bei Farbenblindheit |
+| 14 | 🛠 | ✅ Ampel: Rot oben (BLT12) | Erkennbarkeit auch bei Farbenblindheit |
 | 15 | 💡 | 🔎 Sicherheitsglas | Bénédictus, heruntergefallener Kolben (1903) |
 
 ## Posten

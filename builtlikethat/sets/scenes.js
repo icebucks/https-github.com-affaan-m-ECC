@@ -1516,6 +1516,87 @@ const SETS = {
     };
   },
 
+  signal(scene) {
+    // Street corner with a traffic light (pole front-right). state: lit "r"|"y"|"g"|"" , flip 0..1 (housing turns upside down = green on top),
+    // cb 0..1 (colour-blind view: red and green lamps both turn olive), smash 0..1 (red lens broken), irish (green bunting + flags), many (more lights down the street).
+    scene.background = new THREE.Color(0xa8cdee);
+    lights(scene, { sun: [-4, 8, 6], target: [0, 1, -1], sunI: 2.5, hemi: 1.0, env: 0.6, box: 10 });
+    backdrop(scene, TEX.sky(), -40, 160, 70, 14);
+    const asph = mat(0xffffff, { map: TEX.concrete("#5a5e65", [10, 2]), r: 0.85 });
+    const road = plane(60, 5, asph); put(road, 0, 0, -2.2, 0, -Math.PI / 2); scene.add(road);
+    for (let i = -12; i <= 12; i++) add(scene, put(plane(1.0, 0.1, mat(0xf2e9c0)), i * 2.2, 0.004, -2.2, 0, -Math.PI / 2));
+    const walk = plane(60, 4, mat(0xffffff, { map: TEX.concrete("#b9b4aa", [14, 2]), r: 0.9 })); put(walk, 0, 0.12, 1.85, 0, -Math.PI / 2); scene.add(walk);
+    add(scene, put(rbox(60, 0.14, 0.18, 0xa29d93, { rad: 0.02 }), 0, 0.07, -0.13));
+    const walk2 = plane(60, 4, mat(0xffffff, { map: TEX.concrete("#b9b4aa", [14, 2]), r: 0.9 })); put(walk2, 0, 0.12, -6.6, 0, -Math.PI / 2); scene.add(walk2);
+    // brick houses behind the far sidewalk
+    const brick = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#b9b0a2"; g.fillRect(0, 0, w, h); const r = rng(9);
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 8; x++) { g.fillStyle = hexShade("#a4553f", 0.85 + r() * 0.3); g.fillRect(x * 32 + (y % 2) * 16 + 1, y * 16 + 1, 30, 14); } }, [3, 3]);
+    const houseCols = [0xffffff, 0xf0e2d0, 0xffffff, 0xe6efe0, 0xffffff];
+    const flags = [];
+    for (let i = 0; i < 5; i++) {
+      const x = -9 + i * 4.5, hgt = 4.2 + (i % 2) * 0.8;
+      const m = i % 2 ? mat(houseCols[i], { r: 0.9 }) : mat(0xffffff, { map: brick, r: 0.9 });
+      add(scene, put(rbox(4.3, hgt, 2.2, 0, { material: m, rad: 0.04 }), x, hgt / 2, -9.6));
+      for (const wx of [-1.1, 0, 1.1]) for (const wy of [1.4, 2.9]) if (wy < hgt - 0.6) add(scene, put(rbox(0.7, 0.9, 0.06, 0xa9d1ee, { r: 0.12, m: 0.1 }), x + wx, wy, -8.48));
+      add(scene, put(rbox(4.5, 0.2, 2.4, 0x6e5a4a, { rad: 0.03 }), x, hgt + 0.1, -9.6));
+      // irish flag on every second house
+      const fg = new THREE.Group(); put(fg, x + 1.6, hgt - 0.9, -8.4); scene.add(fg); flags.push(fg);
+      add(fg, put(cyl(0.02, 0.02, 1.2, 0x888888), 0.3, 0.2, 0.25, 0, 0, -0.8));
+      const fl = new THREE.Group(); put(fl, 0.72, 0.62, 0.25, 0, 0, -0.8); fg.add(fl);
+      [0x169b62, 0xffffff, 0xff883e].forEach((col, k) => add(fl, put(plane(0.2, 0.42, mat(col, { side: THREE.DoubleSide })), 0.1 + k * 0.2 + 0.0, -0.21, 0)));
+    }
+    // bunting across the street
+    const bunting = new THREE.Group(); scene.add(bunting);
+    for (let i = 0; i < 26; i++) { const x = -10 + i * 0.8, y = 3.6 - 0.35 * Math.sin((i % 13) / 13 * Math.PI);
+      const tri = mesh(new THREE.ConeGeometry(0.16, 0.3, 3), mat(i % 2 ? 0x169b62 : 0xf2f2ea), false); put(tri, x, y, -5.2, 0, 0, Math.PI); bunting.add(tri); }
+    // ---- traffic light
+    const R = 0.11;
+    const lampDef = { r: [0xe23b2e, 0x3a1310], y: [0xf5b82e, 0x3a2c0c], g: [0x2fbf5b, 0x0f2a17] };
+    const olive = [0xb9a43a, 0x2f2a10];
+    function trafficLight(x, z, scale = 1) {
+      const g = new THREE.Group(); put(g, x, 0, z); g.scale.setScalar(scale); scene.add(g);
+      add(g, put(cyl(0.06, 0.07, 2.5, 0x4a5a4e, { m: 0.4, r: 0.5 }), 0, 1.25, 0));
+      const hs = new THREE.Group(); put(hs, 0, 2.95, 0.02); g.add(hs);
+      add(hs, put(rbox(0.38, 1.0, 0.26, 0x2f3d33, { rad: 0.05, m: 0.3, r: 0.5 }), 0, 0, 0));
+      add(hs, put(rbox(0.5, 1.12, 0.03, 0x1d241f, { rad: 0.02 }), 0, 0, -0.14));
+      const lamps = {};
+      [["r", 0.31], ["y", 0], ["g", -0.31]].forEach(([k, yy]) => {
+        const m = mat(lampDef[k][1], { r: 0.25, e: lampDef[k][0], ei: 0 });
+        const disc = mesh(new THREE.CircleGeometry(R, 32), m, false); put(disc, 0, yy, 0.135); hs.add(disc);
+        const visor = mesh(new THREE.CylinderGeometry(R + 0.025, R + 0.025, 0.12, 24, 1, true, -Math.PI / 2, Math.PI), mat(0x1f2822, { side: THREE.DoubleSide }));
+        put(visor, 0, yy + 0.005, 0.19, 0, Math.PI / 2, 0); visor.rotation.set(Math.PI / 2, 0, 0); hs.add(visor);
+        const crack = mesh(new THREE.CircleGeometry(R * 0.98, 7), mat(0x151515, { r: 1 }), false); put(crack, 0, yy, 0.137); crack.visible = false; hs.add(crack);
+        lamps[k] = { m, crack };
+      });
+      const glow = new THREE.PointLight(0xff3020, 0, 2.5); put(glow, 0, 0, 0.45); hs.add(glow);
+      return { g, hs, lamps, glow };
+    }
+    const main = trafficLight(1.1, 0.35);
+    const extra = [trafficLight(-4.5, -5.2, 0.9), trafficLight(6.5, -5.4, 0.9), trafficLight(-11, -5.4, 0.9)];
+    return {
+      update(s) {
+        const lit = s.lit ?? "r", cb = s.cb ?? 0, flip = s.flip ?? 0, sm = s.smash ?? 0, t = s.t ?? 0;
+        const many = !!s.many; extra.forEach((e) => (e.g.visible = many));
+        flags.forEach((f, i) => (f.visible = !!s.irish && i % 2 === 0)); bunting.visible = !!s.irish;
+        for (const L of [main, ...extra]) {
+          L.hs.rotation.z = Math.PI * flip;
+          for (const k of ["r", "y", "g"]) {
+            const on = k === lit;
+            let col = lampDef[k][0], dark = lampDef[k][1];
+            if (k !== "y" && cb > 0) { col = new THREE.Color(col).lerp(new THREE.Color(olive[0]), cb).getHex(); dark = new THREE.Color(dark).lerp(new THREE.Color(olive[1]), cb).getHex(); }
+            const broken = k === "r" && L === main && sm > 0.5;
+            L.lamps[k].m.emissive.setHex(col); L.lamps[k].m.color.setHex(dark);
+            L.lamps[k].m.emissiveIntensity = on && !broken ? 2.2 : 0;
+            L.lamps[k].crack.visible = broken;
+          }
+          L.glow.intensity = lit && !(lit === "r" && sm > 0.5) ? 1.6 : 0;
+          L.glow.color.setHex(cb > 0.5 && lit !== "y" ? olive[0] : (lampDef[lit] || lampDef.r)[0]);
+          L.glow.position.y = ({ r: 0.31, y: 0, g: -0.31 }[lit] ?? 0);
+        }
+      },
+    };
+  },
+
   gasstation(scene) {
     scene.background = new THREE.Color(0x9aa7b4);
     const L = lights(scene, { sun: [4, 9, 6], target: [0, 0, 0], sunI: 2.2, hemi: 1.0, env: 0.6, box: 10 });

@@ -160,3 +160,10 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
   - `parlor.scope`: Mikroskop auf dem Beistelltisch.
   - `globe.boxes`: Pakete ausblendbar.
 - **Neue 2D-Helfer in `ep11_velcro.py`:** `dog()` (Fell, Lauf-Beine, wedelnder Schwanz, Kletten nach `burrs`), `helmet()` für Astronauten, `floaty()` für schwebende Gegenstände, `word_card()` für Wortzusammensetzungen.
+
+## 18.12.2026 – Lesbare Requisiten, Themen-Dubletten, Label-Kamera
+- **BE: Wand-Requisiten nicht in die Chip-Zeilen legen.** Bei Part 54 (`ep57_v2.py`) lagen die Wandkalender erst genau unter den Chips bei y 545/640 und waren verdeckt. Lösung: Kalender auf G−382 (über den Köpfen), Tages-Chip auf y 1190, Namens-Chips auf y 1290. Faustregel: Requisiten, die man **lesen** muss (Kalender, Uhr, Konto-Chip), nie in die Bänder y 500–700 legen.
+- **BE-Themenprüfung per grep:** vor jeder neuen Folge `grep -niE "<stichworte>" beyondexcuses/episodes.md`. Heute gefunden: „Fix it later“ (Part 55) überschneidet sich mit Part 8 (Dach-Leck) → Part 55 bekommt bewusst ein anderes Motiv (Reifen/Regal).
+- **WTW: Nummer ≠ KANAL-Zeile.** BLT-Nummern laufen fortlaufend, KANAL.md-Zeilen nicht (#4 übersprungen u. a.). BLT12 = KANAL-Zeile 14. Beim Abhaken in KANAL.md immer „(BLTNN)“ dazuschreiben.
+- **WTW-Kamera für Beschriftungen an großen Objekten:** Bei Nahaufnahme (Ampel füllt das Bild) laufen `arrow_lbl`-Pfeile aus dem Bild. Für Shots mit Labels eine zweite Kamera nehmen, die das Objekt ~0,3 m seitlich versetzt und ~3,3 m entfernt zeigt (`LIGHTL` in `ep12_trafficlight.py`); die enge Kamera nur für Hook/Ende ohne Labels. Bei 9:16 und fov 40 (vertikal) ist die halbe Bildbreite bei 2,5 m Abstand nur ~0,5 m.
+- **Neues Set `signal`** (`sets/scenes.js`): Straßenecke mit Ziegelhäusern und Hauptampel bei x 1,1/z 0,35. State: `lit` r/y/g, `flip` 0..1 (dreht das Gehäuse, Grün oben), `cb` 0..1 (Farbenblind-Ansicht: Rot/Grün → oliv), `smash` (rote Linse gesprungen), `many` (weitere Ampeln im Hintergrund), `irish` (irische Fahnen + Wimpel).

@@ -1,0 +1,67 @@
+{
+ "video": "Folge57_CallMomBack_v2_EN",
+ "duration": 12.5,
+ "ui_overlap": {
+  "top tabs": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  },
+  "right buttons": {
+   "share_of_frames": 0.4,
+   "seconds": [
+    6.5,
+    6.75,
+    7.0,
+    7.25,
+    7.5,
+    7.75,
+    8.0,
+    8.25,
+    8.5,
+    8.75,
+    9.0,
+    9.25,
+    9.5,
+    9.75,
+    10.0,
+    10.25,
+    10.5,
+    10.75,
+    11.0,
+    11.25
+   ]
+  },
+  "bottom caption": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  }
+ },
+ "motion_per_second": [
+  9.26,
+  1.89,
+  6.11,
+  3.72,
+  3.24,
+  1.81,
+  3.13,
+  3.59,
+  1.89,
+  3.75,
+  1.28,
+  20.94
+ ],
+ "dead_seconds": [],
+ "first_second": {
+  "brightness": 159.67633056640625,
+  "contrast": 50.059181213378906,
+  "colourfulness": 31.876213550567627
+ },
+ "loop_difference": 17.6,
+ "font_sizes": [],
+ "audio": {
+  "first_half_s_db": -11.074935913085938,
+  "median_db": -14.439496040344238,
+  "silent_windows": 0,
+  "lufs": -14.3
+ }
+}
