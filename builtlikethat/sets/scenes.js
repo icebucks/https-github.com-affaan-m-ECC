@@ -1516,6 +1516,86 @@ const SETS = {
     };
   },
 
+  pacer(scene) {
+    // 1950s electronics bench (Greatbatch). Bench surface y 1.0, z -0.95..-0.15. state: year, barn (red plank walls + hay),
+    // rp 0..1 (hero resistor flies from the parts box into the chassis slot), bands "10k"|"1M", on 0..1 (scope glows),
+    // dev 0..1 (1960 epoxy pacemaker on the bench), modern (titanium pacemaker on a stand), glow 0..1 (device pulse light).
+    scene.background = new THREE.Color(0xc9d6d2);
+    lights(scene, { sun: [-3, 7, 5], target: [0, 1, -1], sunI: 2.3, hemi: 0.95, env: 0.6, box: 5 });
+    const fl = plane(16, 14, mat(0xffffff, { map: TEX.concrete("#9ea3a0", [5, 5]), r: 0.85 })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    const labW = mat(0xffffff, { map: TEX.blocks("#bfd0c4", [4, 2]), r: 0.9 }), barnW = mat(0xffffff, { map: TEX.planks("#a3402f", [3, 2]), r: 0.9 });
+    const wall = mesh(new THREE.BoxGeometry(14, 4.6, 0.2), labW); put(wall, 0, 2.3, -2.4); scene.add(wall);
+    const cal = plane(0.5, 0.62, mat(0xffffff, { map: TEX.calendar("1956"), r: 0.8 })); put(cal, -0.85, 2.05, -2.29); scene.add(cal); let calY = "1956";
+    const shelf = rbox(1.8, 0.05, 0.3, 0x8d6240); put(shelf, 0.6, 2.2, -2.15); scene.add(shelf);
+    for (let i = 0; i < 6; i++) add(scene, put(rbox(0.18, 0.22 + (i % 3) * 0.05, 0.2, [0x6b7a62, 0x9aa4b2, 0xc8a050][i % 3], { rad: 0.02 }), -0.1 + i * 0.28, 2.34, -2.15));
+    // hay + barn beams (barn mode)
+    const barn = new THREE.Group(); scene.add(barn);
+    for (const [x, z, r] of [[-2.0, -1.7, 0.2], [-1.4, -1.9, -0.1], [-1.7, -1.75, 0.1], [2.1, -1.6, -0.2]]) {
+      const h = rbox(0.9, 0.45, 0.5, 0xe2c165, { r: 1, rad: 0.04 }); put(h, x, 0.225 + (x === -1.7 ? 0.45 : 0), z, r); barn.add(h);
+    }
+    for (const x of [-2.6, 2.6]) add(barn, put(rbox(0.2, 4.6, 0.2, 0x6e3a22), x, 2.3, -2.2));
+    add(barn, put(rbox(5.4, 0.2, 0.2, 0x6e3a22), 0, 3.3, -2.2));
+    // bench
+    const top = rbox(2.6, 0.08, 0.8, 0xffffff, { material: mat(0xffffff, { map: TEX.planks("#8d6440", [2, 1]) }), rad: 0.02 }); put(top, 0, 0.96, -0.55); scene.add(top);
+    for (const x of [-1.2, 1.2]) for (const z of [-0.9, -0.2]) add(scene, put(rbox(0.07, 0.92, 0.07, 0x4b4f55, { m: 0.5 }), x, 0.46, z));
+    add(scene, put(rbox(2.5, 0.6, 0.04, 0x6d6f72, { r: 0.7 }), 0, 0.55, -0.18));
+    // oscilloscope (screen centre 0.62, 1.27, -0.52, radius 0.13)
+    const scope = new THREE.Group(); scene.add(scope);
+    add(scope, put(rbox(0.6, 0.5, 0.45, 0x5d6b5a, { r: 0.55, rad: 0.03 }), 0.75, 1.25, -0.76));
+    add(scope, put(cyl(0.155, 0.155, 0.03, 0x2b2f2c, { m: 0.5 }), 0.62, 1.27, -0.535, 0, Math.PI / 2));
+    const scr = mesh(new THREE.CircleGeometry(0.13, 48), mat(0x1d3322, { e: 0x2f8a45, ei: 0.0, r: 0.3 })); put(scr, 0.62, 1.27, -0.518); scope.add(scr);
+    for (let k = 0; k < 3; k++) add(scope, put(cyl(0.025, 0.025, 0.03, 0xdddddd, { m: 0.6 }), 0.92, 1.38 - k * 0.1, -0.53, 0, Math.PI / 2));
+    const pilot = sph(0.015, 0, { material: mat(0x551111, { e: 0xff3b2f, ei: 0 }) }); put(pilot, 0.92, 1.1, -0.53); scope.add(pilot);
+    // chassis with a few parts, slot for the hero resistor at (-0.15, 1.06, -0.5)
+    add(scene, put(rbox(0.6, 0.03, 0.34, 0x9aa0a8, { m: 0.7, r: 0.35, rad: 0.01 }), -0.1, 1.015, -0.5));
+    for (const [x, z, c] of [[-0.3, -0.6, 0x3a73c9], [0.05, -0.6, 0x222222], [0.1, -0.42, 0xd9473e], [-0.32, -0.4, 0xc8a050]])
+      add(scene, put(cyl(0.025, 0.025, 0.06, c, { r: 0.4 }), x, 1.06, z));
+    const tube = mesh(new THREE.CapsuleGeometry(0.03, 0.08, 8, 16), mat(0xdfe8ee, { t: true, o: 0.6, r: 0.1 })); put(tube, 0.08, 1.1, -0.58); scene.add(tube);
+    for (const x of [-0.24, -0.06]) add(scene, put(rbox(0.012, 0.02, 0.012, 0xb8b8b8, { m: 0.9 }), x, 1.04, -0.5));
+    // parts box with many small resistors
+    const bx = new THREE.Group(); put(bx, -0.6, 1.0, -0.55); scene.add(bx);
+    const bm = mat(0xc49a5e, { r: 0.8 });
+    add(bx, put(rbox(0.34, 0.012, 0.26, 0, { material: bm }), 0, 0.006, 0));
+    for (const [x, z, w, d] of [[0, -0.13, 0.34, 0.012], [0, 0.13, 0.34, 0.012], [-0.17, 0, 0.012, 0.26], [0.17, 0, 0.012, 0.26]]) add(bx, put(rbox(w, 0.08, d, 0, { material: bm }), x, 0.04, z));
+    const RN = 46, rs = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.011, 0.04, 6, 10), mat(0xe2c79c, { r: 0.6 }), RN); bx.add(rs);
+    const dm = new THREE.Object3D(), R = rng(13), BCOL = [0xc9483c, 0x8a5a2b, 0x3a73c9, 0x4aa863, 0xe38a3a, 0xe2c79c];
+    for (let i = 0; i < RN; i++) { dm.position.set((R() - 0.5) * 0.28, 0.025 + R() * 0.03, (R() - 0.5) * 0.2); dm.rotation.set(Math.PI / 2 + (R() - 0.5) * 0.6, 0, R() * 6); dm.updateMatrix(); rs.setMatrixAt(i, dm.matrix); rs.setColorAt(i, new THREE.Color(BCOL[i % BCOL.length]).lerp(new THREE.Color(0xe2c79c), 0.55)); }
+    // hero resistor (body along x)
+    const hero = new THREE.Group(); scene.add(hero);
+    add(hero, put(mesh(new THREE.CapsuleGeometry(0.026, 0.07, 8, 20), mat(0xe8cfa2, { r: 0.55 })), 0, 0, 0, 0, 0, Math.PI / 2));
+    for (const sx of [-1, 1]) add(hero, put(cyl(0.004, 0.004, 0.07, 0xc8c8c8, { m: 0.9, r: 0.25 }), sx * 0.09, 0, 0, 0, 0, Math.PI / 2));
+    const bands = [-0.03, -0.012, 0.006, 0.034].map((x) => { const b = cyl(0.0275, 0.0275, 0.008, 0x000000, { r: 0.5 }); put(b, x, 0, 0, 0, 0, Math.PI / 2); hero.add(b); return b; });
+    const BANDS = { "10k": [0x8a4b1e, 0x111111, 0xe8742a, 0xd6b24a], "1M": [0x8a4b1e, 0x111111, 0x2f9a48, 0xd6b24a] };
+    // 1960 epoxy pacemaker (puck, standing on edge, facing camera) + modern titanium one on a stand
+    const dev = new THREE.Group(); put(dev, 0.35, 1.0, -0.25); scene.add(dev);
+    const ep = cyl(0.06, 0.06, 0.035, 0, { material: mat(0xd8e6b8, { t: true, o: 0.72, r: 0.15 }) }); put(ep, 0, 0.062, 0, 0, Math.PI / 2); dev.add(ep);
+    for (let k = 0; k < 5; k++) { const a = k * 1.2566; add(dev, put(cyl(0.013, 0.013, 0.02, 0xb9bec6, { m: 0.85, r: 0.25 }), Math.cos(a) * 0.033, 0.062 + Math.sin(a) * 0.033, 0, 0, Math.PI / 2)); }
+    add(dev, put(rbox(0.03, 0.012, 0.012, 0x2b2b2b), 0, 0.062, 0.01));
+    const lead = mesh(new THREE.TorusGeometry(0.05, 0.004, 6, 40, Math.PI * 1.4), mat(0x2a5bb8, { r: 0.4 })); put(lead, 0.08, 0.004, 0.03, 0, Math.PI / 2); dev.add(lead);
+    const mod = new THREE.Group(); put(mod, 0.35, 1.0, -0.25); scene.add(mod);
+    const can = rbox(0.1, 0.085, 0.018, 0x9aa2ad, { m: 0.8, r: 0.38, rad: 0.03 }); put(can, 0, 0.085, 0); mod.add(can);
+    const hdr = rbox(0.06, 0.03, 0.019, 0xe9f3ff, { material: mat(0xe8f4ff, { t: true, o: 0.65, r: 0.1 }), rad: 0.01 }); put(hdr, -0.012, 0.137, 0); mod.add(hdr);
+    add(mod, put(cyl(0.025, 0.035, 0.04, 0x30343d, { m: 0.5 }), 0, 0.02, 0));
+    const wire = mesh(new THREE.TorusGeometry(0.035, 0.003, 6, 40, Math.PI * 1.2), mat(0x2a5bb8, { r: 0.4 })); put(wire, -0.035, 0.15, 0, 0, 0, Math.PI * 0.2); mod.add(wire);
+    const dl = new THREE.PointLight(0x66ff99, 0, 0.6, 1.5); dl.position.set(0.35, 1.12, -0.1); scene.add(dl);
+    return {
+      update(s) {
+        const t = s.t ?? 0, isBarn = !!s.barn;
+        wall.material = isBarn ? barnW : labW; barn.visible = isBarn; shelf.visible = !isBarn;
+        const y = s.year ?? "1956"; if (y !== calY) { calY = y; cal.material.map = TEX.calendar(y); cal.material.needsUpdate = true; }
+        const on = s.on ?? 0; scr.material.emissiveIntensity = on * 0.9; pilot.material.emissiveIntensity = on * 2.5;
+        const rp = s.rp ?? 1, a = [-0.6, 1.07, -0.55], b = [-0.15, 1.06, -0.5];
+        hero.visible = s.hero ?? true;
+        hero.position.set(a[0] + (b[0] - a[0]) * rp, a[1] + (b[1] - a[1]) * rp + Math.sin(rp * Math.PI) * 0.12, a[2] + (b[2] - a[2]) * rp);
+        hero.rotation.set(0, (1 - rp) * 0.6, Math.sin(rp * Math.PI) * 0.3);
+        const bc = BANDS[s.bands ?? "1M"]; bands.forEach((m, i) => m.material.color.setHex(bc[i]));
+        const d = s.dev ?? 0; dev.visible = d > 0.01 && !s.modern; dev.scale.setScalar(Math.max(0.01, d));
+        mod.visible = !!s.modern; dl.intensity = (s.glow ?? 0) * 0.25;
+        ep.material.emissive = new THREE.Color(0x5fd070); ep.material.emissiveIntensity = (s.glow ?? 0) * 0.6;
+      },
+    };
+  },
+
   signal(scene) {
     // Street corner with a traffic light (pole front-right). state: lit "r"|"y"|"g"|"" , flip 0..1 (housing turns upside down = green on top),
     // cb 0..1 (colour-blind view: red and green lamps both turn olive), smash 0..1 (red lens broken), irish (green bunting + flags), many (more lights down the street).

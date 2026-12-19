@@ -1,0 +1,91 @@
+{
+ "video": "Folge58_FixItLater_v2_EN",
+ "duration": 12.5,
+ "ui_overlap": {
+  "top tabs": {
+   "share_of_frames": 0.02,
+   "seconds": [
+    11.5
+   ]
+  },
+  "right buttons": {
+   "share_of_frames": 0.98,
+   "seconds": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.25,
+    1.5,
+    1.75,
+    2.0,
+    2.25,
+    2.5,
+    2.75,
+    3.0,
+    3.25,
+    3.5,
+    3.75,
+    4.0,
+    4.25,
+    4.5,
+    4.75,
+    5.0,
+    5.25,
+    5.5,
+    5.75,
+    6.0,
+    6.25,
+    6.5,
+    6.75,
+    7.0,
+    7.25,
+    7.5,
+    7.75,
+    8.0,
+    8.25,
+    8.5,
+    8.75,
+    9.0,
+    9.25,
+    9.5,
+    9.75,
+    10.0
+   ]
+  },
+  "bottom caption": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  }
+ },
+ "motion_per_second": [
+  9.65,
+  2.22,
+  3.41,
+  2.1,
+  1.42,
+  1.5,
+  3.17,
+  2.02,
+  3.68,
+  2.7,
+  1.05,
+  20.74
+ ],
+ "dead_seconds": [
+  10
+ ],
+ "first_second": {
+  "brightness": 160.53236389160156,
+  "contrast": 49.96565628051758,
+  "colourfulness": 31.44644546508789
+ },
+ "loop_difference": 17.1,
+ "font_sizes": [],
+ "audio": {
+  "first_half_s_db": -11.011659622192383,
+  "median_db": -14.369073867797852,
+  "silent_windows": 0,
+  "lufs": -14.3
+ }
+}
