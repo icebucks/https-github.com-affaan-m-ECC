@@ -1596,6 +1596,103 @@ const SETS = {
     };
   },
 
+  cabin(scene) {
+    // Airliner cabin side wall at z -1.0 with 3 oval windows (centres x -1.3 / 0 / 1.3, y 1.3). Each window: inner plastic pane
+    // z -1.03, middle pane z -1.07 with the breather hole (x, 1.3 - 0.17), outer pane z -1.11. Clouds + wing outside.
+    // state: t, fog 0..1 (frost on the hero window x 0), shade 0..1 (hero window blind down), pax (bool, not drawn here).
+    scene.background = new THREE.Color(0x8fc3f0);
+    lights(scene, { sun: [3, 8, -6], target: [0, 1, -1], sunI: 2.2, hemi: 1.1, env: 0.7, box: 6 });
+    const W = 8, H = 3.2, WX = [-1.3, 0, 1.3], WY = 1.3, RX = 0.165, RY = 0.235;
+    const wallTex = canvasTex(1024, 410, (g, w, h) => {
+      g.fillStyle = "#eef0f2"; g.fillRect(0, 0, w, h); noise(g, w, h, 900, 0.04, 5);
+      g.fillStyle = "#dfe3e8"; g.fillRect(0, h * 0.78, w, h * 0.22);
+      g.globalCompositeOperation = "destination-out";
+      for (const x of WX) { g.beginPath(); g.ellipse((x + W / 2) * 128, (3.0 - WY) * 128, RX * 128, RY * 128, 0, 0, 7); g.fill(); }
+    }, [1, 1]);
+    const wm = mat(0xffffff, { map: wallTex, r: 0.8 }); wm.alphaTest = 0.5;
+    const wall = plane(W, H, wm); put(wall, 0, 1.4, -1.0); scene.add(wall);
+    const back = plane(W, H, mat(0xd6dade)); put(back, 0, 1.4, -1.16, Math.PI); scene.add(back);   // outer skin (seen from outside only)
+    back.visible = false;
+    const fl = plane(10, 6, mat(0x5d6f8a, { r: 1 })); put(fl, 0, 0, 1.5, 0, -Math.PI / 2); scene.add(fl);
+    const ceil = plane(10, 6, mat(0xf4f5f6)); put(ceil, 0, 2.75, 1.5, 0, Math.PI / 2); scene.add(ceil);
+    add(scene, put(rbox(W, 0.45, 0.55, 0xf2f3f5, { rad: 0.06 }), 0, 2.25, -0.72));
+    for (let i = -3; i <= 3; i++) add(scene, put(rbox(0.02, 0.4, 0.02, 0xc5c9ce), i * 1.3 + 0.65, 2.25, -0.44));
+    // seats (rows perpendicular to the wall), backs on the left of each row
+    const seatM = mat(0x2f4f86, { r: 0.85 }), headM = mat(0xeef0f2, { r: 0.9 });
+    for (const x of WX) {
+      add(scene, put(rbox(0.12, 0.8, 0.5, 0, { material: seatM, rad: 0.05 }), x + 0.44, 0.86, -0.6, 0, 0, 0.12));
+      add(scene, put(rbox(0.13, 0.18, 0.46, 0, { material: headM, rad: 0.04 }), x + 0.39, 1.22, -0.6, 0, 0, 0.12));
+      add(scene, put(rbox(0.55, 0.12, 0.5, 0, { material: seatM, rad: 0.05 }), x + 0.72, 0.46, -0.6));
+      add(scene, put(rbox(0.06, 0.4, 0.06, 0x9aa0a8, { m: 0.6 }), x + 0.72, 0.2, -0.6));
+      add(scene, put(rbox(0.5, 0.05, 0.06, 0x9aa0a8, { m: 0.6 }), x + 0.72, 0.66, -0.36));
+    }
+    const ell = (r1, r2) => { const g = new THREE.CircleGeometry(1, 48); g.scale(r1, r2, 1); return g; };
+    let fogM = null, shade = null;
+    for (const x of WX) {
+      const rev = mesh(new THREE.CylinderGeometry(1, 1, 0.13, 48, 1, true), mat(0xe6e8eb, { side: THREE.DoubleSide, r: 0.7 }));
+      rev.scale.set(RX, 1, RY); put(rev, x, WY, -1.065, 0, Math.PI / 2); scene.add(rev);
+      add(scene, put(mesh(ell(RX * 0.98, RY * 0.98), mat(0xdff0ff, { t: true, o: 0.16, r: 0.05, dw: false }), false), x, WY, -1.03));
+      add(scene, put(mesh(ell(RX * 0.9, RY * 0.9), mat(0xd6ecff, { t: true, o: 0.12, r: 0.05, dw: false }), false), x, WY, -1.07));
+      add(scene, put(mesh(ell(RX * 0.9, RY * 0.9), mat(0xd0e8ff, { t: true, o: 0.1, r: 0.05, dw: false }), false), x, WY, -1.11));
+      add(scene, put(cyl(0.0045, 0.0045, 0.004, 0x223344, { material: basic(0x2a3644) }), x, WY - 0.17, -1.068, 0, Math.PI / 2));
+      add(scene, put(mesh(new THREE.TorusGeometry(0.006, 0.0015, 8, 20), mat(0x8a96a6, { m: 0.4 })), x, WY - 0.17, -1.066));
+      if (x === 0) {
+        fogM = mat(0xffffff, { t: true, o: 0, map: canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#e8eef3"; g.fillRect(0, 0, w, h); noise(g, w, h, 3000, 0.25, 7, false); for (let i = 0; i < 60; i++) { g.strokeStyle = "rgba(255,255,255,0.5)"; g.beginPath(); const a = i * 0.7, r = 20 + (i * 37) % 110; g.moveTo(128, 128); g.lineTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); g.stroke(); } }), dw: false });
+        add(scene, put(mesh(ell(RX * 0.98, RY * 0.98), fogM, false), x, WY, -1.026));
+        shade = mesh(new THREE.PlaneGeometry(RX * 2.1, RY * 2.1), mat(0xe9ebee, { r: 0.8 }), false); put(shade, x, WY, -1.015); scene.add(shade);
+      }
+    }
+    // outside: sky, cloud sea, wing
+    backdrop(scene, TEX.sky("#5e9fe0", "#e9f4fc"), -60, 200, 90, 0);
+    const CN = 60, cl = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 12), mat(0xffffff, { r: 1, e: 0xffffff, ei: 0.25 }), CN); cl.castShadow = false; scene.add(cl);
+    const dm = new THREE.Object3D(), R = rng(21), CP = [];
+    for (let i = 0; i < CN; i++) CP.push([(R() - 0.5) * 90, -10 - R() * 3, -28 - R() * 35, 2.5 + R() * 3.5]);
+    const wing = new THREE.Group(); put(wing, 1.6, 0.6, -3.2, -0.35); scene.add(wing);
+    add(wing, put(rbox(9, 0.12, 1.6, 0xe9ecef, { m: 0.3, r: 0.4, rad: 0.05 }), 4.2, 0, 0));
+    add(wing, put(rbox(0.6, 0.6, 0.08, 0x2f4f86, { rad: 0.04 }), 8.6, 0.32, 0.3));
+    add(wing, put(cyl(0.45, 0.45, 1.6, 0xd7dbe0, { m: 0.4, r: 0.3 }), 2.6, -0.55, 0.2, 0, Math.PI / 2));
+    return {
+      update(s) {
+        const t = s.t ?? 0;
+        for (let i = 0; i < CN; i++) { const [x, y, z, r] = CP[i]; let xx = ((x - t * 1.2) % 90 + 135) % 90 - 45; dm.position.set(xx, y, z); dm.scale.set(r * 1.6, r * 0.55, r); dm.updateMatrix(); cl.setMatrixAt(i, dm.matrix); }
+        cl.instanceMatrix.needsUpdate = true;
+        fogM.opacity = 0.92 * (s.fog ?? 0);
+        const sh = s.shade ?? 0; shade.visible = sh > 0.01; shade.scale.set(1, Math.max(0.01, sh), 1); shade.position.y = WY + RY * 1.05 * (1 - sh);
+        wing.position.y = 0.6 + Math.sin(t * 1.3) * 0.02;
+      },
+    };
+  },
+
+  sky(scene) {
+    // Airliner above a cloud sea, flying +x. state: t (clouds stream past, gentle bob).
+    scene.background = new THREE.Color(0x6aa9e6);
+    lights(scene, { sun: [4, 10, 6], target: [0, 0, 0], sunI: 2.6, hemi: 1.1, env: 0.7, box: 8 });
+    backdrop(scene, TEX.sky("#3f86d6", "#dcecfa"), -80, 300, 120, 10);
+    const pl = new THREE.Group(); scene.add(pl);
+    const body = mesh(new THREE.CapsuleGeometry(0.6, 5.2, 10, 32), mat(0xf3f5f7, { r: 0.35, m: 0.2 })); put(body, 0, 0, 0, 0, 0, Math.PI / 2); body.scale.set(1, 1, 1); pl.add(body);
+    add(pl, put(rbox(5.4, 0.1, 1.205, 0x2f4f86, { rad: 0.04 }), -0.2, -0.18, 0));
+    for (let i = 0; i < 20; i++) add(pl, put(rbox(0.09, 0.13, 0.02, 0x22303f, { rad: 0.03 }), -2.3 + i * 0.23, 0.17, 0.585));
+    add(pl, put(rbox(0.3, 0.16, 0.04, 0x22303f, { rad: 0.04 }), 3.05, 0.24, 0.45, -0.5));
+    const wg = new THREE.Group(); put(wg, 0.2, -0.3, 0); pl.add(wg);
+    for (const sd of [-1, 1]) {
+      const w = rbox(1.3, 0.1, 5.2, 0xe4e8ec, { m: 0.3, r: 0.4, rad: 0.04 }); put(w, -0.8 * 1, 0, sd * 2.8, sd * -0.45); wg.add(w);
+      add(wg, put(cyl(0.32, 0.32, 1.1, 0xd7dbe0, { m: 0.4, r: 0.3 }), 0.25, -0.45, sd * 1.8, 0, 0, Math.PI / 2));
+      add(wg, put(rbox(0.5, 0.05, 1.6, 0xe4e8ec, { rad: 0.02 }), -3.0, 0.35, sd * 0.9, sd * -0.4));
+    }
+    add(pl, put(rbox(1.0, 1.4, 0.08, 0x2f4f86, { rad: 0.03 }), -2.95, 1.0, 0, 0, 0, -0.45));
+    const CN = 90, cl = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 12), mat(0xffffff, { r: 1, e: 0xffffff, ei: 0.25 }), CN); cl.castShadow = false; scene.add(cl);
+    const dm = new THREE.Object3D(), R = rng(33), CP = [];
+    for (let i = 0; i < CN; i++) CP.push([(R() - 0.5) * 80, -4.5 - R() * 2.5, -30 + R() * 34, 1.6 + R() * 3]);
+    return {
+      update(s) {
+        const t = s.t ?? 0;
+        for (let i = 0; i < CN; i++) { const [x, y, z, r] = CP[i]; const xx = ((x - t * 6) % 80 + 120) % 80 - 40; dm.position.set(xx, y, z); dm.scale.set(r * 1.7, r * 0.5, r); dm.updateMatrix(); cl.setMatrixAt(i, dm.matrix); }
+        cl.instanceMatrix.needsUpdate = true;
+        pl.position.y = Math.sin(t * 0.9) * 0.08; pl.rotation.z = Math.sin(t * 0.7) * 0.02;
+      },
+    };
+  },
+
   signal(scene) {
     // Street corner with a traffic light (pole front-right). state: lit "r"|"y"|"g"|"" , flip 0..1 (housing turns upside down = green on top),
     // cb 0..1 (colour-blind view: red and green lamps both turn olive), smash 0..1 (red lens broken), irish (green bunting + flags), many (more lights down the street).

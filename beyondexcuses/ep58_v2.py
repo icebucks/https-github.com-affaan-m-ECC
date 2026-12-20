@@ -284,12 +284,14 @@ def frame(c, t):
         else:
             chip(c, 540, 1190, f"WEEK {week(t)}" + ("  >>" if lapse > 0.5 else ""), AMBER if lapse > 0.5 else (255, 240, 210), size=34 + 16 * lapse)
         pop = 1 + 0.3 * (1 - seg(t, TURN, TURN + 0.25)) * (TURN < t < TURN + 0.5)
-        if t < TURN or t >= LOOP0:
-            chip(c, 250, 430, "1 LOOSE SCREW" if week(t) == 1 else f"STILL LOOSE · WK {week(t)}", GREY, size=30)
-            chip(c, 780, 430, "FIXED ✓ 5 MIN", AMBER, size=30)
-        else:
-            chip(c, 250, 430, "CRASH · POT BROKEN", RED, size=30, pop=pop)
-            chip(c, 780, 430, "STILL STANDING ✓", AMBER, size=30, pop=pop)
+        # 20.12.: chips at y 430 sit under hook line 2 and the CTA chip -> hidden while those show
+        ca = seg(t, HOOK_OUT - 0.4, HOOK_OUT) * (1 - seg(t, T_END - 1.3, T_END - 1.1))
+        if ca > 0.01 and (t < TURN or t >= LOOP0):
+            chip(c, 250, 430, "1 LOOSE SCREW" if week(t) == 1 else f"STILL LOOSE · WK {week(t)}", GREY, size=30, a=ca)
+            chip(c, 780, 430, "FIXED ✓ 5 MIN", AMBER, size=30, a=ca)
+        elif ca > 0.01:
+            chip(c, 250, 430, "CRASH · POT BROKEN", RED, size=30, pop=pop, a=ca)
+            chip(c, 780, 430, "STILL STANDING ✓", AMBER, size=30, pop=pop, a=ca)
     for ts, who, txt in TALK:
         if ts < t < ts + 1.2:
             a = seg(t, ts, ts + 0.12) * (1 - seg(t, ts + 1.0, ts + 1.2))

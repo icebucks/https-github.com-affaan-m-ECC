@@ -58,6 +58,7 @@ python3 ../clips/tiktok_upload.py --account builtlikethat draft out/<NAME>.mp4
 | 13 | 💡 | ✅ Herzschrittmacher (BLT13) | Greatbatch, falscher Widerstand eingebaut (1956) |
 | 14 | 🛠 | ✅ Ampel: Rot oben (BLT12) | Erkennbarkeit auch bei Farbenblindheit |
 | 15 | 💡 | 🔎 Sicherheitsglas | Bénédictus, heruntergefallener Kolben (1903) |
+| 16 | 🛠 | ✅ Loch im Flugzeugfenster (BLT14) | Druckausgleich: Außenscheibe trägt die Last, Mittelscheibe ist Reserve; gegen Beschlagen |
 
 ## Posten
 - 1 Folge/Tag (Start: 3–4 pro Woche, bis sich die Pipeline eingespielt hat).

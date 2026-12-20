@@ -1,0 +1,52 @@
+{
+ "video": "Folge59_Toothache_v2_EN",
+ "duration": 12.5,
+ "ui_overlap": {
+  "top tabs": {
+   "share_of_frames": 0.02,
+   "seconds": [
+    11.5
+   ]
+  },
+  "right buttons": {
+   "share_of_frames": 0.06,
+   "seconds": [
+    0.0,
+    0.25,
+    11.5
+   ]
+  },
+  "bottom caption": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  }
+ },
+ "motion_per_second": [
+  8.72,
+  2.73,
+  3.59,
+  1.99,
+  1.73,
+  1.76,
+  2.67,
+  1.82,
+  2.07,
+  3.28,
+  1.82,
+  20.0
+ ],
+ "dead_seconds": [],
+ "first_second": {
+  "brightness": 162.6439666748047,
+  "contrast": 51.38132858276367,
+  "colourfulness": 31.486525058746338
+ },
+ "loop_difference": 16.0,
+ "font_sizes": [],
+ "audio": {
+  "first_half_s_db": -11.072957992553711,
+  "median_db": -14.410482406616211,
+  "silent_windows": 0,
+  "lufs": -14.3
+ }
+}
