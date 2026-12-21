@@ -1693,6 +1693,156 @@ const SETS = {
     };
   },
 
+  flasklab(scene) {
+    // Paris lab 1903. Bench top y 0.97 (z -2.55), shelf on the back wall (y 1.75). Hero round-bottom flask FL.
+    // state: year, fall 0..1 (flask drops from the bench edge to the floor), crack 0..1 (crack net on the flask, shape kept),
+    // film 0..1 (dried plastic skin inside glows), fpos [x,y,z] + frot (override flask pose, e.g. held), mask (WWI gas mask on bench),
+    // lam 0..1 (glass | plastic | glass slabs slide together on a stand), lamv (stand visible).
+    scene.background = new THREE.Color(0xd9ccb0);
+    lights(scene, { sun: [-4, 7, 4], target: [0, 0.8, -2], sunI: 2.2, hemi: 1.0, env: 0.6 });
+    const fl = plane(16, 14, mat(0xffffff, { map: TEX.planks("#7a5638", [6, 5]), r: 0.8 })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    const wm = mat(0xffffff, { map: TEX.blocks("#d8c7a2", [4, 2]), r: 0.95 });
+    add(scene, put(mesh(new THREE.BoxGeometry(16, 4.6, 0.2), wm), 0, 2.3, -3.4));
+    add(scene, put(mesh(new THREE.BoxGeometry(0.2, 4.6, 12), wm), -4.4, 2.3, 1.0));
+    const cal = plane(0.55, 0.69, mat(0xffffff, { map: TEX.calendar("1903"), r: 0.8 })); put(cal, -1.7, 2.15, -3.29); scene.add(cal); let calY = "1903";
+    // shelf + bottles
+    add(scene, put(rbox(3.0, 0.05, 0.3, 0x6b4a2e), 0.9, 1.75, -3.15));
+    for (const x of [-0.5, 2.3]) add(scene, put(rbox(0.04, 0.2, 0.25, 0x5a3e26), x, 1.65, -3.18));
+    const R = rng(51);
+    for (let i = 0; i < 10; i++) { const c = [0x5aa7d6, 0xd6a35a, 0x7cc48a, 0xb06ad6, 0xe07a6a][i % 5]; const h = 0.16 + R() * 0.14;
+      add(scene, put(cyl(0.06, 0.07, h, c, { r: 0.15, t: true, o: 0.78 }), -0.35 + i * 0.27, 1.775 + h / 2, -3.15));
+      add(scene, put(cyl(0.025, 0.025, 0.05, 0x3a2a1c), -0.35 + i * 0.27, 1.8 + h, -3.15)); }
+    // bench
+    const top = rbox(4.2, 0.1, 0.9, 0xffffff, { material: mat(0xffffff, { map: TEX.planks("#8d6440", [2, 1]) }), rad: 0.02 }); put(top, 0, 0.92, -2.55); scene.add(top);
+    for (const x of [-2.0, 2.0]) for (const z of [-2.9, -2.2]) add(scene, put(rbox(0.08, 0.9, 0.08, 0x4a3524), x, 0.45, z));
+    const glass = mat(0xe6f6ff, { r: 0.05, t: true, o: 0.3, side: THREE.DoubleSide, dw: false });
+    for (const [x, h, c] of [[-1.5, 0.26, 0x7cc48a], [-1.2, 0.2, 0xd6a35a], [1.6, 0.3, 0x5aa7d6]]) {
+      add(scene, put(cyl(0.08, 0.08, h, 0, { material: glass, open: true, cast: false }), x, 0.97 + h / 2, -2.65));
+      add(scene, put(cyl(0.075, 0.075, h * 0.5, c, { r: 0.2, cast: false }), x, 0.97 + h * 0.25, -2.65));
+    }
+    // burner + stand
+    add(scene, put(cyl(0.05, 0.07, 0.16, 0xb08a3a, { m: 0.7, r: 0.3 }), 1.25, 1.05, -2.5));
+    const ring_ = mesh(new THREE.TorusGeometry(0.1, 0.01, 8, 24), mat(0x333333, { m: 0.6 })); put(ring_, 1.25, 1.32, -2.5, 0, Math.PI / 2); scene.add(ring_);
+    add(scene, put(cyl(0.008, 0.008, 0.4, 0x333333, { m: 0.6 }), 1.4, 1.17, -2.5));
+    // bottle of "liquid plastic"
+    const bot = new THREE.Group(); put(bot, 0.2, 0.97, -2.5); scene.add(bot);
+    add(bot, put(cyl(0.09, 0.09, 0.26, 0x8a5a2a, { r: 0.15, t: true, o: 0.85 }), 0, 0.13, 0));
+    add(bot, put(cyl(0.035, 0.035, 0.06, 0x3a2a1c), 0, 0.29, 0));
+    add(bot, put(plane(0.14, 0.08, mat(0xffffff, { map: TEX.label("NITRATE", "#f4ead2", "#5a3a1a", 512, 260, "bold 96px Georgia"), r: 0.7 })), 0, 0.13, 0.092));
+    // hero flask
+    const FL = new THREE.Group(); scene.add(FL);
+    const fg = mat(0xeaf8ff, { r: 0.04, t: true, o: 0.32, dw: false });
+    add(FL, put(sph(0.13, 0, { material: fg, cast: false }), 0, 0, 0));
+    add(FL, put(cyl(0.035, 0.035, 0.17, 0, { material: fg, open: true, cast: false }), 0, 0.2, 0));
+    add(FL, put(mesh(new THREE.TorusGeometry(0.037, 0.008, 8, 20), fg, false), 0, 0.285, 0, 0, Math.PI / 2));
+    const filmM = mat(0xffd98a, { t: true, o: 0.0, e: 0xffc860, ei: 0.0, r: 0.2, dw: false, side: THREE.DoubleSide });
+    const film = sph(0.122, 0, { material: filmM, cast: false }); FL.add(film);
+    const crackTex = canvasTex(512, 256, (g, w, h) => {
+      g.clearRect(0, 0, w, h); const r = rng(77);
+      g.strokeStyle = "rgba(255,255,255,0.9)"; g.lineCap = "round";
+      for (let k = 0; k < 2; k++) { const cx = w * (0.25 + 0.5 * k), cy = h * 0.62;
+        for (let i = 0; i < 11; i++) { let x = cx, y = cy, a = i / 11 * 6.28 + r() * 0.3; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x, y);
+          for (let s = 0; s < 6; s++) { a += (r() - 0.5) * 0.6; x += Math.cos(a) * 18; y += Math.sin(a) * 14; g.lineTo(x, y); } g.stroke(); }
+        for (let rr = 1; rr <= 2; rr++) { g.lineWidth = 1.8; g.beginPath(); for (let i = 0; i <= 16; i++) { const a = i / 16 * 6.28, q = rr * 26 * (0.85 + 0.3 * r()); const x = cx + Math.cos(a) * q, y = cy + Math.sin(a) * q * 0.8; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); } }
+    });
+    const crackM = new THREE.MeshBasicMaterial({ map: crackTex, transparent: true, opacity: 0, depthWrite: false });
+    const crack = mesh(new THREE.SphereGeometry(0.133, 32, 20), crackM, false); FL.add(crack);
+    const F0 = [0.85, 0.97 + 0.13, -2.2], F1 = [1.0, 0.13, -1.7];
+    // WWI gas mask
+    const mask = new THREE.Group(); put(mask, 0.45, 1.17, -2.45, -0.15); scene.add(mask);
+    const face = sph(0.17, 0x55603f, { r: 0.8 }); face.scale.set(1, 1.15, 0.6); mask.add(face);
+    for (const sd of [-1, 1]) {
+      add(mask, put(cyl(0.065, 0.065, 0.03, 0x8a7a4a, { m: 0.6, r: 0.4 }), sd * 0.075, 0.05, 0.085, 0, Math.PI / 2));
+      add(mask, put(cyl(0.05, 0.05, 0.032, 0, { material: mat(0xcfeaff, { t: true, o: 0.6, r: 0.05, e: 0x9fd0ff, ei: 0.25 }), cast: false }), sd * 0.075, 0.05, 0.09, 0, Math.PI / 2));
+    }
+    add(mask, put(cyl(0.06, 0.07, 0.14, 0x6a6a5a, { m: 0.4 }), 0, -0.16, 0.08, 0, 0.5));
+    // laminated sandwich on a stand (edge-on at an angle so the 3 layers read)
+    const lam = new THREE.Group(); put(lam, 0.35, 0.97, -2.4, 1.0); scene.add(lam);
+    add(lam, put(rbox(0.6, 0.04, 0.16, 0x3a2a1c), 0, 0.02, 0));
+    const gm = mat(0xbfe6f6, { r: 0.05, t: true, o: 0.55, m: 0.1 }), pm = mat(0xffc24a, { r: 0.3, t: true, o: 0.85, e: 0xffa020, ei: 0.15 });
+    const L1 = put(rbox(0.56, 0.4, 0.022, 0, { material: gm, rad: 0.004 }), 0, 0.24, 0); lam.add(L1);
+    const L2 = put(rbox(0.56, 0.4, 0.012, 0, { material: pm, rad: 0.002 }), 0, 0.24, 0); lam.add(L2);
+    const L3 = put(rbox(0.56, 0.4, 0.022, 0, { material: gm, rad: 0.004 }), 0, 0.24, 0); lam.add(L3);
+    return {
+      update(s) {
+        if (s.year && s.year !== calY) { calY = s.year; cal.material.map = TEX.calendar(s.year); cal.material.needsUpdate = true; }
+        const u = s.fall ?? 0;
+        if (s.fpos) { FL.position.set(...s.fpos); FL.rotation.set(0, 0, s.frot ?? 0); }
+        else {
+          FL.position.set(F0[0] + (F1[0] - F0[0]) * u, F0[1] + (F1[1] - F0[1]) * u * u, F0[2] + (F1[2] - F0[2]) * u);
+          FL.rotation.set(0, 0, -1.45 * Math.min(1, u * 1.1));
+        }
+        crackM.opacity = Math.min(1, s.crack ?? 0);
+        const f = s.film ?? 0; filmM.opacity = 0.15 + 0.45 * f; filmM.emissiveIntensity = 0.9 * f; filmM.needsUpdate = true;
+        mask.visible = !!s.mask; bot.visible = s.bottle ?? true;
+        lam.visible = !!s.lamv; const g = (1 - (s.lam ?? 1)) * 0.11;
+        L1.position.z = -0.018 - g; L3.position.z = 0.018 + g; L2.position.z = 0;
+      },
+    };
+  },
+
+  wind(scene) {
+    // Driver's view through a windshield (glass plane centre (0, 1.3, -1.0), tilted back). Road + trees stream past with t.
+    // state: t, web 0..1 (spiderweb crack spreads from the impact point, pane stays), shatter 0..1 (plain glass bursts into shards
+    // flying at the camera, pane disappears), old (1900s car: brass frame, wooden dash).
+    scene.background = new THREE.Color(0x9fcbee);
+    lights(scene, { sun: [3, 9, -8], target: [0, 0, -10], sunI: 2.4, hemi: 1.1, env: 0.6, box: 14 });
+    backdrop(scene, TEX.sky("#4f93dc", "#e6f2fb"), -80, 260, 100, 0);
+    const ground = plane(200, 200, mat(0x7fae5a, { r: 1 })); put(ground, 0, -0.2, -60, 0, -Math.PI / 2); scene.add(ground);
+    const road = plane(5, 200, mat(0x4a4d55, { r: 0.9 })); put(road, 0, -0.19, -60, 0, -Math.PI / 2); scene.add(road);
+    const DN = 30, dash_ = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.15, 1.6), mat(0xf2f2e8), DN); dash_.rotation.x = 0; scene.add(dash_);
+    const TN = 50, trees = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 2.6, 10), mat(0x3f7a3a, { r: 0.9 }), TN); scene.add(trees);
+    const dm = new THREE.Object3D(), R = rng(61), TP = [];
+    for (let i = 0; i < TN; i++) TP.push([(R() < 0.5 ? -1 : 1) * (4.5 + R() * 9), -R() * 120, 0.7 + R() * 0.8]);
+    // cabin: dash, pillars, roof
+    const dashNew = rbox(3.2, 0.5, 1.0, 0x22252c, { r: 0.85, rad: 0.12 }); put(dashNew, 0, 0.72, -0.55); scene.add(dashNew);
+    const dashOld = rbox(3.2, 0.5, 1.0, 0xffffff, { material: mat(0xffffff, { map: TEX.planks("#8a5a32", [2, 1]) }), rad: 0.05 }); put(dashOld, 0, 0.72, -0.55); scene.add(dashOld);
+    const frameNew = new THREE.Group(), frameOld = new THREE.Group(); scene.add(frameNew, frameOld);
+    for (const [grp, col, m] of [[frameNew, 0x1c1e24, 0.2], [frameOld, 0xc9a24a, 0.85]]) {
+      for (const sd of [-1, 1]) add(grp, put(rbox(0.12, 1.1, 0.12, col, { m, r: 0.35 }), sd * 1.15, 1.42, -0.95, 0, -0.35 * 0, sd * 0.05));
+      add(grp, put(rbox(2.5, 0.12, 0.14, col, { m, r: 0.35 }), 0, 1.95, -1.05));
+      add(grp, put(rbox(2.5, 0.06, 0.1, col, { m, r: 0.35 }), 0, 0.97, -0.9));
+    }
+    add(scene, put(rbox(3.2, 0.06, 2.2, 0x2a2c33, { r: 0.9 }), 0, 2.02, 0.1));
+    const wheel = mesh(new THREE.TorusGeometry(0.36, 0.04, 14, 40), mat(0x15161a, { r: 0.6 })); put(wheel, -0.55, 0.95, -0.05, 0, -0.45); scene.add(wheel);
+    const paneM = mat(0xdff2ff, { t: true, o: 0.12, r: 0.04, dw: false });
+    const pane = mesh(new THREE.PlaneGeometry(2.3, 0.96), paneM, false); put(pane, 0, 1.46, -0.98, 0, -0.32); scene.add(pane);
+    const IMP = [0.28, 1.42, -0.965];
+    const webTex = canvasTex(1024, 1024, (g, w, h) => {
+      g.clearRect(0, 0, w, h); const r = rng(88), cx = w / 2, cy = h / 2; g.lineCap = "round";
+      const rays = [];
+      for (let i = 0; i < 18; i++) { let x = cx, y = cy, a = i / 18 * 6.28 + r() * 0.2; const pts = [[x, y]];
+        for (let s = 0; s < 14; s++) { a += (r() - 0.5) * 0.35; x += Math.cos(a) * 36; y += Math.sin(a) * 36; pts.push([x, y]); } rays.push(pts); }
+      for (const [lw, col] of [[5.5, "rgba(255,255,255,0.8)"], [2, "rgba(40,50,60,0.8)"]]) {
+        g.lineWidth = lw; g.strokeStyle = col;
+        for (const pts of rays) { g.beginPath(); pts.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+        for (let ring = 2; ring < 12; ring += 2) { g.beginPath(); rays.forEach((pts, k) => { const [x, y] = pts[Math.min(ring, pts.length - 1)]; const j = (r() - 0.5) * 10; k ? g.lineTo(x + j, y + j) : g.moveTo(x + j, y + j); }); g.closePath(); g.stroke(); }
+      }
+      g.fillStyle = "rgba(255,255,255,0.9)"; g.beginPath(); g.arc(cx, cy, 16, 0, 7); g.fill();
+    });
+    const webM = new THREE.MeshBasicMaterial({ map: webTex, transparent: true, opacity: 0, depthWrite: false });
+    const web = mesh(new THREE.PlaneGeometry(1.1, 1.1), webM, false); put(web, IMP[0], IMP[1], IMP[2], 0, -0.32); scene.add(web);
+    const SN = 90, shards = new THREE.InstancedMesh(new THREE.CircleGeometry(0.09, 3), mat(0xeef9ff, { t: true, o: 0.9, r: 0.05, m: 0.3, side: THREE.DoubleSide, e: 0xffffff, ei: 0.45 }), SN); shards.frustumCulled = false; scene.add(shards);
+    const SV = []; for (let i = 0; i < SN; i++) SV.push([(R() - 0.5) * 2.2, (R() - 0.5) * 0.9, 0.6 + R() * 2.2, (R() - 0.5) * 1.5, R() * 6, 0.5 + R() * 1.3]);
+    return {
+      update(s) {
+        const t = s.t ?? 0, old = !!s.old;
+        for (let i = 0; i < DN; i++) { const z = -((i * 4 - t * 14) % 120 + 120) % 120 - 2; dm.position.set(0, -0.185, z); dm.rotation.set(-Math.PI / 2, 0, 0); dm.scale.setScalar(1); dm.updateMatrix(); dash_.setMatrixAt(i, dm.matrix); }
+        dash_.instanceMatrix.needsUpdate = true;
+        for (let i = 0; i < TN; i++) { const [x, z0, sc] = TP[i]; const z = -(((-z0) + t * 14) % 120) + 0 - 6; dm.position.set(x, 1.1 * sc - 0.2, z - 0); dm.rotation.set(0, 0, 0); dm.scale.setScalar(sc); dm.updateMatrix(); trees.setMatrixAt(i, dm.matrix); }
+        trees.instanceMatrix.needsUpdate = true;
+        dashNew.visible = !old; dashOld.visible = old; frameNew.visible = !old; frameOld.visible = old; wheel.visible = !old;
+        const w = s.web ?? 0; webM.opacity = w > 0.01 ? 1 : 0; web.scale.setScalar(Math.max(0.01, 0.15 + 0.85 * w));
+        const sh = s.shatter ?? 0; pane.visible = sh < 0.02; shards.visible = sh > 0.02;
+        if (sh > 0.02) {
+          for (let i = 0; i < SN; i++) { const [x, y, vz, vy, sp, sc] = SV[i]; const u = sh;
+            dm.position.set(x * (1 + u * 0.6), 1.46 + y + vy * u - 1.2 * u * u, -0.98 + vz * u * 0.75); dm.rotation.set(sp * u * 3, sp * u * 2, sp); dm.scale.setScalar(sc); dm.updateMatrix(); shards.setMatrixAt(i, dm.matrix); }
+          shards.instanceMatrix.needsUpdate = true;
+        }
+      },
+    };
+  },
+
   signal(scene) {
     // Street corner with a traffic light (pole front-right). state: lit "r"|"y"|"g"|"" , flip 0..1 (housing turns upside down = green on top),
     // cb 0..1 (colour-blind view: red and green lamps both turn olive), smash 0..1 (red lens broken), irish (green bunting + flags), many (more lights down the street).
