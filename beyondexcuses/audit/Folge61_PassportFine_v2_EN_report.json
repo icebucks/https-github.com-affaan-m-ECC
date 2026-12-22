@@ -1,0 +1,48 @@
+{
+ "video": "Folge61_PassportFine_v2_EN",
+ "duration": 12.5,
+ "ui_overlap": {
+  "top tabs": {
+   "share_of_frames": 0.02,
+   "seconds": [
+    11.5
+   ]
+  },
+  "right buttons": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  },
+  "bottom caption": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  }
+ },
+ "motion_per_second": [
+  8.57,
+  1.68,
+  6.95,
+  5.25,
+  5.35,
+  4.03,
+  4.58,
+  2.63,
+  2.16,
+  3.09,
+  2.2,
+  20.96
+ ],
+ "dead_seconds": [],
+ "first_second": {
+  "brightness": 160.43894958496094,
+  "contrast": 51.79438781738281,
+  "colourfulness": 33.294060707092285
+ },
+ "loop_difference": 15.5,
+ "font_sizes": [],
+ "audio": {
+  "first_half_s_db": -11.067634582519531,
+  "median_db": -14.415299415588379,
+  "silent_windows": 0,
+  "lufs": -14.3
+ }
+}

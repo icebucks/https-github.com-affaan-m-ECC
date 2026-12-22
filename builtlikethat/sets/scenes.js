@@ -1843,6 +1843,80 @@ const SETS = {
     };
   },
 
+  manhole(scene) {
+    // Street with a manhole at (0, 0, 0). Asphalt has an alpha cut-out (round r 0.33 or square side 0.62 by state.shape).
+    // Shaft 3 m deep with ladder. Lid group: state.lid = [x, y, z, rx, ry, rz, spin] (rotation order YXZ, spin = about the lid's
+    // own axis, for rolling). Round lid r 0.36, square lid 0.66. state: t, shape "round"|"square", cones (bool).
+    scene.background = new THREE.Color(0xa9d0f0);
+    lights(scene, { sun: [-3, 8, 5], target: [0, 0, -1], sunI: 2.5, hemi: 1.0, env: 0.6, box: 8 });
+    const GW = 14, GD = 14, GZ = -3;                                 // ground plane: x -7..7, z -10..4
+    const holeTex = (sq) => canvasTex(1024, 1024, (g, w, h) => {
+      g.fillStyle = "#55585f"; g.fillRect(0, 0, w, h); noise(g, w, h, 4000, 0.06, 9);
+      g.fillStyle = "#e8e4d6"; for (let i = 0; i < 6; i++) g.fillRect(w * 0.5 - 6, h * (0.05 + i * 0.09), 12, h * 0.04);
+      g.globalCompositeOperation = "destination-out";
+      const cx = w * (0 + GW / 2) / GW, cy = h * (0 - (GZ - GD / 2)) / GD;
+      if (sq) { const r = 0.31 / GW * w; g.fillRect(cx - r, cy - r, 2 * r, 2 * r); }
+      else { g.beginPath(); g.arc(cx, cy, 0.33 / GW * w, 0, 7); g.fill(); }
+    });
+    const TR = holeTex(false), TS = holeTex(true);
+    const gm = mat(0xffffff, { map: TR, r: 0.9 }); gm.alphaTest = 0.5;
+    const ground = plane(GW, GD, gm); put(ground, 0, 0, GZ, 0, -Math.PI / 2); scene.add(ground);
+    // sidewalk + buildings
+    add(scene, put(rbox(GW, 0.15, 2.0, 0xc9c4b8, { r: 0.9 }), 0, 0.075, -4.6));
+    add(scene, put(rbox(GW, 0.16, 0.12, 0x9a968c, { r: 0.9 }), 0, 0.08, -3.6));
+    for (const [x, w, h, c] of [[-4.5, 3.2, 5, "#c98a6a"], [-1.2, 3.0, 6.5, "#d8c7a2"], [2.0, 3.2, 5.5, "#9fb4c8"], [5.2, 3.0, 6, "#c9a0a0"]])
+      add(scene, put(rbox(w, h, 0.4, 0xffffff, { material: mat(0xffffff, { map: TEX.blocks(c, [2, 3]), r: 0.9 }) }), x, h / 2, -5.8));
+    // cones
+    const cones = new THREE.Group(); scene.add(cones);
+    for (const [x, z] of [[-0.9, 0.5], [0.95, -0.6], [-0.7, -0.9]]) {
+      add(cones, put(cyl(0.02, 0.16, 0.45, 0xf07a2a, { r: 0.6 }), x, 0.225, z));
+      add(cones, put(cyl(0.11, 0.135, 0.07, 0xffffff, { r: 0.6 }), x, 0.2, z));
+      add(cones, put(rbox(0.36, 0.03, 0.36, 0x2a2a2a), x, 0.015, z));
+    }
+    // shafts
+    const cm = mat(0xffffff, { map: TEX.concrete("#6d6a64", [2, 3]), r: 0.95, side: THREE.BackSide });
+    const shR = new THREE.Group(), shS = new THREE.Group(); scene.add(shR, shS);
+    add(shR, put(mesh(new THREE.CylinderGeometry(0.33, 0.33, 3, 32, 1, true), cm), 0, -1.5, 0));
+    add(shR, put(mesh(new THREE.TorusGeometry(0.345, 0.03, 10, 40), mat(0x3a3c40, { m: 0.6, r: 0.4 })), 0, 0.005, 0, 0, Math.PI / 2));
+    const cmF = mat(0xffffff, { map: TEX.concrete("#6d6a64", [2, 3]), r: 0.95 });
+    for (const [x, z, ry] of [[0, -0.31, 0], [0, 0.31, Math.PI], [-0.31, 0, Math.PI / 2], [0.31, 0, -Math.PI / 2]])
+      add(shS, put(plane(0.62, 3, cmF), x, -1.5, z, ry));
+    for (const [x, z, w, d] of [[0, -0.33, 0.7, 0.04], [0, 0.33, 0.7, 0.04], [-0.33, 0, 0.04, 0.7], [0.33, 0, 0.04, 0.7]])
+      add(shS, put(rbox(w, 0.02, d, 0x3a3c40, { m: 0.6, r: 0.4 }), x, 0.005, z));
+    const bottom = plane(0.8, 0.8, mat(0x3c3a36, { r: 1 })); put(bottom, 0, -3, 0, 0, -Math.PI / 2); scene.add(bottom);
+    for (let k = 0; k < 9; k++) add(scene, put(cyl(0.012, 0.012, 0.3, 0x9aa0a8, { m: 0.7 }), 0, -0.25 - k * 0.3, -0.27, 0, 0, Math.PI / 2));
+    const lamp = new THREE.PointLight(0xfff0d0, 3, 4, 1.5); lamp.position.set(0, -2.2, 0); scene.add(lamp);
+    // lids
+    const lidTex = canvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = "#4a4c52"; g.fillRect(0, 0, w, h); noise(g, w, h, 2500, 0.1, 3);
+      g.strokeStyle = "#6c6f76"; g.lineWidth = 10;
+      for (let r = 60; r < 250; r += 60) { g.beginPath(); g.arc(256, 256, r, 0, 7); g.stroke(); }
+      for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; g.beginPath(); g.moveTo(256 + Math.cos(a) * 60, 256 + Math.sin(a) * 60); g.lineTo(256 + Math.cos(a) * 240, 256 + Math.sin(a) * 240); g.stroke(); }
+      g.fillStyle = "#7a7e86"; g.font = "bold 64px Arial"; g.textAlign = "center"; g.fillText("SEWER", 256, 278);
+    });
+    const sqTex = canvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = "#4a4c52"; g.fillRect(0, 0, w, h); noise(g, w, h, 2500, 0.1, 4);
+      g.strokeStyle = "#6c6f76"; g.lineWidth = 10; for (let k = 1; k < 8; k++) { g.beginPath(); g.moveTo(k * 64, 20); g.lineTo(k * 64, 492); g.stroke(); g.beginPath(); g.moveTo(20, k * 64); g.lineTo(492, k * 64); g.stroke(); }
+      g.strokeRect(20, 20, 472, 472);
+    });
+    const LG = new THREE.Group(); LG.rotation.order = "YXZ"; scene.add(LG);
+    const spin = new THREE.Group(); LG.add(spin);
+    const iron = mat(0x4a4c52, { m: 0.55, r: 0.45 });
+    const lidR = new THREE.Group(); spin.add(lidR);
+    add(lidR, mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.05, 48), [iron, mat(0xffffff, { map: lidTex, m: 0.5, r: 0.45 }), iron]));
+    const lidS = new THREE.Group(); spin.add(lidS);
+    add(lidS, rbox(0.66, 0.05, 0.66, 0xffffff, { material: mat(0xffffff, { map: sqTex, m: 0.5, r: 0.45 }), rad: 0.01 }));
+    return {
+      update(s) {
+        const sq = s.shape === "square";
+        if (gm.map !== (sq ? TS : TR)) { gm.map = sq ? TS : TR; gm.needsUpdate = true; }
+        shR.visible = !sq; shS.visible = sq; lidR.visible = !sq; lidS.visible = sq; cones.visible = s.cones ?? true;
+        const l = s.lid ?? [0, 0.025, 0, 0, 0, 0, 0];
+        LG.position.set(l[0], l[1], l[2]); LG.rotation.set(l[3], l[4], l[5]); spin.rotation.y = l[6] ?? 0;
+      },
+    };
+  },
+
   signal(scene) {
     // Street corner with a traffic light (pole front-right). state: lit "r"|"y"|"g"|"" , flip 0..1 (housing turns upside down = green on top),
     // cb 0..1 (colour-blind view: red and green lamps both turn olive), smash 0..1 (red lens broken), irish (green bunting + flags), many (more lights down the street).
