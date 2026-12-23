@@ -1,0 +1,59 @@
+{
+ "video": "Folge62_ReadItLater_v2_EN",
+ "duration": 12.5,
+ "ui_overlap": {
+  "top tabs": {
+   "share_of_frames": 0.02,
+   "seconds": [
+    11.5
+   ]
+  },
+  "right buttons": {
+   "share_of_frames": 0.2,
+   "seconds": [
+    0.0,
+    0.25,
+    1.0,
+    3.5,
+    4.0,
+    8.25,
+    8.75,
+    11.25,
+    11.5,
+    12.25
+   ]
+  },
+  "bottom caption": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  }
+ },
+ "motion_per_second": [
+  9.48,
+  2.06,
+  3.72,
+  2.32,
+  2.2,
+  1.58,
+  4.82,
+  2.61,
+  2.52,
+  3.81,
+  1.89,
+  21.07
+ ],
+ "dead_seconds": [],
+ "first_second": {
+  "brightness": 161.13430786132812,
+  "contrast": 51.753108978271484,
+  "colourfulness": 32.582608222961426
+ },
+ "loop_difference": 18.0,
+ "font_sizes": [],
+ "audio": {
+  "first_half_s_db": -11.075851440429688,
+  "median_db": -14.420780181884766,
+  "silent_windows": 0,
+  "lufs": -14.3
+ }
+}

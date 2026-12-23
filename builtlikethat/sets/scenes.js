@@ -256,6 +256,28 @@ function sedan(color, capSide = 1) {
   return g;
 }
 
+function slinkyMesh(scene, color = 0xc8ccd2, N = 70, R = 0.07) {
+  // Slinky as N rings along a cubic bezier pts = [a, c1, c2, b] (each [x,y,z]); rings face along the curve tangent.
+  const im = new THREE.InstancedMesh(new THREE.TorusGeometry(R, R * 0.09, 6, 28), mat(color, { m: 0.9, r: 0.25 }), N);
+  im.castShadow = true; im.frustumCulled = false; scene.add(im);
+  const d = new THREE.Object3D(), P = new THREE.Vector3(), T = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
+  const V = (p) => new THREE.Vector3(p[0], p[1], p[2]);
+  return {
+    set(pts) {
+      im.visible = !!pts; if (!pts) return;
+      const [a, c1, c2, b] = pts.map(V);
+      for (let i = 0; i < N; i++) {
+        const u = i / (N - 1), v = 1 - u;
+        P.set(0, 0, 0).addScaledVector(a, v * v * v).addScaledVector(c1, 3 * v * v * u).addScaledVector(c2, 3 * v * u * u).addScaledVector(b, u * u * u);
+        T.set(0, 0, 0).addScaledVector(c1.clone().sub(a), 3 * v * v).addScaledVector(c2.clone().sub(c1), 6 * v * u).addScaledVector(b.clone().sub(c2), 3 * u * u);
+        if (T.lengthSq() < 1e-8) T.set(0, 1, 0);
+        d.position.copy(P); d.quaternion.setFromUnitVectors(Z, T.normalize()); d.updateMatrix(); im.setMatrixAt(i, d.matrix);
+      }
+      im.instanceMatrix.needsUpdate = true;
+    },
+  };
+}
+
 const SETS = {
   garage(scene) {
     scene.background = new THREE.Color(0xb9c4d0);
@@ -1913,6 +1935,126 @@ const SETS = {
         shR.visible = !sq; shS.visible = sq; lidR.visible = !sq; lidS.visible = sq; cones.visible = s.cones ?? true;
         const l = s.lid ?? [0, 0.025, 0, 0, 0, 0, 0];
         LG.position.set(l[0], l[1], l[2]); LG.rotation.set(l[3], l[4], l[5]); spin.rotation.y = l[6] ?? 0;
+      },
+    };
+  },
+
+  springlab(scene) {
+    // 1943 engineer workshop. Wall z -3.4, shelf (top y 1.45, x -0.6..0.6, z -3.05), desk (top y 0.92, x 0.2..2.2, z -2.7),
+    // book steps on the desk, chair seat y 0.5 at x 2.0, floor.  Navy instrument box on the desk (x 1.8) on 4 springs.
+    // state: year, sl / sl2 = slinky bezier [[a],[c1],[c2],[b]] (null hides), rock (instrument wobble, rad), coils (wire tests 0..1)
+    scene.background = new THREE.Color(0xcfc3a8);
+    lights(scene, { sun: [-3, 7, 4], target: [0.6, 0.8, -2.6], sunI: 2.2, hemi: 1.0, env: 0.6, box: 6 });
+    const fl = plane(16, 14, mat(0xffffff, { map: TEX.planks("#6f5034", [6, 5]), r: 0.8 })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    const wm = mat(0xffffff, { map: TEX.blocks("#9fb0a0", [4, 2]), r: 0.95 });
+    add(scene, put(mesh(new THREE.BoxGeometry(16, 4.6, 0.2), wm), 0, 2.3, -3.5));
+    const cal = plane(0.5, 0.63, mat(0xffffff, { map: TEX.calendar("1943"), r: 0.8 })); put(cal, -1.6, 2.0, -3.39); scene.add(cal); let calY = "1943";
+    const NAVY = plane(0.9, 0.5, mat(0xffffff, { map: TEX.label("U.S. NAVY", "#1f3a68", "#f4e9c8", 1024, 560, "bold 170px Poppins, Arial"), r: 0.7 })); put(NAVY, 1.5, 2.05, -3.39); scene.add(NAVY);
+    // shelf + spare springs
+    add(scene, put(rbox(1.3, 0.05, 0.42, 0x5a3e26), 0, 1.425, -3.18));
+    for (const x of [-0.55, 0.55]) add(scene, put(rbox(0.04, 0.22, 0.3, 0x4a3420), x, 1.3, -3.3));
+    const springM = mat(0xc8ccd2, { m: 0.9, r: 0.28 });
+    for (const x of [-0.45, -0.3]) { const g = new THREE.Group(); put(g, x, 1.45, -3.2); scene.add(g);
+      for (let k = 0; k < 14; k++) add(g, put(mesh(new THREE.TorusGeometry(0.06, 0.006, 6, 24), springM), 0, 0.005 + k * 0.0105, 0, 0, Math.PI / 2)); }
+    // desk + books
+    add(scene, put(rbox(2.2, 0.08, 0.9, 0xffffff, { material: mat(0xffffff, { map: TEX.planks("#8d6440", [2, 1]) }), rad: 0.02 }), 1.2, 0.88, -2.75));
+    for (const x of [0.2, 2.2]) for (const z of [-3.1, -2.4]) add(scene, put(rbox(0.07, 0.86, 0.07, 0x4a3524), x, 0.43, z));
+    const BOOK = [[0.45, 0.24, 0x8a2f2a], [0.45, 0.24, 0x2f4a7a], [0.45, 0.06, 0x3f6a3a], [0.75, 0.1, 0x8a6a2a], [0.75, 0.06, 0x6a2a5a]];
+    let by = 0.92; for (const [x, h, c] of BOOK.slice(0, 2)) { add(scene, put(rbox(0.34, h / 2, 0.26, c, { r: 0.7, rad: 0.01 }), 0.85, by + h / 4, -2.95)); by += h / 2; }
+    add(scene, put(rbox(0.34, 0.1, 0.26, 0x8a6a2a, { r: 0.7, rad: 0.01 }), 1.22, 0.97, -2.9));
+    // blueprint
+    add(scene, put(plane(0.6, 0.4, mat(0x3a64a8, { r: 0.9 })), 1.3, 0.925, -2.6, 0.15, -Math.PI / 2));
+    // instrument box on springs
+    const ins = new THREE.Group(); put(ins, 1.85, 0.92, -2.85); scene.add(ins);
+    add(ins, put(rbox(0.4, 0.03, 0.3, 0x2a2c30), 0, 0.015, 0));
+    const box = new THREE.Group(); put(box, 0, 0.16, 0); ins.add(box);
+    add(box, rbox(0.34, 0.16, 0.24, 0x3c4a3a, { m: 0.3, r: 0.5 }));
+    add(box, put(cyl(0.07, 0.07, 0.02, 0xf3ecd9), 0, 0.03, 0.125, 0, Math.PI / 2));
+    const needle = put(rbox(0.005, 0.06, 0.004, 0xd33), 0, 0.05, 0.137); box.add(needle);
+    for (const [x, z] of [[-0.13, -0.08], [0.13, -0.08], [-0.13, 0.08], [0.13, 0.08]]) for (let k = 0; k < 6; k++)
+      add(ins, put(mesh(new THREE.TorusGeometry(0.025, 0.004, 6, 16), springM), x, 0.03 + k * 0.012, z, 0, Math.PI / 2));
+    // chair
+    add(scene, put(rbox(0.45, 0.05, 0.45, 0x5a3e26), 2.0, 0.5, -2.05));
+    add(scene, put(rbox(0.45, 0.5, 0.04, 0x5a3e26), 2.0, 0.75, -2.27));
+    for (const x of [1.8, 2.2]) for (const z of [-2.25, -1.85]) add(scene, put(rbox(0.04, 0.5, 0.04, 0x4a3420), x, 0.25, z));
+    // wire test coils on the desk
+    const tests = new THREE.Group(); put(tests, 0.55, 0.92, -2.5); scene.add(tests);
+    const TC = [0xb87333, 0xc8ccd2, 0x8a8f96, 0xd4af37];
+    for (let i = 0; i < 4; i++) { const g = new THREE.Group(); put(g, i * 0.16, 0, (i % 2) * 0.05); tests.add(g);
+      for (let k = 0; k < 10; k++) add(g, put(mesh(new THREE.TorusGeometry(0.05, 0.005, 6, 20), mat(TC[i], { m: 0.85, r: 0.3 })), 0, 0.005 + k * 0.011, 0, 0, Math.PI / 2)); }
+    const S1 = slinkyMesh(scene), S2 = slinkyMesh(scene);
+    return {
+      update(s) {
+        S1.set(s.sl); S2.set(s.sl2);
+        const r = s.rock ?? 0; box.rotation.z = r; box.rotation.x = r * 0.5; needle.rotation.z = -r * 3;
+        tests.visible = (s.coils ?? 0) > 0; tests.children.forEach((g, i) => g.visible = i < Math.ceil((s.coils ?? 0) * 4));
+        if (s.year && String(s.year) !== calY) { calY = String(s.year); cal.material.map = TEX.calendar(calY); cal.material.needsUpdate = true; }
+      },
+    };
+  },
+
+  stairs(scene) {
+    // Modern home staircase descending in +x: step k top y = 1.44 - 0.18k, x = k*0.3 .. (k+1)*0.3 (k = 0..7), z -1.6..-0.6.
+    // Landing (k = -1) x -1..0 at y 1.62. Floor at y 0 from x 2.4.  state: sl, sl2, sl3 (slinky beziers)
+    scene.background = new THREE.Color(0xf2ece2);
+    lights(scene, { sun: [-2, 7, 5], target: [1.2, 0.8, -1.1], sunI: 2.3, hemi: 1.1, env: 0.7, box: 6 });
+    const fl = plane(16, 14, mat(0xffffff, { map: TEX.planks("#c79a6a", [6, 5]), r: 0.6 })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    const wall = canvasTex(512, 512, (g, w, h) => { g.fillStyle = "#e9dfcf"; g.fillRect(0, 0, w, h); g.strokeStyle = "#ddd0bb"; g.lineWidth = 6;
+      for (let x = 0; x < w; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } }, [6, 3]);
+    add(scene, put(mesh(new THREE.BoxGeometry(16, 4.6, 0.2), mat(0xffffff, { map: wall, r: 0.9 })), 0, 2.3, -1.75));
+    const wood = mat(0xffffff, { map: TEX.planks("#a8744a", [1, 1]), r: 0.6 }), run = mat(0x9c3b3b, { r: 0.95 });
+    add(scene, put(rbox(1.2, 1.62, 1.0, 0, { material: wood, rad: 0.01 }), -0.6, 0.81, -1.1));
+    for (let k = 0; k < 8; k++) { const y = 1.44 - 0.18 * k;
+      add(scene, put(rbox(0.3, y, 1.0, 0, { material: wood, rad: 0.008 }), k * 0.3 + 0.15, y / 2, -1.1));
+      add(scene, put(rbox(0.3, 0.008, 0.5, 0x9c3b3b, { material: run }), k * 0.3 + 0.15, y + 0.004, -1.1)); }
+    // banister
+    const ban = mat(0x6a4a30, { r: 0.5 });
+    for (let k = 0; k < 8; k++) add(scene, put(cyl(0.015, 0.015, 0.8, 0, { material: mat(0xf4f1ea, { r: 0.6 }) }), k * 0.3 + 0.15, 1.44 - 0.18 * k + 0.4, -1.52));
+    const rail = put(rbox(2.6, 0.05, 0.06, 0, { material: ban }), 1.2, 1.44 - 0.18 * 3.5 + 0.82, -1.52, 0, 0, -Math.atan2(0.18, 0.3)); scene.add(rail);
+    // picture frames
+    for (const [x, y, c] of [[0.3, 2.4, "#7fa8c9"], [1.2, 2.2, "#e0b05a"], [2.1, 2.0, "#9cc48a"]]) {
+      add(scene, put(rbox(0.42, 0.34, 0.03, 0x3a2a1c), x, y, -1.64)); add(scene, put(plane(0.34, 0.26, mat(new THREE.Color(c).getHex(), { r: 0.8 })), x, y, -1.62)); }
+    add(scene, put(plant(1.0), 3.2, 0, -1.3));
+    const S = [slinkyMesh(scene, 0xd3d9e0), slinkyMesh(scene, 0xd94b8a), slinkyMesh(scene, 0x4a9ad9)];
+    return { update(s) { S[0].set(s.sl); S[1].set(s.sl2); S[2].set(s.sl3); } };
+  },
+
+  toystore(scene) {
+    // 1945 department-store toy counter. Counter top y 0.95 (x -1.4..1.4, z -1.6). Display stairs on the counter: 5 wooden
+    // steps x -0.9..0.6, top y 0.95 + 0.1*(4-k).  Box pile at x 1.0 (state.stock 0..1).  Back wall with toy shelves + sign.
+    // state: sl, sl2 (slinky beziers on the display stairs), stock, sign ("TOYS" or other)
+    scene.background = new THREE.Color(0xe9dcc4);
+    lights(scene, { sun: [-3, 7, 5], target: [0, 0.9, -1.8], sunI: 2.2, hemi: 1.1, env: 0.7, box: 7 });
+    const fl = plane(16, 14, mat(0xffffff, { map: TEX.tiles("#efe6d2", "#c9b994", [10, 8]), r: 0.4 })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    add(scene, put(mesh(new THREE.BoxGeometry(16, 4.6, 0.2), mat(0xf2e6cc, { r: 0.9 })), 0, 2.3, -3.4));
+    for (let i = -6; i <= 6; i++) add(scene, put(rbox(0.08, 4.6, 0.08, 0xd9c7a2), i * 1.2, 2.3, -3.28));
+    const sign = new THREE.Group(); put(sign, 0, 2.9, -3.25); scene.add(sign);
+    add(sign, rbox(2.6, 0.5, 0.08, 0x2a5a3a, { rad: 0.05 }));
+    const SL = (x) => TEX.label(x, "#2a5a3a", "#f4e3a1", 1024, 200, "bold 110px Poppins, Arial");
+    const signFace = add(sign, put(plane(2.5, 0.46, mat(0xffffff, { map: SL("TOYS · GAMES"), r: 0.6 })), 0, 0, 0.05)); let signTxt = "TOYS · GAMES";
+    // shelves with toys
+    const R = rng(17);
+    for (const y of [1.3, 1.9]) { add(scene, put(rbox(5.0, 0.05, 0.4, 0x8a6440), 0, y, -3.1));
+      for (let i = 0; i < 14; i++) { const c = [0xd9473e, 0xf2c230, 0x3d7fe2, 0x5aa36a, 0xe07a3a][i % 5], w = 0.18 + R() * 0.14, h = 0.16 + R() * 0.22;
+        add(scene, put(rbox(w, h, 0.22, c, { r: 0.6, rad: 0.01 }), -2.3 + i * 0.35, y + 0.025 + h / 2, -3.1)); } }
+    // counter
+    add(scene, put(rbox(2.8, 0.9, 0.7, 0x7a5232, { rad: 0.02 }), 0, 0.45, -1.6));
+    add(scene, put(rbox(2.9, 0.05, 0.8, 0xffffff, { material: mat(0xffffff, { map: TEX.planks("#a8744a", [2, 1]) }), rad: 0.01 }), 0, 0.925, -1.6));
+    add(scene, put(plane(1.6, 0.34, mat(0xffffff, { map: TEX.label("$1", "#d9473e", "#ffffff", 1024, 220), r: 0.6 })), 0, 0.5, -1.24));
+    const stepM = mat(0xffffff, { map: TEX.planks("#e2b98a", [1, 1]), r: 0.6 });
+    for (let k = 0; k < 5; k++) { const h = 0.1 * (5 - k); add(scene, put(rbox(0.3, h, 0.36, 0, { material: stepM, rad: 0.006 }), -0.9 + k * 0.3 + 0.15, 0.95 + h / 2, -1.6)); }
+    // box pile
+    const pile = new THREE.Group(); put(pile, 0.85, 0.95, -1.72); scene.add(pile);
+    const bxT = TEX.label("SLINKY", "#f2c230", "#2a2a2a", 512, 256, "bold 120px Poppins, Arial");
+    const boxes = [];
+    for (let i = 0; i < 12; i++) { const b = put(rbox(0.16, 0.08, 0.16, 0xffffff, { material: mat(0xffffff, { map: bxT, r: 0.6 }), rad: 0.005 }),
+      ((i % 3) - 1) * 0.17, 0.04 + Math.floor(i / 3) * 0.082, 0, (R() - 0.5) * 0.2); pile.add(b); boxes.push(b); }
+    const S1 = slinkyMesh(scene), S2 = slinkyMesh(scene);
+    return {
+      update(s) {
+        S1.set(s.sl); S2.set(s.sl2);
+        const st = s.stock ?? 1; boxes.forEach((b, i) => b.visible = i < Math.round(st * boxes.length));
+        if (s.sign && s.sign !== signTxt) { signTxt = s.sign; signFace.material.map = SL(s.sign); signFace.material.needsUpdate = true; }
       },
     };
   },
