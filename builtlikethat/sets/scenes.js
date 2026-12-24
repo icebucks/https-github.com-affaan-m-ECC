@@ -2059,6 +2059,100 @@ const SETS = {
     };
   },
 
+  bakery(scene) {
+    // Three stations on one long counter (top y 0.9, z -1.2..-0.4):
+    //  A) plate at x -2.6 with a hero cracker (holes) + bowl of puffy oyster crackers at x -2.0
+    //  B) open oven at x 0: interior floor y 0.95, tray y 1.0, hero cracker CR (0.5 m, displaced plane) at (0, 1.02, -0.85)
+    //  C) docker line at x 2.6..4.4: belt y 0.95 (z -0.8), roller with pins at x 3.2, dough tiles move +x with state.roll
+    // state: puff 0..1 (bubbles in the oven cracker), holes (bool), vent 0..1 (steam from holes), heat 0..1, burn 0..1,
+    //        roll (belt offset, m), trapped 0..1 (steam glow under the bubbles)
+    scene.background = new THREE.Color(0xf1e6d6);
+    lights(scene, { sun: [-2, 7, 5], target: [0, 1.0, -0.8], sunI: 2.2, hemi: 1.1, env: 0.7, box: 8 });
+    const fl = plane(16, 14, mat(0xffffff, { map: TEX.tiles("#efe6d8", "#d8cbb4", [10, 8]), r: 0.5 })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    add(scene, put(mesh(new THREE.BoxGeometry(16, 4.6, 0.2), mat(0xffffff, { map: TEX.tiles("#f6f2ea", "#e2dccf", [16, 8]), r: 0.6 })), 0, 2.3, -1.9));
+    add(scene, put(rbox(10, 0.9, 0.9, 0x6a8a9a, { rad: 0.02 }), 0, 0.45, -0.9));
+    add(scene, put(rbox(10.1, 0.05, 1.0, 0xffffff, { material: mat(0xffffff, { map: TEX.planks("#c9a27a", [8, 1]) }), rad: 0.01 }), 0, 0.925, -0.9));
+    const dough = (holes, burn = 0, puffy = false) => canvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = puffy ? "#efd7a4" : "#e2b46a"; g.fillRect(0, 0, w, h); noise(g, w, h, 2500, 0.08, 7); noise(g, w, h, 900, 0.06, 9, false);
+      const gr = g.createRadialGradient(w / 2, h / 2, w * 0.3, w / 2, h / 2, w * 0.75); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(120,60,10,0.45)");
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      if (burn > 0) { const R = rng(5); for (let i = 0; i < 7; i++) { const x = (0.2 + 0.6 * R()) * w, y = (0.2 + 0.6 * R()) * h;
+        const b = g.createRadialGradient(x, y, 0, x, y, 60); b.addColorStop(0, `rgba(70,35,10,${0.85 * burn})`); b.addColorStop(1, "rgba(70,35,10,0)"); g.fillStyle = b; g.fillRect(0, 0, w, h); } }
+      if (holes) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+        const x = w * (0.2 + i * 0.2), y = h * (0.2 + j * 0.2);
+        g.fillStyle = "#5a3412"; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill();
+        g.strokeStyle = "rgba(255,240,200,0.5)"; g.lineWidth = 3; g.beginPath(); g.arc(x - 2, y - 2, 12, 2.5, 4.2); g.stroke(); }
+    });
+    const T_PLAIN = dough(false), T_HOLES = dough(true), T_BURN = dough(false, 1), T_RAW = dough(false, 0, true), T_RAWH = dough(true, 0, true);
+    // A) plate + bowl
+    add(scene, put(cyl(0.3, 0.26, 0.03, 0xf8f8f4, { r: 0.3 }), -2.6, 0.965, -0.85));
+    const plateCr = put(rbox(0.32, 0.012, 0.32, 0xffffff, { material: [0, 0, 0, 0, 0, 0].map((_, k) => k === 2 ? mat(0xffffff, { map: T_HOLES, r: 0.8 }) : mat(0xc8964e, { r: 0.8 })), rad: 0.004 }), -2.6, 0.99, -0.85, 0.3);
+    scene.add(plateCr);
+    add(scene, put(cyl(0.2, 0.13, 0.12, 0x3d6fb0, { r: 0.4 }), -1.95, 1.0, -0.95));
+    const R = rng(23);
+    for (let i = 0; i < 16; i++) { const a = R() * 6.28, r = R() * 0.13; const s = sph(0.035, 0xe9c88a, { r: 0.8 }); s.scale.set(1, 0.6, 1); put(s, -1.95 + Math.cos(a) * r, 1.07 + R() * 0.04, -0.95 + Math.sin(a) * r); scene.add(s); }
+    // B) oven
+    const ov = new THREE.Group(); put(ov, 0, 0.93, -0.95); scene.add(ov);
+    const dark = mat(0x2a2c30, { m: 0.5, r: 0.4, side: THREE.DoubleSide });
+    add(ov, put(rbox(1.3, 0.06, 0.9, 0x2a2c30), 0, 0.0, 0)); add(ov, put(rbox(1.3, 0.06, 0.9, 0x2a2c30), 0, 0.7, 0));
+    add(ov, put(rbox(0.06, 0.76, 0.9, 0x2a2c30), -0.65, 0.35, 0)); add(ov, put(rbox(0.06, 0.76, 0.9, 0x2a2c30), 0.65, 0.35, 0));
+    add(ov, put(rbox(1.3, 0.76, 0.04, 0x1e2024), 0, 0.35, -0.45));
+    add(ov, put(rbox(1.4, 0.25, 0.92, 0xd9dde2, { m: 0.6, r: 0.3 }), 0, 0.85, 0));
+    for (let k = 0; k < 3; k++) add(ov, put(cyl(0.04, 0.04, 0.03, 0x2a2c30), -0.4 + k * 0.4, 0.87, 0.47, 0, Math.PI / 2));
+    const hm = mat(0x401a08, { r: 0.5 }); hm.emissive = new THREE.Color(0xff5a10); hm.emissiveIntensity = 0;
+    for (const y of [0.06, 0.64]) for (let k = 0; k < 4; k++) add(ov, put(cyl(0.012, 0.012, 1.15, 0, { material: hm }), 0, y, -0.3 + k * 0.2, 0, 0, Math.PI / 2));
+    const glow = new THREE.PointLight(0xff7a30, 0, 2.5, 1.5); glow.position.set(0, 0.4, 0); ov.add(glow);
+    add(ov, put(rbox(0.9, 0.015, 0.7, 0x8a8f96, { m: 0.8, r: 0.35 }), 0, 0.1, 0));
+    // hero cracker (displaced)
+    const SEG = 60, CW = 0.5, geo = new THREE.PlaneGeometry(CW, CW, SEG, SEG); geo.rotateX(-Math.PI / 2);
+    const base = geo.attributes.position.array.slice();
+    const crM = mat(0xffffff, { map: T_PLAIN, r: 0.75, side: THREE.DoubleSide });
+    const CR = new THREE.Mesh(geo, crM); CR.castShadow = true; put(CR, 0, 1.045, -0.95); scene.add(CR);
+    const BUB = []; { const r2 = rng(31); for (let i = 0; i < 10; i++) BUB.push([(r2() - 0.5) * 0.34, (r2() - 0.5) * 0.34, 0.025 + r2() * 0.035, 0.03 + r2() * 0.02]); }
+    let lastPuff = -1, lastHoles = null;
+    // steam
+    const SN = 160, steam = new THREE.InstancedMesh(new THREE.SphereGeometry(0.006, 8, 6), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, roughness: 1 }), SN);
+    steam.frustumCulled = false; scene.add(steam);
+    const d = new THREE.Object3D(), HP = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) HP.push([-0.15 + i * 0.1, -0.15 + j * 0.1]);
+    // C) docker line
+    add(scene, put(rbox(2.2, 0.05, 0.5, 0x33363c, { r: 0.7 }), 3.5, 0.975, -0.8));
+    for (const x of [2.4, 4.6]) add(scene, put(cyl(0.04, 0.04, 0.52, 0x8a8f96, { m: 0.8 }), x, 0.975, -0.8, 0, Math.PI / 2));
+    const roller = new THREE.Group(); put(roller, 3.2, 1.11, -0.8); scene.add(roller);
+    add(roller, put(cyl(0.08, 0.08, 0.46, 0xc8ccd2, { m: 0.85, r: 0.3 }), 0, 0, 0, 0, Math.PI / 2));
+    for (let a = 0; a < 12; a++) for (let z = 0; z < 5; z++) { const pin = cyl(0.003, 0.005, 0.03, 0x9aa0a8, { m: 0.9 }); const an = a / 12 * 6.28;
+      pin.position.set(Math.cos(an) * 0.092, Math.sin(an) * 0.092, -0.18 + z * 0.09); pin.rotation.z = an - Math.PI / 2; roller.add(pin); }
+    add(scene, put(rbox(0.06, 0.25, 0.04, 0x55606e), 3.2, 1.1, -1.07));
+    const tiles = []; const tRaw = mat(0xffffff, { map: T_RAW, r: 0.8 }), tDoc = mat(0xffffff, { map: T_RAWH, r: 0.8 });
+    for (let i = 0; i < 8; i++) { const t = put(rbox(0.3, 0.012, 0.3, 0xffffff, { material: tRaw, rad: 0.003 }), 0, 1.007, -0.8); scene.add(t); tiles.push(t); }
+    return {
+      update(s) {
+        const puff = s.puff ?? 0, holes = !!s.holes, burn = s.burn ?? 0;
+        if (puff !== lastPuff || holes !== lastHoles) {
+          lastPuff = puff; lastHoles = holes;
+          const p = geo.attributes.position.array;
+          for (let i = 0; i < p.length; i += 3) {
+            const x = base[i], z = base[i + 2]; let y = 0;
+            for (const [bx, bz, bh, bs] of BUB) y += (holes ? 0.03 : 1) * puff * bh * Math.exp(-((x - bx) ** 2 + (z - bz) ** 2) / (2 * bs * bs));
+            const edge = Math.max(Math.abs(x), Math.abs(z)) / (CW / 2); y *= Math.max(0, 1 - Math.pow(edge, 6));
+            p[i + 1] = base[i + 1] + y;
+          }
+          geo.attributes.position.needsUpdate = true; geo.computeVertexNormals();
+        }
+        const want = holes ? T_HOLES : (burn > 0.5 ? T_BURN : T_PLAIN); if (crM.map !== want) { crM.map = want; crM.needsUpdate = true; }
+        const heat = s.heat ?? 0; hm.emissiveIntensity = 1.8 * heat; glow.intensity = 0.9 * heat;
+        const v = s.vent ?? 0, t = s.t ?? 0;
+        for (let i = 0; i < SN; i++) {
+          const [hx, hz] = HP[i % HP.length], ph = ((i * 0.618) % 1), u = (t * 0.7 + ph) % 1;
+          d.position.set(hx + 0.01 * Math.sin(i + t * 3), 1.05 + u * 0.45, -0.95 + hz + 0.01 * Math.cos(i * 1.3 + t * 2));
+          d.scale.setScalar(v > 0 ? v * (0.5 + 1.4 * u) : 0.0001); d.updateMatrix(); steam.setMatrixAt(i, d.matrix);
+        }
+        steam.instanceMatrix.needsUpdate = true;
+        const roll = s.roll ?? 0; roller.rotation.z = -roll / 0.1;
+        tiles.forEach((tl, i) => { const x = 2.45 + ((i * 0.36 + roll) % 2.88); tl.position.x = x; tl.visible = x < 4.5; tl.material = x > 3.2 ? tDoc : tRaw; });
+      },
+    };
+  },
+
   signal(scene) {
     // Street corner with a traffic light (pole front-right). state: lit "r"|"y"|"g"|"" , flip 0..1 (housing turns upside down = green on top),
     // cb 0..1 (colour-blind view: red and green lamps both turn olive), smash 0..1 (red lens broken), irish (green bunting + flags), many (more lights down the street).
