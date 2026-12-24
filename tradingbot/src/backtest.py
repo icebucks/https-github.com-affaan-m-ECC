@@ -14,11 +14,12 @@ class Kosten:
     def verkauf(self, p, stop=False): return p * (1 - self.rutsch - (self.stop if stop else 0)) * (1 - self.fee)
 
 
-def simuliere(d, a, e, n, k, cfg, kapital, faktor=1.0):
-    """Handelt an den Tagen a..e-1 (Positionen in den Arrays d). Offenes wird zum letzten Schluss verkauft."""
+def simuliere(d, a, e, n, k, cfg, kapital, faktor=1.0, hoechststand=None):
+    """Handelt an den Tagen a..e-1 (Positionen in den Arrays d). Offenes wird zum letzten Schluss verkauft.
+    hoechststand: höchster Kontostand aus früheren Abschnitten, damit der Notaus ihn nicht vergisst."""
     o, h, l, c = d["eroeffnung"], d["hoch"], d["tief"], d["schluss"]
     trend, atr = im_trend(c, n), schwankung(h, l, c, cfg["strategie"]["atr_tage"])
-    ko, ri = Kosten(cfg["kosten"], faktor), Risiko(cfg["risiko"], kapital)
+    ko, ri = Kosten(cfg["kosten"], faktor), Risiko(cfg["risiko"], max(kapital, hoechststand or 0.0))
     geld, stueck, stop, warten, gestern = kapital, 0.0, 0.0, False, kapital
     trades, konto, einsatz, notaus = [], [], [], []
 
@@ -55,7 +56,7 @@ def simuliere(d, a, e, n, k, cfg, kapital, faktor=1.0):
             ri.gestoppt = True; notaus.append(i)
         ri.tagesende(konto[-1], gestern, i); gestern = konto[-1]
         if not trend[i]: warten = False
-    return {"konto": np.array(konto), "trades": trades, "einsatz": np.array(einsatz), "notaus": notaus, "ende": geld}
+    return {"konto": np.array(konto), "trades": trades, "einsatz": np.array(einsatz), "notaus": notaus, "ende": geld, "hoechststand": ri.hoechststand}
 
 
 def kaufen_und_halten(d, a, e, cfg, kapital, faktor=1.0):
@@ -75,6 +76,7 @@ def walk_forward(d, cfg, faktor=1.0, n_f=1.0, k_f=1.0, protokoll=None, lauf="bas
     T, S = cfg["test"], cfg["strategie"]
     ein, tes, N = T["einstellen_tage"], T["testen_tage"], len(d["schluss"])
     geld, konto, einsatz, trades, absch = float(cfg["konto"]["startkapital"]), [], [], [], []
+    hoch = geld
     a = ein
     while a + tes <= N:
         best = None
@@ -88,7 +90,9 @@ def walk_forward(d, cfg, faktor=1.0, n_f=1.0, k_f=1.0, protokoll=None, lauf="bas
                                       "rendite": ren, "max_verlust": mv, "trades": len(r["trades"]), "punkte": punkte})
                 if best is None or punkte > best[0]: best = (punkte, n, k)
         n, k = int(round(best[1] * n_f)), best[2] * k_f
-        r = simuliere(d, a, a + tes, n, k, cfg, geld, faktor)
+        r = simuliere(d, a, a + tes, n, k, cfg, geld, faktor, hoch)
+        # Nach einem Notaus startet im nächsten Abschnitt alles neu (Annahme: Freigabe durch den Nutzer), auch der Höchststand
+        hoch = r["ende"] if r["notaus"] else r["hoechststand"]
         absch.append({"von": a, "bis": a + tes - 1, "n": n, "k": k, "start": geld, "ende": r["ende"], "trades": len(r["trades"]),
                       "max_verlust": max_verlust(r["konto"], geld), "notaus": len(r["notaus"])})
         if protokoll is not None:

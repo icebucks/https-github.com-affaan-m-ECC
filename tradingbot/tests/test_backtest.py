@@ -92,3 +92,9 @@ def test_walk_forward_nahtlos():
     x = copy.deepcopy(d)
     for v in x.values(): v[912:] *= 3
     assert walk_forward(x, CFG)["abschnitte"][0] == s[0]                   # Zukunft ändert ersten Abschnitt nicht
+
+
+def test_notaus_vergisst_hoechststand_nicht():
+    d = reihe(np.r_[np.linspace(100, 130, 80), 128, 100, 100, 100])
+    assert not simuliere(d, 60, 84, 50, 3.0, CFG, 1000.)["notaus"]
+    assert simuliere(d, 60, 84, 50, 3.0, CFG, 1000., hoechststand=1170.)["notaus"]     # 1000 € sind schon 14,5 % darunter

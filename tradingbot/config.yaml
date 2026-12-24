@@ -60,4 +60,5 @@ kriterien:                     # ALLE müssen erfüllt sein, sonst: nicht bestan
 steuer:                        # nur grobe Schätzung zur Information, keine Steuerberatung
   persoenlicher_satz: 35.0     # % ANNAHME
   freigrenze_pro_jahr: 1000    # € private Veräußerungsgeschäfte (§ 23 EStG)
+  freigrenze_bis_2023: 600     # € frühere Freigrenze
   steuerfrei_nach_tagen: 365   # länger gehaltene Bitcoin

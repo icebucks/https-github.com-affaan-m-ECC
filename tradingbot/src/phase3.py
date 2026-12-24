@@ -30,12 +30,12 @@ def gleicher_einsatz(d, a, e, anteil):
 
 
 def steuer(trades, zeit):
-    """GROBE Schätzung § 23 EStG: je Kalenderjahr, Freigrenze, persönlicher Satz. Verlustvortrag vereinfacht weggelassen."""
+    """GROBE Schätzung § 23 EStG: je Kalenderjahr, Freigrenze (bis 2023: 600 €), persönlicher Satz. Verlustvortrag vereinfacht weggelassen."""
     s, jahre = CFG["steuer"], {}
     for t in trades:
         if t["ende"] - t["start"] <= s["steuerfrei_nach_tagen"]:
             j = iso(int(zeit[t["ende"]]))[:4]; jahre[j] = jahre.get(j, 0) + t["gewinn"]
-    return sum(g * s["persoenlicher_satz"] / 100 for g in jahre.values() if g >= s["freigrenze_pro_jahr"]), jahre
+    return sum(g * s["persoenlicher_satz"] / 100 for j, g in jahre.items() if g >= (s["freigrenze_pro_jahr"] if j >= "2024" else s["freigrenze_bis_2023"])), jahre
 
 
 def alles(t, protokoll, name):
@@ -68,15 +68,17 @@ def alles(t, protokoll, name):
 
 
 if __name__ == "__main__":
-    ent = pd.read_csv(W / "data" / "kurse_entwicklung.csv"); bs = pd.read_csv(W / "data" / "roh" / "bitstamp.csv")
+    ent = pd.read_csv(W / "data" / "kurse_entwicklung.csv")
+    bs = pd.read_csv(W / "data" / "roh" / "bitstamp.csv", nrows=int((ent.zeit.iloc[-1] - 1460764800) // 86400 + 1))   # ab 16.04.2016, endet mit dem Entwicklungsteil
+    assert bs.zeit.iloc[-1] == ent.zeit.iloc[-1]
     b = ent[SP + ["zeit"]].merge(bs[["zeit"] + SP], on="zeit", how="left", suffixes=("", "_b"))   # Bitstamp, davor (vor 04/2016) Coinbase; nur Entwicklungstage
     for s in SP: b[s] = b[s + "_b"].fillna(b[s])
     prot = []; e = {"coinbase": alles(ent, prot, "coinbase"), "bitstamp_gegenprobe": alles(b, prot, "bitstamp")}
     (W / "reports").mkdir(exist_ok=True)
     with (W / "reports" / "varianten.csv").open("w", newline="") as h:
         w = csv.DictWriter(h, list(prot[0])); w.writeheader(); w.writerows(prot)
-    (W / "reports" / "phase3.json").write_text(json.dumps(e, indent=1, ensure_ascii=False) + "\n")
+    (W / "reports" / "phase3.json").write_text(json.dumps(e, indent=1, ensure_ascii=False, default=lambda z: z.item()) + "\n")
     print("Varianten protokolliert:", len(prot))
     for q, x in e.items():
         print("=====", q); print(x["kriterien"])
-        print(pd.DataFrame(x["laeufe"]).T.to_string()); print(pd.DataFrame(x["abschnitte"]).round(3).to_string()); print(json.dumps(x["info"], indent=0, ensure_ascii=False))
+        print(pd.DataFrame(x["laeufe"]).T.to_string()); print(pd.DataFrame(x["abschnitte"]).round(3).to_string()); print(json.dumps(x["info"], indent=0, ensure_ascii=False, default=lambda z: z.item()))
