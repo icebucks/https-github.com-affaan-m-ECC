@@ -1,0 +1,26 @@
+{
+  "coinbase": {
+    "url": "https://api.exchange.coinbase.com/products/BTC-EUR/candles?granularity=86400",
+    "abgerufen_utc": "2026-12-24T20:09:10Z",
+    "zeilen": 4260,
+    "von": "2015-04-23T00:00:00Z",
+    "bis": "2026-12-23T00:00:00Z",
+    "sha256": "505f8dfd4e0337b2900316ca26debcf20dc7650ebbb3da786a423acd21c753a5"
+  },
+  "bitstamp": {
+    "url": "https://www.bitstamp.net/api/v2/ohlc/btceur/?step=86400&limit=1000",
+    "abgerufen_utc": "2026-12-24T20:09:08Z",
+    "zeilen": 3904,
+    "von": "2016-04-16T00:00:00Z",
+    "bis": "2026-12-23T00:00:00Z",
+    "sha256": "80e5218cc0433d288a24267e7418aac68801d1d2155f1553803d45f5dbf51409"
+  },
+  "kraken": {
+    "url": "https://api.kraken.com/0/public/OHLC?pair=XBTEUR&interval=1440",
+    "abgerufen_utc": "2026-12-24T20:09:04Z",
+    "zeilen": 720,
+    "von": "2025-01-03T00:00:00Z",
+    "bis": "2026-12-23T00:00:00Z",
+    "sha256": "ba7ee8feaf22e06fac8b0957e0a1796a54af728a9e1017bf0faf3b54e0de7229"
+  }
+}

@@ -1,0 +1,554 @@
+{
+  "roh": {
+    "coinbase": {
+      "duplikate": 0,
+      "nicht_mitternacht_utc": 0,
+      "fehlende_tage": [
+        "2015-04-25",
+        "2015-04-26",
+        "2016-07-12"
+      ],
+      "unlogische_kerzen": 0,
+      "leere_werte": 0
+    },
+    "bitstamp": {
+      "duplikate": 0,
+      "nicht_mitternacht_utc": 0,
+      "fehlende_tage": [],
+      "unlogische_kerzen": 0,
+      "leere_werte": 0
+    },
+    "kraken": {
+      "duplikate": 0,
+      "nicht_mitternacht_utc": 0,
+      "fehlende_tage": [],
+      "unlogische_kerzen": 0,
+      "leere_werte": 0
+    }
+  },
+  "fertig": {
+    "duplikate": 0,
+    "nicht_mitternacht_utc": 0,
+    "fehlende_tage": [],
+    "unlogische_kerzen": 0,
+    "leere_werte": 0
+  },
+  "aus_bitstamp_ergaenzt": [
+    "2016-07-12"
+  ],
+  "versatz_bitstamp": {
+    "-1": -0.037,
+    "0": 0.992,
+    "1": -0.045
+  },
+  "versatz_kraken": {
+    "-1": -0.025,
+    "0": 1.0,
+    "1": -0.027
+  },
+  "median_abweichung_bitstamp_prozent": {
+    "schluss": 0.047,
+    "hoch": 0.048,
+    "tief": 0.055
+  },
+  "tage_ueber_limit_je_jahr": {
+    "2016": 8,
+    "2017": 49,
+    "2018": 7,
+    "2021": 1
+  },
+  "faelle": [
+    {
+      "tag": "2016-04-20",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 0.58,
+      "bitstamp_zu_kraken": -2.78
+    },
+    {
+      "tag": "2016-04-21",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 0.21,
+      "bitstamp_zu_kraken": -5.02
+    },
+    {
+      "tag": "2016-04-22",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 0.67,
+      "bitstamp_zu_kraken": -4.49
+    },
+    {
+      "tag": "2016-04-23",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 0.44,
+      "bitstamp_zu_kraken": -5.53
+    },
+    {
+      "tag": "2016-04-24",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 0.39,
+      "bitstamp_zu_kraken": -7.27
+    },
+    {
+      "tag": "2016-04-25",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 1.11,
+      "bitstamp_zu_kraken": -1.0
+    },
+    {
+      "tag": "2016-05-28",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 0.07,
+      "bitstamp_zu_kraken": -4.47
+    },
+    {
+      "tag": "2016-05-29",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 0.35,
+      "bitstamp_zu_kraken": -3.28
+    },
+    {
+      "tag": "2017-03-29",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 0.72,
+      "bitstamp_zu_kraken": -1.56
+    },
+    {
+      "tag": "2017-03-30",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 1.0,
+      "bitstamp_zu_kraken": -2.29
+    },
+    {
+      "tag": "2017-03-31",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 1.28,
+      "bitstamp_zu_kraken": -1.11
+    },
+    {
+      "tag": "2017-04-01",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 0.76,
+      "bitstamp_zu_kraken": -1.82
+    },
+    {
+      "tag": "2017-04-02",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 1.12,
+      "bitstamp_zu_kraken": -1.92
+    },
+    {
+      "tag": "2017-04-27",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 1.82,
+      "bitstamp_zu_kraken": -0.2
+    },
+    {
+      "tag": "2017-04-30",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 3.2,
+      "bitstamp_zu_kraken": -0.22
+    },
+    {
+      "tag": "2017-05-01",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 5.36,
+      "bitstamp_zu_kraken": 0.62
+    },
+    {
+      "tag": "2017-05-02",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 1.57,
+      "bitstamp_zu_kraken": -1.73
+    },
+    {
+      "tag": "2017-05-05",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 3.44,
+      "bitstamp_zu_kraken": 0.59
+    },
+    {
+      "tag": "2017-05-06",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 2.44,
+      "bitstamp_zu_kraken": 0.05
+    },
+    {
+      "tag": "2017-05-07",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 3.15,
+      "bitstamp_zu_kraken": -0.03
+    },
+    {
+      "tag": "2017-05-08",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 3.28,
+      "bitstamp_zu_kraken": 0.27
+    },
+    {
+      "tag": "2017-05-24",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 2.74,
+      "bitstamp_zu_kraken": 0.29
+    },
+    {
+      "tag": "2017-05-25",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 6.11,
+      "bitstamp_zu_kraken": 0.15
+    },
+    {
+      "tag": "2017-05-27",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 4.55,
+      "bitstamp_zu_kraken": 0.23
+    },
+    {
+      "tag": "2017-05-28",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 5.19,
+      "bitstamp_zu_kraken": 1.62
+    },
+    {
+      "tag": "2017-09-04",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 2.89,
+      "bitstamp_zu_kraken": -0.24
+    },
+    {
+      "tag": "2017-10-02",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 2.18,
+      "bitstamp_zu_kraken": 0.04
+    },
+    {
+      "tag": "2017-11-29",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 2.68,
+      "bitstamp_zu_kraken": -0.39
+    },
+    {
+      "tag": "2017-11-30",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 5.94,
+      "bitstamp_zu_kraken": -0.14
+    },
+    {
+      "tag": "2017-12-02",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 3.32,
+      "bitstamp_zu_kraken": 0.04
+    },
+    {
+      "tag": "2017-12-03",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 4.19,
+      "bitstamp_zu_kraken": 1.57
+    },
+    {
+      "tag": "2017-12-04",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 2.69,
+      "bitstamp_zu_kraken": 0.67
+    },
+    {
+      "tag": "2017-12-06",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 9.02,
+      "bitstamp_zu_kraken": 1.53
+    },
+    {
+      "tag": "2017-12-07",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 5.26,
+      "bitstamp_zu_kraken": 0.44
+    },
+    {
+      "tag": "2017-12-08",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 3.04,
+      "bitstamp_zu_kraken": -0.42
+    },
+    {
+      "tag": "2017-12-09",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 5.44,
+      "bitstamp_zu_kraken": -1.12
+    },
+    {
+      "tag": "2017-12-10",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 6.02,
+      "bitstamp_zu_kraken": 0.19
+    },
+    {
+      "tag": "2017-12-11",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 1.94,
+      "bitstamp_zu_kraken": -0.61
+    },
+    {
+      "tag": "2017-12-12",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 6.93,
+      "bitstamp_zu_kraken": 2.22
+    },
+    {
+      "tag": "2017-12-13",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 5.59,
+      "bitstamp_zu_kraken": 3.3
+    },
+    {
+      "tag": "2017-12-14",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 3.47,
+      "bitstamp_zu_kraken": 0.63
+    },
+    {
+      "tag": "2017-12-15",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 3.14,
+      "bitstamp_zu_kraken": -0.6
+    },
+    {
+      "tag": "2017-12-16",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 3.72,
+      "bitstamp_zu_kraken": -0.19
+    },
+    {
+      "tag": "2017-12-17",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 4.47,
+      "bitstamp_zu_kraken": 1.3
+    },
+    {
+      "tag": "2017-12-19",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 2.19,
+      "bitstamp_zu_kraken": -0.56
+    },
+    {
+      "tag": "2017-12-20",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 1.95,
+      "bitstamp_zu_kraken": -0.56
+    },
+    {
+      "tag": "2017-12-21",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 7.26,
+      "bitstamp_zu_kraken": 4.5
+    },
+    {
+      "tag": "2017-12-22",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 9.37,
+      "bitstamp_zu_kraken": 0.12
+    },
+    {
+      "tag": "2017-12-23",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 7.31,
+      "bitstamp_zu_kraken": -1.23
+    },
+    {
+      "tag": "2017-12-24",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 6.22,
+      "bitstamp_zu_kraken": 0.58
+    },
+    {
+      "tag": "2017-12-25",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 5.31,
+      "bitstamp_zu_kraken": -0.73
+    },
+    {
+      "tag": "2017-12-26",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 3.2,
+      "bitstamp_zu_kraken": 0.02
+    },
+    {
+      "tag": "2017-12-27",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 4.02,
+      "bitstamp_zu_kraken": -0.46
+    },
+    {
+      "tag": "2017-12-28",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 3.65,
+      "bitstamp_zu_kraken": -0.58
+    },
+    {
+      "tag": "2017-12-29",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 5.07,
+      "bitstamp_zu_kraken": -1.13
+    },
+    {
+      "tag": "2017-12-30",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 4.71,
+      "bitstamp_zu_kraken": 0.35
+    },
+    {
+      "tag": "2017-12-31",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 1.21,
+      "bitstamp_zu_kraken": -3.42
+    },
+    {
+      "tag": "2018-01-01",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 3.88,
+      "bitstamp_zu_kraken": -1.36
+    },
+    {
+      "tag": "2018-01-02",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 1.99,
+      "bitstamp_zu_kraken": -0.83
+    },
+    {
+      "tag": "2018-01-03",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 3.34,
+      "bitstamp_zu_kraken": 0.13
+    },
+    {
+      "tag": "2018-01-04",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 1.49,
+      "bitstamp_zu_kraken": -0.55
+    },
+    {
+      "tag": "2018-01-08",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 1.06,
+      "bitstamp_zu_kraken": -1.17
+    },
+    {
+      "tag": "2018-01-09",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 1.68,
+      "bitstamp_zu_kraken": -0.62
+    },
+    {
+      "tag": "2018-01-18",
+      "gesperrt": false,
+      "coinbase_zu_kraken": 2.16,
+      "bitstamp_zu_kraken": -0.2
+    },
+    {
+      "tag": "2021-01-03",
+      "gesperrt": false,
+      "coinbase_zu_kraken": -1.16,
+      "bitstamp_zu_kraken": 2.14
+    }
+  ],
+  "tief_viel_tiefer_als_bitstamp": [
+    [
+      "2017-05-31",
+      -5.4
+    ],
+    [
+      "2017-12-22",
+      -7.6
+    ],
+    [
+      "2020-11-26",
+      -15.9
+    ],
+    [
+      "2021-01-02",
+      -6.8
+    ],
+    [
+      "2021-01-11",
+      -8.9
+    ],
+    [
+      "2024-03-05",
+      -10.5
+    ]
+  ],
+  "hoch_viel_hoeher_als_bitstamp": [
+    [
+      "2016-04-21",
+      5.8
+    ],
+    [
+      "2016-04-22",
+      5.8
+    ],
+    [
+      "2016-04-23",
+      6.3
+    ],
+    [
+      "2016-04-24",
+      8.7
+    ],
+    [
+      "2017-03-10",
+      8.4
+    ],
+    [
+      "2017-05-22",
+      31.7
+    ],
+    [
+      "2017-08-10",
+      68.9
+    ],
+    [
+      "2017-12-06",
+      7.6
+    ],
+    [
+      "2017-12-07",
+      7.5
+    ],
+    [
+      "2017-12-08",
+      6.4
+    ],
+    [
+      "2017-12-10",
+      5.8
+    ],
+    [
+      "2017-12-23",
+      9.7
+    ],
+    [
+      "2017-12-24",
+      7.3
+    ],
+    [
+      "2017-12-25",
+      7.5
+    ],
+    [
+      "2017-12-30",
+      6.3
+    ],
+    [
+      "2021-05-13",
+      6.1
+    ]
+  ],
+  "entwicklung": [
+    "2015-04-27",
+    "2024-08-23",
+    3407
+  ],
+  "gesperrt": [
+    "2024-08-24",
+    "2026-12-23",
+    852
+  ]
+}
