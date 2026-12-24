@@ -1,0 +1,63 @@
+# Alle Einstellungen des Trading-Bots. Prozentwerte stehen als echte Prozent (1.0 = 1 %).
+# Die Blöcke "strategie", "kosten", "test" und "kriterien" werden vor dem ersten Test eingefroren.
+
+markt:
+  symbol: BTC/EUR
+  kerze: 1d                    # Tageskerzen
+  zeitzone: UTC                # ein Handelstag geht von 00:00 bis 24:00 UTC
+
+daten:
+  hauptquelle: coinbase        # öffentliche Tageskerzen BTC-EUR, kein Konto nötig
+  gegenprobe: [bitstamp, kraken]  # zweite und dritte Quelle, um Fehler zu finden
+  max_abweichung_schluss: 2.0  # % Unterschied zwischen zwei Quellen, ab dem ein Tag geprüft wird
+
+konto:
+  startkapital: 1000           # € Spielgeld
+  zins_auf_bargeld: 0.0        # % pro Jahr; 0 ist vorsichtig gerechnet
+
+strategie:
+  # Trendfolge: Bitcoin nur halten, solange der Kurs über seinem Durchschnitt liegt.
+  # Kaufen:    Tagesschluss über dem Durchschnitt der letzten N Tage -> Kauf zur nächsten Eröffnung
+  # Verkaufen: Tagesschluss darunter -> Verkauf zur nächsten Eröffnung, oder Stop-Loss am selben Tag
+  # Nach einem Stop-Loss erst wieder kaufen, wenn der Kurs einmal unter dem Durchschnitt lag.
+  name: trend_durchschnitt
+  durchschnitt_tage: [50, 100, 200]   # N: diese Werte darf die Einstellung ausprobieren
+  stop_faktor: [2.0, 3.0, 4.0]        # Stop-Abstand = Faktor x übliche Tagesschwankung (ATR)
+  atr_tage: 20                        # über so viele Tage wird die Schwankung gemessen (fest)
+
+risiko:
+  risiko_pro_trade: 1.0        # % des Kontos, die ein Stop-Loss kosten darf
+  max_einsatz: 100.0           # % des Kontos; 100 = kein Hebel
+  max_offene_positionen: 1
+  nachkaufen: false
+  max_tagesverlust: 3.0        # % -> keine neuen Trades bis zum nächsten UTC-Tag
+  max_gesamtverlust: 15.0      # % unter dem höchsten Kontostand -> alles schließen, Bot stoppt
+  max_kursalter_minuten: 10    # ältere Kurse gelten als veraltet -> nicht handeln (ab Phase 4)
+
+kosten:                        # je Kauf und je Verkauf; SCHÄTZUNGEN, bewusst eher hoch
+  gebuehr: 0.40                # %
+  spread: 0.05                 # %
+  slippage: 0.10               # % normale Order
+  slippage_stop: 0.50          # % zusätzlich, wenn ein Stop-Loss auslöst
+  finanzierung: 0.0            # % pro Jahr; 0, weil ohne Hebel und ohne Kredit
+
+test:
+  zurueckgehalten: 20.0        # % der Daten am Ende, gesperrt bis zum Schluss
+  einstellen_tage: 730         # Walk-Forward: 2 Jahre einstellen ...
+  testen_tage: 182             # ... dann ein halbes Jahr unbekannte Daten testen, dann weiterrücken
+  auswahl: rendite_pro_max_verlust   # so wählt die Einstellung ihren besten Wert
+  parameter_abweichung: 20.0   # % für den Test mit leicht veränderten Parametern
+
+kriterien:                     # ALLE müssen erfüllt sein, sonst: nicht bestanden
+  k1_rendite_groesser_als_buy_and_hold: true
+  k2_max_verlust_kleiner_als_buy_and_hold: true
+  k3_k1_auch_ohne_beste_trades: 2          # K1 muss auch ohne die 2 besten Trades gelten
+  k4_k1_k2_bei_kostenfaktor: 2.0           # K1 und K2 auch mit doppelten Kosten
+  k5_k1_k2_bei_allen_parameter_abweichungen: true
+  k6_mindestanzahl_trades: 30              # weniger = nicht aussagekräftig = nicht bestanden
+  k7_k1_k2_auf_zurueckgehaltenen_daten: true  # einmalig, nur wenn K1 bis K6 erfüllt sind
+
+steuer:                        # nur grobe Schätzung zur Information, keine Steuerberatung
+  persoenlicher_satz: 35.0     # % ANNAHME
+  freigrenze_pro_jahr: 1000    # € private Veräußerungsgeschäfte (§ 23 EStG)
+  steuerfrei_nach_tagen: 365   # länger gehaltene Bitcoin

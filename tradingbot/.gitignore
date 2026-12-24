@@ -1,0 +1,10 @@
+# Geheimnisse: niemals ins Repo
+.env
+.env.*
+!.env.example
+
+__pycache__/
+.pytest_cache/
+# Laufzeitdaten des Paper-Bots (Phase 4)
+state/
+logs/
