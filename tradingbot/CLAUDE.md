@@ -30,7 +30,7 @@ Markt BTC/EUR · Tageskerzen (UTC) · 1.000 € Spielgeld · 1 % Risiko pro Trad
 - Jede Order geht zuerst durch die Risikoprüfung.
 - Jede Position bekommt sofort einen Stop-Loss, wenn möglich direkt beim Broker. Stops und Notaus greifen automatisch, ohne auf den Nutzer zu warten.
 - 3 % Tagesverlust: keine neuen Trades bis zum nächsten Tag.
-- 15 % Gesamtverlust: alles schließen, Bot stoppen, Neustart nur durch den Nutzer.
+- 15 % Gesamtverlust (Runde 2: 40 %, dazu 3 % statt 1 % Risiko pro Trade, freigegeben vom Nutzer am 25.12.2026, nur für den Test nach `PLAN_RUNDE2.md`): alles schließen, Bot stoppen, Neustart nur durch den Nutzer.
 - Kein Hebel, kein Nachkaufen im Verlust.
 - Veraltete Kurse oder unklarer Kontostand: nicht handeln, Nutzer benachrichtigen.
 

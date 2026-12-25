@@ -1,0 +1,69 @@
+# RUNDE 2 (siehe PLAN_RUNDE2.md), eingefroren am 25.12.2026.
+# Alle Einstellungen des Trading-Bots. Prozentwerte stehen als echte Prozent (1.0 = 1 %).
+# Die Blöcke "strategie", "kosten", "test" und "kriterien" werden vor dem ersten Test eingefroren.
+
+markt:
+  symbol: BTC/EUR
+  kerze: 1d                    # Tageskerzen
+  zeitzone: UTC                # ein Handelstag geht von 00:00 bis 24:00 UTC
+
+daten:
+  hauptquelle: coinbase        # öffentliche Tageskerzen BTC-EUR, kein Konto nötig
+  gegenprobe: [bitstamp, kraken]  # zweite und dritte Quelle, um Fehler zu finden
+  max_abweichung_schluss: 2.0  # % Unterschied zwischen zwei Quellen, ab dem ein Tag geprüft wird
+
+konto:
+  startkapital: 1000           # € Spielgeld
+  zins_auf_bargeld: 0.0        # % pro Jahr; 0 ist vorsichtig gerechnet
+
+strategie:
+  # Trendfolge: Bitcoin nur halten, solange der Kurs über seinem Durchschnitt liegt.
+  # Kaufen:    Tagesschluss über dem Durchschnitt der letzten N Tage -> Kauf zur nächsten Eröffnung
+  # Verkaufen: Tagesschluss darunter -> Verkauf zur nächsten Eröffnung, oder Stop-Loss am selben Tag
+  # Nach einem Stop-Loss erst wieder kaufen, wenn der Kurs einmal unter dem Durchschnitt lag.
+  name: trend_durchschnitt
+  durchschnitt_tage: [50, 100, 200]   # N: diese Werte darf die Einstellung ausprobieren
+  stop_faktor: [2.0, 3.0, 4.0]        # Stop-Abstand = Faktor x übliche Tagesschwankung (ATR)
+  atr_tage: 20                        # über so viele Tage wird die Schwankung gemessen (fest)
+
+risiko:
+  risiko_pro_trade: 3.0        # % des Kontos, die ein Stop-Loss kosten darf
+  max_einsatz: 100.0           # % des Kontos; 100 = kein Hebel
+  max_offene_positionen: 1
+  nachkaufen: false
+  max_tagesverlust: 3.0        # % -> keine neuen Trades bis zum nächsten UTC-Tag
+  max_gesamtverlust: 40.0      # % unter dem höchsten Kontostand -> alles schließen, Bot stoppt
+  max_kursalter_minuten: 10    # ältere Kurse gelten als veraltet -> nicht handeln (ab Phase 4)
+
+kosten:                        # je Kauf und je Verkauf; SCHÄTZUNGEN, bewusst eher hoch
+  gebuehr: 0.80                # % Kraken Pro, unterste Stufe, sofort ausgeführt (Preisliste 2026)
+  spread: 0.05                 # %
+  slippage: 0.10               # % normale Order
+  slippage_stop: 0.50          # % zusätzlich, wenn ein Stop-Loss auslöst
+  finanzierung: 0.0            # % pro Jahr; 0, weil ohne Hebel und ohne Kredit
+
+test:
+  zurueckgehalten: 20.0        # % der Daten am Ende, gesperrt bis zum Schluss
+  einstellen_tage: 730         # Walk-Forward: 2 Jahre einstellen ...
+  testen_tage: 182             # ... dann ein halbes Jahr unbekannte Daten testen, dann weiterrücken
+  auswahl: rendite_pro_max_verlust   # so wählt die Einstellung ihren besten Wert
+  auswahl_bei_verlust: hoechste_rendite   # bei negativer Rendite zählt nur die Rendite
+  rest_abschnitt: true         # letzte Tage als verkürzter Abschnitt mittesten
+  parameter_abweichung: 20.0   # % für den Test mit leicht veränderten Parametern
+
+kriterien:                     # ALLE müssen erfüllt sein, sonst: nicht bestanden
+  k1_max_verlust_anteil_von_buy_and_hold: 0.5   # höchstens halb so großer Verlust
+  k2_jahresrendite_anteil_von_buy_and_hold: 0.5 # mindestens halb so hohe Rendite pro Jahr
+  k3_endstand_hoeher_als_mischung: true         # Mischung mit gleich großem Verlust
+  k4_k3_ohne_zeitraeume_der_besten_trades: 2
+  k5_k1_bis_k3_bei_kostenfaktor: 2.0
+  k6_k1_bis_k3_bei_allen_parameter_abweichungen: true
+  k7_mindestanzahl_trades: 30                   # und kein Notaus in einem der Läufe
+  k8_k1_bis_k3_auf_zurueckgehaltenen_daten: true  # einmalig, nur wenn K1 bis K7 erfüllt sind
+  gegenprobe_bitstamp_muss_bestehen: true
+
+steuer:                        # nur grobe Schätzung zur Information, keine Steuerberatung
+  persoenlicher_satz: 35.0     # % ANNAHME
+  freigrenze_pro_jahr: 1000    # € private Veräußerungsgeschäfte (§ 23 EStG)
+  freigrenze_bis_2023: 600     # € frühere Freigrenze
+  steuerfrei_nach_tagen: 365   # länger gehaltene Bitcoin

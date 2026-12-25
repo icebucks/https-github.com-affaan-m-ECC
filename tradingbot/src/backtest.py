@@ -78,13 +78,15 @@ def walk_forward(d, cfg, faktor=1.0, n_f=1.0, k_f=1.0, protokoll=None, lauf="bas
     geld, konto, einsatz, trades, absch = float(cfg["konto"]["startkapital"]), [], [], [], []
     hoch = geld
     a = ein
-    while a + tes <= N:
+    while a + tes <= N or (T.get("rest_abschnitt") and a < N):
+        tes = min(tes, N - a)
         best = None
         for n in S["durchschnitt_tage"]:
             for k in S["stop_faktor"]:
                 r = simuliere(d, a - ein, a, n, k, cfg, 1000.0, faktor)
                 ren, mv = r["ende"] / 1000 - 1, max_verlust(r["konto"], 1000.0)
                 punkte = ren / mv if mv > 0 else 0.0
+                if ren < 0 and T.get("auswahl_bei_verlust") == "hoechste_rendite": punkte = ren
                 if protokoll is not None:
                     protokoll.append({"lauf": lauf, "art": "einstellen", "von": a - ein, "bis": a - 1, "tage_n": n, "stop_k": k,
                                       "rendite": ren, "max_verlust": mv, "trades": len(r["trades"]), "punkte": punkte})

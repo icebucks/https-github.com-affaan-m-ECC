@@ -1,4 +1,4 @@
-# Runde 2: Plan (ENTWURF vom 24.12.2026, eingefroren erst mit dem „weiter“ des Nutzers)
+# Runde 2: Plan (EINGEFROREN am 25.12.2026, vom Nutzer mit „weiter“ freigegeben, vor dem ersten Lauf)
 
 ## Frage
 Kann der Bot die großen Abstürze vermeiden und dabei einen guten Teil des Gewinns behalten?
@@ -36,3 +36,9 @@ Gegenprobe mit Bitstamp-Kursen: Kippt das Urteil, gilt der Test als nicht bestan
 - **Kriterium 4 ist milder als in Runde 1.** Dort wurden die besten Trades nur beim Bot gestrichen. Die alte Fassung wird zur Information mit ausgewiesen.
 - **Erwartung vor dem Test:** eher nicht bestanden. Mit 0,80 % Gebühr (doppelte Kosten) kam Runde 1 auf +66 %. Hochgerechnet auf 3 % Risiko wären das grob 25 % pro Jahr (Schätzung), nötig sind für Kriterium 2 rund 38 %.
 - **Letzte Runde auf diesen Daten.** Bei „nicht bestanden“ wird nicht weiter an den Werten gedreht.
+
+## Festlegungen für die Rechnung (vor dem Lauf)
+- Größter Verlust: auf Tagesschlusskurse gerechnet, bei allen dreien gleich. Der Notaus reagiert zusätzlich auf Tagestiefs.
+- Beste Trades: nach Gewinn in Prozent des Kontos beim Kauf.
+- Mischung: Ausgleich zur Eröffnung am ersten Tag jedes Monats.
+- Punkt 7 zählt für alle sechs Läufe (Basis, doppelte Kosten, vier Parameter-Abweichungen).
