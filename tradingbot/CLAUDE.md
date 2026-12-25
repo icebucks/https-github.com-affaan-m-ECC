@@ -48,3 +48,7 @@ Markt BTC/EUR · Tageskerzen (UTC) · 1.000 € Spielgeld · 1 % Risiko pro Trad
 - API-Keys nur fürs Paper-Konto, ohne Auszahlungsrecht, nur in `.env` (steht in `.gitignore`). Der Nutzer trägt sie selbst ein, nie im Chat.
 - Echtgeld ist nicht Teil des Auftrags. Keine Live-Funktion einbauen.
 - Klar sagen, wenn etwas nicht funktioniert oder unsicher ist.
+
+## Stand
+- Runde 1 (24.12.2026) und Runde 2 (25.12.2026): beide nicht bestanden, siehe `reports/phase3.md` und `reports/runde2.md`. Kein Paper-Bot.
+- Auf den Entwicklungsdaten nicht weiter an dieser Strategie drehen. `data/gesperrt/` ist weiter unbenutzt.
