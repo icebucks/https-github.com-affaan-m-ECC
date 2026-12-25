@@ -62,6 +62,7 @@ python3 ../clips/tiktok_upload.py --account builtlikethat draft out/<NAME>.mp4
 | 17 | 🛠 | ✅ Runde Gullydeckel (BLT16) | Kreis = überall gleich breit → kann nicht ins eigene Loch fallen; eckiger Deckel rutscht über die Diagonale durch; rollbar, kein Ausrichten |
 | 18 | 💡 | ✅ Slinky (BLT17) | Richard James 1943: Feder fällt vom Regal und „läuft“; Betty findet den Namen im Wörterbuch; 400 Stück in 90 Minuten (1945) |
 | 19 | 🛠 | ✅ Löcher im Cracker (BLT18) | „Docking“: Dampf entweicht durch die Löcher → keine großen Blasen, flach, gleichmäßig, knusprig; Austern-Cracker ohne Löcher gehen rund auf |
+| 20 | 💡 | ✅ Eis am Stiel / Popsicle (BLT19) | Frank Epperson (11) vergisst 1905 seine Limonade mit Rührstab draußen, sie gefriert; „Epsicle“ → Kinder sagen „Pop's 'sicle“; Patent 1924 |
 
 ## Posten
 - 1 Folge/Tag (Start: 3–4 pro Woche, bis sich die Pipeline eingespielt hat).

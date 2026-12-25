@@ -2153,6 +2153,85 @@ const SETS = {
     };
   },
 
+  porch(scene) {
+    // Wooden porch, house wall at z -2.2, door at x 1.5, lit window at x -1.6. Crate table (top y 0.62) at (0, -1.1) with the
+    // hero cup at (0, 0.62, -1.0).  state: night 0..1, frost 0..1 (cup + table), pull 0..1.. (ice pop lifted by pull * 0.3 m),
+    // frozen (bool: liquid -> ice), stir (rad, stick angle), empty (bool: no pop in the cup), win 0..1 (window light)
+    const L_ = lights(scene, { sun: [-3, 7, 5], target: [0, 0.6, -1], sunI: 2.4, hemi: 1.0, env: 0.6, box: 6 });
+    const day = new THREE.Color(0xa9d3f4), nite = new THREE.Color(0x14204a), warm = new THREE.Color(0xfff2df), moonC = new THREE.Color(0x9fb8ff);
+    scene.background = day.clone();
+    const stars = new THREE.Group(); scene.add(stars);
+    const R = rng(8), sm = basic(0xffffff, { t: true, o: 0 });
+    for (let i = 0; i < 90; i++) stars.add(put(mesh(new THREE.SphereGeometry(0.04 + R() * 0.05, 6, 5), sm, false), (R() - 0.5) * 50, 2 + R() * 16, -20));
+    const mm = basic(0xfdf6d8, { t: true, o: 0 }); stars.add(put(mesh(new THREE.SphereGeometry(1.1, 24, 16), mm, false), -4.5, 9, -19));
+    const grass = plane(60, 30, mat(0x7fb05c, { r: 1 })); put(grass, 0, -0.35, -8, 0, -Math.PI / 2); scene.add(grass);
+    add(scene, put(mesh(new THREE.BoxGeometry(9, 0.12, 4.6), mat(0xffffff, { map: TEX.planks("#b98f66", [4, 3]) })), 0, -0.06, 0.1));
+    const sid = mat(0xffffff, { map: TEX.siding("#dfe8d2", [6, 8]), r: 0.85 });
+    add(scene, put(mesh(new THREE.BoxGeometry(5.2, 3.4, 0.2), sid), 1.0, 1.7, -2.2));
+    add(scene, put(rbox(1.0, 2.1, 0.08, 0x8a4b32, { rad: 0.02 }), 2.35, 1.05, -2.07));
+    add(scene, put(sph(0.04, 0xf1c34a, { m: 0.8, r: 0.25 }), 1.98, 1.0, -2.0));
+    add(scene, put(rbox(1.16, 1.16, 0.1, 0xfbfbf8, { rad: 0.02 }), 0.55, 1.75, -2.08));
+    const wm = mat(0x9fcfee, { r: 0.1, e: 0xffc860, ei: 0 }); add(scene, put(rbox(1.0, 1.0, 0.04, 0, { material: wm }), 0.55, 1.75, -2.02));
+    add(scene, put(rbox(0.04, 1.0, 0.06, 0xfbfbf8), 0.55, 1.75, -2.0), put(rbox(1.0, 0.04, 0.06, 0xfbfbf8), 0.55, 1.75, -2.0));
+    for (const x of [-4.2, -1.75, 3.9]) add(scene, put(rbox(0.12, 3.2, 0.12, 0xfbfbf8), x, 1.6, -2.0));
+    add(scene, put(rbox(2.4, 0.07, 0.09, 0xfbfbf8), -2.98, 0.85, -2.0), put(rbox(2.4, 0.06, 0.07, 0xfbfbf8), -2.98, 0.12, -2.0));
+    for (let i = 0; i < 9; i++) add(scene, put(rbox(0.05, 0.72, 0.05, 0xfbfbf8), -4.0 + i * 0.26, 0.48, -2.0));
+    // crate table
+    const cm = mat(0xffffff, { map: TEX.planks("#a87a4d", [1, 1]) });
+    add(scene, put(rbox(0.8, 0.05, 0.55, 0, { material: cm, rad: 0.01 }), 0, 0.595, -1.05));
+    for (const y of [0.12, 0.3, 0.48]) for (const z of [-1.3, -0.8]) add(scene, put(rbox(0.74, 0.11, 0.02, 0, { material: cm, rad: 0.005 }), 0, y, z));
+    for (const x of [-0.35, 0.35]) for (const z of [-1.28, -0.82]) add(scene, put(rbox(0.05, 0.58, 0.05, 0, { material: cm }), x, 0.29, z));
+    const frM = mat(0xffffff, { t: true, o: 0, r: 1, map: canvasTex(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); const r = rng(4); for (let i = 0; i < 1500; i++) { g.fillStyle = `rgba(255,255,255,${0.2 + 0.6 * r()})`; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 4, 0, 7); g.fill(); } }), dw: false });
+    const fr = plane(0.8, 0.55, frM); put(fr, 0, 0.623, -1.05, 0, -Math.PI / 2); scene.add(fr);
+    // powder tin + jug
+    const tin = new THREE.Group(); put(tin, -0.24, 0.62, -1.12); scene.add(tin);
+    add(tin, put(cyl(0.06, 0.06, 0.14, 0xd9433e, { r: 0.4 }), 0, 0.07, 0)); add(tin, put(cyl(0.063, 0.063, 0.02, 0xf1c34a, { m: 0.5 }), 0, 0.15, 0));
+    add(tin, put(cyl(0.0605, 0.0605, 0.06, 0xfff4da), 0, 0.07, 0));
+    // cup
+    const CX = 0.02, CZ = -0.98, Y0 = 0.62;
+    const cup = put(cyl(0.085, 0.066, 0.19, 0, { open: true, material: mat(0xe6f4ff, { t: true, o: 0.32, r: 0.05, side: THREE.DoubleSide, dw: false }), cast: false }), CX, Y0 + 0.095, CZ); scene.add(cup);
+    add(scene, put(mesh(new THREE.TorusGeometry(0.085, 0.004, 10, 40), mat(0xffffff, { r: 0.1, t: true, o: 0.8 })), CX, Y0 + 0.19, CZ, 0, Math.PI / 2));
+    const liq = put(cyl(0.078, 0.063, 0.15, 0xf0425a, { t: true, o: 0.88, r: 0.1 }), CX, Y0 + 0.08, CZ); scene.add(liq);
+    const pop = new THREE.Group(); scene.add(pop);
+    const iceM = mat(0xffffff, { r: 0.25, e: 0x801020, ei: 0.25, map: canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#f2506a"; g.fillRect(0, 0, w, h); noise(g, w, h, 1600, 0.45, 3, false); const r = rng(6); g.strokeStyle = "rgba(255,255,255,0.45)"; for (let i = 0; i < 22; i++) { g.lineWidth = 1 + r() * 2; g.beginPath(); const x = r() * w, y = r() * h; g.moveTo(x, y); g.lineTo(x + r() * 50 - 25, y + r() * 70 - 35); g.stroke(); } }) });
+    const ice = cyl(0.077, 0.062, 0.155, 0, { material: iceM }); pop.add(put(ice, 0, 0.08, 0));
+    const st = new THREE.Group(); pop.add(st); st.position.y = 0.03;
+    const stick = rbox(0.022, 0.32, 0.009, 0xe2bd85, { rad: 0.004 }); st.add(put(stick, 0, 0.16, 0));
+    return {
+      update(s) {
+        const n = s.night ?? 0, f = s.frost ?? 0;
+        scene.background.copy(day).lerp(nite, n); sm.opacity = n * 0.9; mm.opacity = n;
+        L_.sun.color.copy(warm).lerp(moonC, n); L_.sun.intensity = 2.4 - 1.5 * n; L_.hemi.intensity = 0.75 - 0.4 * n; scene.environmentIntensity = 0.45 - 0.28 * n;
+        wm.emissiveIntensity = n * (s.win ?? 0.9); frM.opacity = 0.85 * f;
+        const fz = !!s.frozen, emp = !!s.empty; liq.visible = !fz && !emp; ice.visible = fz; pop.visible = !emp; tin.visible = !fz && !s.notin;
+        cup.material.opacity = 0.32 + 0.3 * f;
+        pop.position.set(CX, Y0 + (s.pull ?? 0) * 0.3, CZ); pop.rotation.set(0, (s.spin ?? 0), 0);
+        st.rotation.set(0, 0, fz ? 0 : 0.16 + 0.12 * Math.sin(s.stir ?? 0)); st.position.x = fz ? 0 : 0.03 * Math.cos(s.stir ?? 0);
+      },
+    };
+  },
+  popstand(scene) {
+    // Seaside boardwalk: striped stand (counter top y 0.95, z -1.6), sea + sky behind, ice pops standing on the counter.
+    // state: t (waves), n (visible pops 0..12), sign (string id 0 "FROZEN TREATS")
+    scene.background = new THREE.Color(0x8fc9f2);
+    lights(scene, { sun: [4, 8, 5], target: [0, 1, -1.5], sunI: 2.7, hemi: 1.0, env: 0.6, box: 7 });
+    backdrop(scene, TEX.sky("#5fb0ee", "#e8f6ff"), -40, 160, 70, 18);
+    const sea = plane(120, 26, mat(0x2f8fd0, { r: 0.25, m: 0.1 })); put(sea, 0, -0.5, -24, 0, -Math.PI / 2); scene.add(sea);
+    const foam = []; for (let i = 0; i < 16; i++) { const w = plane(3 + (i % 4), 0.12, basic(0xffffff, { t: true, o: 0.6 })); put(w, -20 + i * 2.7, -0.48, -13 - (i % 5) * 1.6, 0, -Math.PI / 2); scene.add(w); foam.push(w); }
+    const sand = plane(120, 8, mat(0xf0d9a4, { r: 1 })); put(sand, 0, -0.45, -8.2, 0, -Math.PI / 2); scene.add(sand);
+    add(scene, put(mesh(new THREE.BoxGeometry(16, 0.12, 8), mat(0xffffff, { map: TEX.planks("#c39b6d", [6, 4]) })), 0, -0.06, 0));
+    add(scene, put(rbox(2.2, 0.9, 0.6, 0xfdf6ea, { rad: 0.02 }), 0, 0.45, -1.7)); add(scene, put(rbox(2.36, 0.06, 0.76, 0xc98f55, { rad: 0.02 }), 0, 0.94, -1.68));
+    for (let i = 0; i < 7; i++) add(scene, put(rbox(0.16, 0.84, 0.02, 0xe8505b, { rad: 0.004 }), -0.93 + i * 0.31, 0.44, -1.39));
+    for (const x of [-1.08, 1.08]) add(scene, put(cyl(0.035, 0.035, 2.4, 0xfbfbf8), x, 1.2, -1.95));
+    for (let i = 0; i < 10; i++) add(scene, put(rbox(0.25, 0.03, 1.15, i % 2 ? 0xffffff : 0xe8505b, { rad: 0.004 }), -1.125 + i * 0.25, 2.42, -1.55, 0, 0.28));
+    add(scene, put(rbox(1.9, 0.42, 0.05, 0, { material: mat(0xffffff, { map: TEX.label("FROZEN TREATS", "#1f5fae", "#fff6d8", 1024, 230, "bold 116px Poppins, Arial") }), rad: 0.01 }), 0, 2.05, -1.2));
+    const cols = [0xf2506a, 0xff9a3c, 0x7ac74f, 0x8b5fd0], pops = [];
+    add(scene, put(rbox(1.9, 0.07, 0.34, 0xffffff, { r: 0.4 }), 0, 1.0, -1.55));
+    for (let i = 0; i < 12; i++) { const g = new THREE.Group(); put(g, -0.82 + (i % 6) * 0.328, 1.03, i < 6 ? -1.64 : -1.46); scene.add(g);
+      g.add(put(rbox(0.016, 0.12, 0.008, 0xe2bd85, { rad: 0.003 }), 0, 0.05, 0)); g.add(put(mesh(new THREE.CapsuleGeometry(0.045, 0.1, 8, 20), mat(cols[(i * 5 + (i > 5 ? 1 : 0)) % 4], { r: 0.25 })), 0, 0.19, 0)); pops.push(g); }
+    return { update(s) { const t = s.t ?? 0, n = s.n ?? 12; foam.forEach((f, i) => { f.position.z = -13 - (i % 5) * 1.6 + 0.4 * Math.sin(t * 0.9 + i); }); pops.forEach((p, i) => { p.visible = i < n; }); } };
+  },
+
   signal(scene) {
     // Street corner with a traffic light (pole front-right). state: lit "r"|"y"|"g"|"" , flip 0..1 (housing turns upside down = green on top),
     // cb 0..1 (colour-blind view: red and green lamps both turn olive), smash 0..1 (red lens broken), irish (green bunting + flags), many (more lights down the street).

@@ -210,3 +210,11 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
 - **WTW: Dampf als InstancedMesh-Kugeln** über den Löchern, Phase je Kugel `(t·0,7 + i·0,618) % 1`. Radius 6 mm statt 12 mm, sonst wirken sie wie Wattebäusche. Punktlicht im Ofen schwach halten (≤ 1), sonst brennt die Nahaufnahme aus.
 - **BE: Audit-Warnungen „top tabs“/„bottom caption“ können Fehlalarme sein**, wenn Sonnenstrahlen oben oder gestreifte Handtücher unten im Bild liegen. Vor dem Umbauen das `_ui.jpg` ansehen: Ist dort kein Text, ist die Warnung harmlos (Part 60).
 - **BE: Schilder neben der Figur über Kopfhöhe hängen** (Top ≈ G − 395), sonst verdeckt der Kopf die Zahl.
+
+## 25.12.2026 – Tag/Nacht-Set, Hilfsfiguren in figure_qa, ruhige Sekunde vor der Wendung
+- **BE: Die ruhige Sekunde direkt vor der Wendung (5,2–6,4 s) mit einer Vorahnung füllen** statt mit Wackeln allein: In Part 61 steigen dort schon erste Rauchfäden auf. Das baut Spannung auf und die Audit-Warnung „bewegungsarm“ ist weg.
+- **BE: Unsichtbare Hilfsfiguren** (nur zum Berechnen einer Handposition) erzeugen in `figure_qa` falsche „body jumps“. Vorher `lib.FIG_LOG` auf `None` setzen und danach zurück (siehe `grab()` in `ep64_v2.py`).
+- **BE: Neuer Baustein `grab(x, pose, k)`** (`ep64_v2.py`): Hand fährt weich von der Ruhelage zu einem Ziel an der Wand (0..1). Ziel bei Figur-x + 78, G − 322 ist gut erreichbar.
+- **WTW: Neues Set `porch`** (`sets/scenes.js`): Veranda mit Kistentisch und Becher; `night` blendet Himmel, Licht, Mond und Sterne stufenlos um, `frost`, `frozen`, `pull` (Eis herausziehen), `empty`. Neues Set `popstand`: Strandpromenade mit gestreiftem Stand.
+- **WTW: Kinder = `Guy` mit h 1,2–1,35.** Für Erwachsenen + 2 Kinder nebeneinander Kamera auf ~4 m Abstand (FOV 46), sonst fällt jemand aus dem Bild.
+- **WTW: `pop_text` bei Großaufnahmen nach oben (y ≈ 400)**, sonst verdeckt es den Mund. Mehrere Chips vor einem Schild nacheinander statt gestapelt zeigen.

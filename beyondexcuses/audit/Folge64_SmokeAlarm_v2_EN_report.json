@@ -1,0 +1,90 @@
+{
+ "video": "Folge64_SmokeAlarm_v2_EN",
+ "duration": 12.5,
+ "ui_overlap": {
+  "top tabs": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  },
+  "right buttons": {
+   "share_of_frames": 1.0,
+   "seconds": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0,
+    2.25,
+    2.5,
+    2.75,
+    3.0,
+    3.25,
+    3.5,
+    3.75,
+    4.0,
+    4.25,
+    4.5,
+    4.75,
+    5.0,
+    5.25,
+    5.5,
+    5.75,
+    6.0,
+    6.25,
+    6.5,
+    6.75,
+    7.0,
+    7.25,
+    7.5,
+    7.75,
+    8.0,
+    8.25,
+    8.5,
+    8.75,
+    9.0,
+    9.25,
+    9.5,
+    9.75
+   ]
+  },
+  "bottom caption": {
+   "share_of_frames": 0.04,
+   "seconds": [
+    0.0,
+    12.25
+   ]
+  }
+ },
+ "motion_per_second": [
+  10.23,
+  2.57,
+  4.69,
+  4.14,
+  3.34,
+  2.29,
+  7.31,
+  3.62,
+  2.82,
+  5.13,
+  1.56,
+  20.06
+ ],
+ "dead_seconds": [],
+ "first_second": {
+  "brightness": 166.76829528808594,
+  "contrast": 54.937103271484375,
+  "colourfulness": 42.233853340148926
+ },
+ "loop_difference": 17.8,
+ "font_sizes": [],
+ "audio": {
+  "first_half_s_db": -11.04802131652832,
+  "median_db": -14.40723991394043,
+  "silent_windows": 0,
+  "lufs": -14.3
+ }
+}
