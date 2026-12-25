@@ -218,3 +218,4 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
 - **WTW: Neues Set `porch`** (`sets/scenes.js`): Veranda mit Kistentisch und Becher; `night` blendet Himmel, Licht, Mond und Sterne stufenlos um, `frost`, `frozen`, `pull` (Eis herausziehen), `empty`. Neues Set `popstand`: Strandpromenade mit gestreiftem Stand.
 - **WTW: Kinder = `Guy` mit h 1,2–1,35.** Für Erwachsenen + 2 Kinder nebeneinander Kamera auf ~4 m Abstand (FOV 46), sonst fällt jemand aus dem Bild.
 - **WTW: `pop_text` bei Großaufnahmen nach oben (y ≈ 400)**, sonst verdeckt es den Mund. Mehrere Chips vor einem Schild nacheinander statt gestapelt zeigen.
+- **Auf einen Render warten:** `kill -0 <PID>` in der Schleife, nicht `pgrep -f "<Befehl>"`. Das findet die eigene Warteschleife und endet nie.
