@@ -177,7 +177,7 @@ def frame(c, t):
     na = 1 - seg(t, 0.95, 1.2)
     if na > 0:
         chip(c, 250, 1290, "SAME PASSWORD", GREY, size=28, a=na)
-        chip(c, 735, 1290, "PASSWORD MANAGER", AMBER, size=26, a=na)
+        chip(c, 708, 1290, "PASSWORD MANAGER", AMBER, size=25, a=na)
     vignette(c, 0.22)
     lapse = seg(t, LAPSE0, LAPSE0 + 0.25) * (1 - seg(t, LAPSE1, LAPSE1 + 0.4))
     if t < 9.3 or t >= LOOP0:
