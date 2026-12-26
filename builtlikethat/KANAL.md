@@ -63,6 +63,7 @@ python3 ../clips/tiktok_upload.py --account builtlikethat draft out/<NAME>.mp4
 | 18 | 💡 | ✅ Slinky (BLT17) | Richard James 1943: Feder fällt vom Regal und „läuft“; Betty findet den Namen im Wörterbuch; 400 Stück in 90 Minuten (1945) |
 | 19 | 🛠 | ✅ Löcher im Cracker (BLT18) | „Docking“: Dampf entweicht durch die Löcher → keine großen Blasen, flach, gleichmäßig, knusprig; Austern-Cracker ohne Löcher gehen rund auf |
 | 20 | 💡 | ✅ Eis am Stiel / Popsicle (BLT19) | Frank Epperson (11) vergisst 1905 seine Limonade mit Rührstab draußen, sie gefriert; „Epsicle“ → Kinder sagen „Pop's 'sicle“; Patent 1924 |
+| 21 | 🛠 | ✅ Dellen im Golfball (BLT20) | Glatter Ball fliegt etwa halb so weit; Golfer merkten, dass zerkratzte Bälle weiter flogen → Dellen halten die Luft länger am Ball, kleinerer Wirbel, etwa halber Luftwiderstand; Dellenball 1905 patentiert |
 
 ## Posten
 - 1 Folge/Tag (Start: 3–4 pro Woche, bis sich die Pipeline eingespielt hat).

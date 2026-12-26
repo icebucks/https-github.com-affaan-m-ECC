@@ -219,3 +219,11 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
 - **WTW: Kinder = `Guy` mit h 1,2–1,35.** Für Erwachsenen + 2 Kinder nebeneinander Kamera auf ~4 m Abstand (FOV 46), sonst fällt jemand aus dem Bild.
 - **WTW: `pop_text` bei Großaufnahmen nach oben (y ≈ 400)**, sonst verdeckt es den Mund. Mehrere Chips vor einem Schild nacheinander statt gestapelt zeigen.
 - **Auf einen Render warten:** `kill -0 <PID>` in der Schleife, nicht `pgrep -f "<Befehl>"`. Das findet die eigene Warteschleife und endet nie.
+
+## 26.12.2026 – Physik zeigen statt sagen, Domino-Effekt als Wendung
+- **WTW: Physik als Zeichnung über dem 3D-Objekt** (`flow()` in `ep20_golfball.py`): gestrichelte Luftlinien laufen um den Ball, `xs` bestimmt, wo sie sich lösen, dahinter Wirbel-Spiralen. Lässt sich für Autos, Flugzeuge oder Helme wiederverwenden.
+- **WTW: Neue Sets `golfball`** (Großaufnahme, Modi `tee` / `lab` / `bench`; Bälle glatt, zerkratzt, gehämmert, gedellt; Dellen erscheinen Schlag für Schlag über `hm`) **und `links`** (Golfplatz mit zwei Zielfahnen für „halb so weit“).
+- **WTW: Entfernungen vergleichen:** zwei Fahnen seitlich versetzt (x −1,5 / +1,75), sonst liegen Flugbahnen und Schilder übereinander.
+- **WTW: Wird eine Figur gezeigt, Schlagwörter in den Himmel (y ≈ 400)**, nicht auf Kopfhöhe.
+- **BE: Domino-Effekt als Wendung** (Part 62): Der Schaden springt im Takt von 0,13 s von Feld zu Feld, der Zähler läuft mit („1 OF 6“ → „6 OF 6 HACKED“). Das ist stärker als ein einzelnes Umschalten und braucht keine Einblendung.
+- **BE: Hand auf einer Wandtafel** immer unten links auf das Feld zeigen lassen (`touch()` in `ep65_v2.py`). So bleiben Name und Symbol sichtbar, und die rechte Spalte ist noch erreichbar.

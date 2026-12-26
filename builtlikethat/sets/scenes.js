@@ -2232,6 +2232,73 @@ const SETS = {
     return { update(s) { const t = s.t ?? 0, n = s.n ?? 12; foam.forEach((f, i) => { f.position.z = -13 - (i % 5) * 1.6 + 0.4 * Math.sin(t * 0.9 + i); }); pops.forEach((p, i) => { p.visible = i < n; }); } };
   },
 
+  links(scene) {
+    // Seaside golf links, fairway runs along -z.  Tee at (0.25, 0, -0.9); flags at z -11 (red, "half") and z -23 (yellow, "full").
+    // state: t (waves, flags), f1 / f2 (flag visible), ball (bool: ball on the tee)
+    scene.background = new THREE.Color(0x9fd0f4);
+    lights(scene, { sun: [-5, 9, 4], target: [0, 0, -3], sunI: 2.7, hemi: 1.0, env: 0.6, box: 9 });
+    backdrop(scene, TEX.sky("#66b2ee", "#eaf6ff"), -75, 260, 110, 30);
+    const sea = plane(260, 30, mat(0x3b93cf, { r: 0.3 })); put(sea, 0, -0.7, -58, 0, -Math.PI / 2); scene.add(sea);
+    const gT = (b, seed) => canvasTex(512, 512, (g, w, h) => { g.fillStyle = b; g.fillRect(0, 0, w, h); noise(g, w, h, 9000, 0.1, 2, true); noise(g, w, h, 5000, 0.1, 2, false); }, [10, 10]);
+    const rough = plane(160, 70, mat(0xffffff, { r: 1, map: gT("#6aa247", 1) })); put(rough, 0, -0.02, -22, 0, -Math.PI / 2); scene.add(rough);
+    const stripe = canvasTex(64, 512, (g, w, h) => { for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? "#8fcf5f" : "#7fc152"; g.fillRect(0, i * h / 16, w, h / 16 + 1); } });
+    const fair = plane(6.5, 34, mat(0xffffff, { r: 1, map: stripe })); put(fair, 0, 0, -14, 0, -Math.PI / 2); scene.add(fair);
+    const tee = plane(3.4, 2.6, mat(0x9ad86a, { r: 1 })); put(tee, 0, 0.004, -0.9, 0, -Math.PI / 2); scene.add(tee);
+    const R = rng(12);
+    for (const [x, z, w, h] of [[-16, -34, 15, 3.2], [15, -36, 17, 3.8], [-4, -42, 14, 2.4], [30, -30, 14, 3]]) { const m = sph(1, 0x5e9a45, { r: 1 }); m.scale.set(w, h, 6); add(scene, put(m, x, -0.5, z)); }
+    for (const [x, z, r] of [[-5.6, -13, 1.1], [5.8, -17, 1.3]]) { const m = mesh(new THREE.CircleGeometry(1, 40), mat(0xf0dca8, { r: 1 }), false); m.scale.set(r, r * 1.6, 1); put(m, x * 0.92, 0.012, z, 0, -Math.PI / 2); scene.add(m); }
+    for (let i = 0; i < 16; i++) { const s = i % 2 ? 1 : -1, x = s * (5 + R() * 5), z = -5 - R() * 24, k = 0.35 + R() * 0.45; add(scene, put(sph(k, R() < 0.3 ? 0xd9b832 : 0x4c8a3c, { r: 1, seg: 14 }), x, k * 0.6, z)); }
+    for (let i = 0; i < 6; i++) { const g = new THREE.Group(); for (let j = 0; j < 4; j++) g.add(put(mesh(new THREE.SphereGeometry(1.6 + R(), 16, 12), basic(0xffffff), false), j * 1.9 - 3, R() * 0.7, 0)); put(g, -32 + i * 13, 15 + R() * 9, -70); scene.add(g); }
+    const flag = (z, col) => { const g = new THREE.Group(); put(g, 0, 0, z); scene.add(g); g.add(put(cyl(0.05, 0.05, 2.6, 0xffffff), 0, 1.3, 0)); const f = plane(1.3, 0.75, mat(col, { side: THREE.DoubleSide, r: 0.8 }), true); g.add(put(f, 0.68, 2.2, 0)); const ho = mesh(new THREE.CircleGeometry(0.55, 32), mat(0xb9ec86, { r: 1 }), false); g.add(put(ho, 0, 0.015, 0, 0, -Math.PI / 2)); g.userData.f = f; return g; };
+    const F1 = flag(-11, 0xe23b36), F2 = flag(-23, 0xf5c02a); F1.position.x = -1.5; F2.position.x = 1.75;
+    const peg = new THREE.Group(); put(peg, 0.25, 0, -0.9); scene.add(peg);
+    peg.add(put(cyl(0.012, 0.005, 0.07, 0xd08a45), 0, 0.035, 0)); const b = sph(0.034, 0xffffff, { r: 0.3 }); peg.add(put(b, 0, 0.1, 0));
+    return { update(s) { F1.visible = !!s.f1; F2.visible = !!s.f2; b.visible = s.ball !== false; for (const F of [F1, F2]) F.userData.f.rotation.y = 0.25 * Math.sin((s.t ?? 0) * 4 + F.position.z); } };
+  },
+  golfball(scene) {
+    // Macro golf balls (radius 0.3, centre y 0.5).  state: mode "tee" (grass + sky + wooden peg) | "lab" (dark blue, floating) | "bench"
+    // (wood table, hammer); a = [kind, x], b = [kind, x] or null; kind smooth | scuffed | hammered | dimpled; spin (rad),
+    // hm 0..1 (share of the hammer marks already made), ham 0..1 (hammer: 0 up, 1 hit)
+    const L_ = lights(scene, { sun: [-3, 5, 4], target: [0, 0.5, 0], sunI: 2.6, hemi: 0.8, env: 0.5, box: 3 });
+    const RB = 0.3, dirs = (n) => { const a = []; for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + 0.5) / n, r = Math.sqrt(1 - y * y), p = i * Math.PI * (3 - Math.sqrt(5)); a.push([r * Math.cos(p), y, r * Math.sin(p)]); } return a; };
+    const R = rng(21), rd = () => { const y = R() * 2 - 1, p = R() * 6.283, r = Math.sqrt(1 - y * y); return [r * Math.cos(p), y, r * Math.sin(p)]; };
+    const dents = { smooth: [], dimpled: dirs(330).map(d => [d, 0.094, 0.0135]), hammered: dirs(150).map(d => { const j = rd(); const v = new THREE.Vector3(d[0] + j[0] * 0.05, d[1] + j[1] * 0.05, d[2] + j[2] * 0.05).normalize(); return [[v.x, v.y, v.z], 0.1 + R() * 0.03, 0.012 + R() * 0.005]; }), scuffed: [] };
+    for (let i = 0; i < 130; i++) { const a = new THREE.Vector3(...rd()), ax = new THREE.Vector3(...rd()).cross(a).normalize(), n = 6 + Math.floor(R() * 16), w = 0.026 + R() * 0.024, dp = 0.01 + R() * 0.012; for (let k = 0; k < n; k++) { const v = a.clone().applyAxisAngle(ax, k * 0.022); dents.scuffed.push([[v.x, v.y, v.z], w * (0.6 + 0.4 * Math.sin(Math.PI * k / (n - 1))), dp]); } }
+    for (let i = 0; i < 14; i++) dents.scuffed.push([rd(), 0.07 + R() * 0.07, 0.012 + R() * 0.008]);
+    const COL = { smooth: [0.97, 0.96, 0.92], scuffed: [0.9, 0.85, 0.74], hammered: [0.95, 0.93, 0.87], dimpled: [1, 1, 1] };
+    const make = (kind) => {
+      const geo = new THREE.SphereGeometry(RB, 260, 130), p = geo.attributes.position, n = p.count, base = Float32Array.from(p.array), dep = new Float32Array(n), who = new Float32Array(n), D = dents[kind];
+      for (let i = 0; i < n; i++) { const x = base[3 * i] / RB, y = base[3 * i + 1] / RB, z = base[3 * i + 2] / RB; for (let k = 0; k < D.length; k++) { const d = D[k][0], c = d[0] * x + d[1] * y + d[2] * z; if (c < 0.98) continue; const q = Math.acos(Math.min(1, c)) / D[k][1]; if (q < 1) { const v = D[k][2] * Math.pow(1 - q * q, kind === "dimpled" ? 0.8 : 1); if (v > dep[i]) { dep[i] = v; who[i] = ((k * 61) % D.length) / D.length; } } } }
+      const col = new THREE.BufferAttribute(new Float32Array(3 * n), 3); geo.setAttribute("color", col);
+      const m = mesh(geo, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: kind === "scuffed" ? 0.75 : 0.32, clearcoat: kind === "scuffed" ? 0 : 0.5, clearcoatRoughness: 0.2 }));
+      let last = -1; const set = (h) => { if (h === last) return; last = h; for (let i = 0; i < n; i++) { const e = who[i] <= h ? dep[i] : 0, k = 1 - e / RB; p.array[3 * i] = base[3 * i] * k; p.array[3 * i + 1] = base[3 * i + 1] * k; p.array[3 * i + 2] = base[3 * i + 2] * k; const sh = 1 - Math.min(0.62, e * (kind === "scuffed" ? 48 : 17)); for (let q = 0; q < 3; q++) col.array[3 * i + q] = COL[kind][q] * sh; } p.needsUpdate = true; col.needsUpdate = true; geo.computeVertexNormals(); };
+      set(1); m.userData.set = set; return m;
+    };
+    const pool = {}; for (const sl of ["a", "b"]) for (const k in dents) { const m = make(k); m.visible = false; scene.add(m); pool[sl + k] = m; }
+    const tee = new THREE.Group(), lab = new THREE.Group(), bench = new THREE.Group(); scene.add(tee, lab, bench);
+    backdrop(tee, TEX.sky("#66b2ee", "#eaf6ff"), -14, 60, 26, 5);
+    const gt = canvasTex(512, 512, (g, w, h) => { g.fillStyle = "#79bd4c"; g.fillRect(0, 0, w, h); noise(g, w, h, 9000, 0.12, 2, true); noise(g, w, h, 6000, 0.12, 2, false); }, [8, 8]);
+    const gr = plane(40, 16, mat(0xffffff, { r: 1, map: gt })); put(gr, 0, -0.35, -5, 0, -Math.PI / 2); tee.add(gr);
+    for (const [x, w, h] of [[-5, 6, 1.7], [4, 7, 2.1]]) { const m = sph(1, 0x5e9a45, { r: 1 }); m.scale.set(w, h, 2); tee.add(put(m, x, -0.5, -12)); }
+    const im = new THREE.InstancedMesh(new THREE.ConeGeometry(0.012, 0.2, 4), mat(0x5fae3a, { r: 1 }), 1500), o3 = new THREE.Object3D(); for (let i = 0; i < 1500; i++) { put(o3, (R() - 0.5) * 5, -0.27, 0.6 - R() * 3.2, R() * 3, (R() - 0.5) * 0.5, (R() - 0.5) * 0.5); o3.scale.y = 0.6 + R() * 0.8; o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); } im.receiveShadow = true; tee.add(im);
+    const pegs = [0, 1].map(() => { const g = new THREE.Group(); g.add(put(cyl(0.12, 0.05, 0.1, 0xd99a55), 0, 0.17, 0)); g.add(put(cyl(0.05, 0.035, 0.6, 0xd99a55), 0, -0.16, 0)); tee.add(g); return g; });
+    backdrop(lab, TEX.sky("#12305e", "#2f69a8"), -6, 40, 26, 0.5);
+    const pl = mat(0xffffff, { map: TEX.planks("#a9713f", [3, 2]) }); bench.add(put(mesh(new THREE.BoxGeometry(6, 0.12, 3), pl), 0, 0.12, -0.3));
+    const wall = plane(16, 9, mat(0xffffff, { map: TEX.planks("#80583a", [4, 4]) })); bench.add(put(wall, 0, 2, -3.2));
+    bench.add(put(mesh(new THREE.TorusGeometry(0.17, 0.045, 16, 48), mat(0x5a3420, { r: 0.8 })), 0, 0.22, 0, 0, Math.PI / 2));
+    for (const [x, z, r] of [[-0.95, -1.2, 0.16], [-0.6, -1.45, 0.16], [0.98, -1.35, 0.16]]) bench.add(put(sph(r, 0xf6f2e6, { r: 0.4 }), x, 0.18 + r, z));
+    const ham = new THREE.Group(); put(ham, 1.0, 1.06, 0.05); bench.add(ham);
+    ham.add(put(cyl(0.032, 0.026, 1.15, 0xc98a4b), -0.42, 0, 0, 0, 0, Math.PI / 2)); ham.add(put(cyl(0.075, 0.085, 0.3, 0x8b9099, { m: 0.8, r: 0.3 }), -0.95, -0.02, 0)); ham.add(put(cyl(0.05, 0.075, 0.08, 0x8b9099, { m: 0.8, r: 0.3 }), -0.95, -0.2, 0));
+    return {
+      update(s) {
+        const m = s.mode ?? "tee"; tee.visible = m === "tee"; lab.visible = m === "lab"; bench.visible = m === "bench";
+        scene.background = new THREE.Color(m === "tee" ? 0xa9d6f6 : m === "lab" ? 0x173a6c : 0x4a3222); L_.hemi.intensity = m === "lab" ? 0.55 : 0.8;
+        for (const k in pool) pool[k].visible = false;
+        [["a", s.a], ["b", s.b]].forEach(([sl, v], i) => { pegs[i].visible = !!v; if (!v) return; const x = pool[sl + v[0]]; x.visible = true; put(x, v[1], 0.5, 0, s.spin ?? 0, 0.35, 0.2); pegs[i].position.x = v[1]; if (v[0] === "hammered") x.userData.set(s.hm ?? 1); });
+        ham.rotation.z = -0.42 * (1 - (s.ham ?? 0)) - 0.02;
+      },
+    };
+  },
   signal(scene) {
     // Street corner with a traffic light (pole front-right). state: lit "r"|"y"|"g"|"" , flip 0..1 (housing turns upside down = green on top),
     // cb 0..1 (colour-blind view: red and green lamps both turn olive), smash 0..1 (red lens broken), irish (green bunting + flags), many (more lights down the street).
