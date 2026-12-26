@@ -257,7 +257,7 @@ def d_drag(c, lt, d, t, cam):
         pth = skia.Path(); pth.moveTo(px, cy - w + sw); pth.cubicTo(px + 1.0 * w, cy - w + sw, px + 1.0 * w, cy + w + sw, px, cy + w + sw); pth.quadTo(px + 0.22 * w, cy + sw, px, cy - w + sw); pth.close()
         c.drawPath(pth, P((236, 84, 70))); c.drawPath(pth, P(INK, stroke=7))
     if t > wt(7, 3) - 0.05 and t < wt(7, 7):
-        u = 0.5 + 0.5 * math.sin(t * 12); x = cx + 2.6 * R + 40 * u; c.drawLine(cx + 1.25 * R, cy, x, cy, P(RED_, stroke=26)); hd = skia.Path(); hd.moveTo(x + 70, cy); hd.lineTo(x, cy - 52); hd.lineTo(x, cy + 52); hd.close(); c.drawPath(hd, P(RED_))
+        u = 0.5 + 0.5 * math.sin(t * 12); x = cx + 1.95 * R + 36 * u; c.drawLine(cx + 1.25 * R, cy, x, cy, P(RED_, stroke=26)); hd = skia.Path(); hd.moveTo(x + 70, cy); hd.lineTo(x, cy - 52); hd.lineTo(x, cy + 52); hd.close(); c.drawPath(hd, P(RED_))
     if t > wt(7, 3) - 0.05: pop_text(c, "DRAG", 540, 1220, t - wt(7, 3) + 0.05, 150, RED_, 0.0, -3)
 
 

@@ -1,6 +1,6 @@
 # Wait, That's Why?! #20 – Warum Golfbälle Dellen haben
 
-**Datei:** `builtlikethat/out/BLT20_GolfBall.mp4` (~46 s, 1080×1920)
+**Datei:** `builtlikethat/out/BLT20_GolfBall.mp4` (~46 s, 1080×1920). Liegt als Entwurf in der Inbox von WaitThatsWhy (`--account virlix`).
 
 **Posten:** 27.12., 18–21 Uhr (DE). „AI-generated content“ anschalten (synthetische Stimme).
 
