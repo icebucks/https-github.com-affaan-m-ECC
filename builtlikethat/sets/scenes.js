@@ -812,7 +812,7 @@ const SETS = {
     add(scene, put(plant(0.9), -2.6, 0.96, -2.75));
     const bowl = cyl(0.16, 0.1, 0.09, 0xf2f2f2, { r: 0.3 }); put(bowl, 0.9, 1.01, -2.55); scene.add(bowl);
     const bl = new THREE.Group(); put(bl, 0, 0.96, -2.5); scene.add(bl); bl.visible = false;
-    bl.add(put(cyl(0.09, 0.12, 0.16, 0xd9473e, { r: 0.3 }), 0, 0.08, 0)); const paint = cyl(0.088, 0.072, 0.17, 0xffffff, { r: 0.3 }); bl.add(put(paint, 0, 0.26, 0)); bl.add(put(cyl(0.105, 0.075, 0.3, 0, { open: true, cast: false, material: mat(0xe6f4ff, { t: true, o: 0.35, r: 0.05, side: THREE.DoubleSide, dw: false }) }), 0, 0.32, 0)); bl.add(put(cyl(0.107, 0.107, 0.03, 0x2b2f36), 0, 0.48, 0));
+    bl.add(put(cyl(0.09, 0.12, 0.16, 0xd9473e, { r: 0.3 }), 0, 0.08, 0)); const paint = cyl(0.096, 0.076, 0.17, 0xffffff, { r: 0.3, e: 0xffffff, ei: 0.45 }); bl.add(put(paint, 0, 0.26, 0)); bl.add(put(cyl(0.105, 0.075, 0.3, 0, { open: true, cast: false, material: mat(0x7fb4d6, { t: true, o: 0.4, r: 0.05, side: THREE.DoubleSide, dw: false }) }), 0, 0.32, 0)); bl.add(put(cyl(0.107, 0.107, 0.03, 0x2b2f36), 0, 0.48, 0));
     const wisk = rbox(0.12, 0.012, 0.02, 0xc9d6de); bl.add(put(wisk, 0, 0.352, 0));
     return { update(s) { const on = s.on ?? 0; win.material.emissiveIntensity = on * 0.9; mlight.intensity = on * 3; mw.visible = !s.blend; bl.visible = !!s.blend; if (s.blend) { wisk.rotation.y = (s.t ?? 0) * 26; bl.position.x = 0.004 * Math.sin((s.t ?? 0) * 70); } } };
   },
@@ -2333,8 +2333,8 @@ const SETS = {
       if (st > 0) { g.save(); g.globalCompositeOperation = "destination-over"; g.restore(); g.strokeStyle = "rgba(190,190,190,0.55)"; g.lineWidth = 5; g.beginPath(); g.ellipse(310, 700, 270, 74, -0.02, 0, 7); g.stroke(); } });
     const P_ = [0, 1, 2].map(page), pm = mat(0xffffff, { map: P_[0], r: 0.9, side: THREE.DoubleSide }); const pg = plane(0.36, 0.46, pm, true); plat.add(put(pg, 0, 0.42, -0.135, 0, -0.16));
     // bottle + brush
-    const B = new THREE.Group(); put(B, -0.32, 0.78, -0.95); scene.add(B); const LB = ["MISTAKE OUT", "LIQUID PAPER"].map((s, i) => canvasTex(1024, 300, (g, w, h) => { g.fillStyle = i ? "#17181c" : "#f7f3e4"; g.fillRect(0, 0, w, h); g.fillStyle = i ? "#ffffff" : "#1f5f9e"; g.textAlign = "center"; g.font = "bold 92px Poppins, Arial"; const p = s.split(" "); for (const x of [0.25, 0.75]) { g.fillText(p[0], w * x, 128); g.fillText(p[1], w * x, 230); } }));
-    B.add(put(cyl(0.05, 0.05, 0.1, 0xfdfdfb, { r: 0.12 }), 0, 0.05, 0)); B.add(put(cyl(0.024, 0.05, 0.03, 0xfdfdfb, { r: 0.12 }), 0, 0.115, 0)); const lm = mat(0xffffff, { map: LB[0], r: 0.5 }); B.add(put(cyl(0.0508, 0.0508, 0.066, 0, { material: lm, open: true }), 0, 0.05, 0, Math.PI / 2));
+    const B = new THREE.Group(); put(B, -0.32, 0.78, -0.95); scene.add(B); const LB = ["MISTAKE OUT", "LIQUID PAPER"].map((s, i) => canvasTex(1024, 300, (g, w, h) => { g.fillStyle = i ? "#17181c" : "#f7f3e4"; g.fillRect(0, 0, w, h); g.fillStyle = i ? "#ffffff" : "#1f5f9e"; g.textAlign = "center"; g.font = "bold 80px Poppins, Arial"; const p = s.split(" "); for (const x of [0.25, 0.75]) { g.fillText(p[0], w * x, 128); g.fillText(p[1], w * x, 230); } }));
+    B.add(put(cyl(0.05, 0.05, 0.1, 0xfdfdfb, { r: 0.12 }), 0, 0.05, 0)); B.add(put(cyl(0.024, 0.05, 0.03, 0xfdfdfb, { r: 0.12 }), 0, 0.115, 0)); const lm = mat(0xffffff, { map: LB[0], r: 0.5 }); B.add(put(cyl(0.0508, 0.0508, 0.066, 0, { material: lm, open: true }), 0, 0.05, 0, Math.PI / 2 + 0.22));
     const cap = new THREE.Group(); scene.add(cap); cap.add(put(cyl(0.022, 0.027, 0.09, 0x17181c, { r: 0.3 }), 0, 0.05, 0)); cap.add(put(cyl(0.004, 0.004, 0.07, 0xdddddd), 0, -0.03, 0)); cap.add(put(cyl(0.007, 0.004, 0.028, 0xffffff), 0, -0.075, 0));
     const a = new THREE.Vector3(-0.32, 0.905, -0.95), b = new THREE.Vector3(0.165, 1.148, -1.235);
     return { update(s) {

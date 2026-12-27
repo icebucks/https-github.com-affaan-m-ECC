@@ -236,3 +236,5 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
 - **BE: Kleine Live-Karte über dem Kopf** (`trailmap()` in `ep66_v2.py`): Die Spur wächst mit, man sieht den Kreis kommen, bevor er es merkt. Gut für alles mit Fortschritt oder Weg.
 - **BE: Mitlaufende Landschaft** (`trail()`, `dist()`): Die Figur läuft auf der Stelle, Boden, Bäume und Berge ziehen verschieden schnell vorbei. Schrittlänge = 155 Einheiten pro Zyklus.
 - **Fakten:** Viele Quellseiten sind im Container gesperrt. Dann gezielt per Suche nachfragen und nur verwenden, was mindestens eine benannte Quelle stützt. Unbestätigte Anekdoten weglassen und im Paket vermerken.
+- **WTW: Beschriftung auf runden Flächen** immer in der echten Kameraposition prüfen. Bei BLT21 las man zuerst „ISTAKE OUT“. Nach Änderungen an Sets die betroffenen Bilder in `out/frames_epNN` löschen, sonst zeigt auch der Kontaktbogen den alten Stand.
+- **BE: Coverliste:** Die Zahl vor der Schriftgröße in `EPS_V2` ist die **Part-Nummer** (Folge − 3). Das Titelbild nach dem Bauen ansehen.
