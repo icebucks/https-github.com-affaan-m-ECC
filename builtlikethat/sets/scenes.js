@@ -326,7 +326,8 @@ const SETS = {
     }
     const bench = new THREE.Group(); scene.add(bench);
     add(bench, put(cardboardBox(0.75, 0.5, 0.6), -0.45, 0, 0, 0.05)); add(bench, put(cardboardBox(0.75, 0.5, 0.6), 0.45, 0, 0.02, -0.04));
-    return { update(s) { rolls.forEach((r, i) => (r.visible = i < (s.rolls ?? 0))); cal.visible = s.calendar ?? true;
+    const BT = []; for (let i = 0; i < 24; i++) { const g = new THREE.Group(); put(g, 0.85 + (i % 8) * 0.27, 1.0, -2.78 - Math.floor(i / 8) * 0.2); g.add(put(cyl(0.07, 0.07, 0.13, 0xfdfdfb, { r: 0.15 }), 0, 0.065, 0)); g.add(put(cyl(0.03, 0.038, 0.12, 0x17181c, { r: 0.3 }), 0, 0.19, 0)); g.add(put(cyl(0.0715, 0.0715, 0.05, 0x2f6fb0), 0, 0.06, 0)); g.visible = false; scene.add(g); BT.push(g); }
+    return { update(s) { BT.forEach((g, i) => (g.visible = i < (s.bottles ?? 0))); vise.visible = !s.bottles; rolls.forEach((r, i) => (r.visible = i < (s.rolls ?? 0))); cal.visible = s.calendar ?? true;
       bench.visible = !!s.bench; if (s.bench) bench.position.set(...s.bench); } };
   },
 
@@ -810,7 +811,10 @@ const SETS = {
     const mug = cyl(0.06, 0.05, 0.12, 0xd9473e, { r: 0.4 }); put(mug, -1.0, 1.02, -2.6); scene.add(mug);
     add(scene, put(plant(0.9), -2.6, 0.96, -2.75));
     const bowl = cyl(0.16, 0.1, 0.09, 0xf2f2f2, { r: 0.3 }); put(bowl, 0.9, 1.01, -2.55); scene.add(bowl);
-    return { update(s) { const on = s.on ?? 0; win.material.emissiveIntensity = on * 0.9; mlight.intensity = on * 3; } };
+    const bl = new THREE.Group(); put(bl, 0, 0.96, -2.5); scene.add(bl); bl.visible = false;
+    bl.add(put(cyl(0.09, 0.12, 0.16, 0xd9473e, { r: 0.3 }), 0, 0.08, 0)); const paint = cyl(0.088, 0.072, 0.17, 0xffffff, { r: 0.3 }); bl.add(put(paint, 0, 0.26, 0)); bl.add(put(cyl(0.105, 0.075, 0.3, 0, { open: true, cast: false, material: mat(0xe6f4ff, { t: true, o: 0.35, r: 0.05, side: THREE.DoubleSide, dw: false }) }), 0, 0.32, 0)); bl.add(put(cyl(0.107, 0.107, 0.03, 0x2b2f36), 0, 0.48, 0));
+    const wisk = rbox(0.12, 0.012, 0.02, 0xc9d6de); bl.add(put(wisk, 0, 0.352, 0));
+    return { update(s) { const on = s.on ?? 0; win.material.emissiveIntensity = on * 0.9; mlight.intensity = on * 3; mw.visible = !s.blend; bl.visible = !!s.blend; if (s.blend) { wisk.rotation.y = (s.t ?? 0) * 26; bl.position.x = 0.004 * Math.sin((s.t ?? 0) * 70); } } };
   },
 
   crossroad(scene) {
@@ -2298,6 +2302,72 @@ const SETS = {
         ham.rotation.z = -0.42 * (1 - (s.ham ?? 0)) - 0.02;
       },
     };
+  },
+  typedesk(scene) {
+    // 1950s bank office, seen from the typist's side.  Desk top y 0.78 (x -0.85..0.95, z -1.55..-0.75), typewriter at (0.2, 0.78, -1.2),
+    // paper centre about (0.2, 1.17, -1.33), bottle at (-0.32, 0.78, -0.95).
+    // state: page 0 typo "acount" | 1 white patch | 2 "account"; type 0..1 (keys moving), dab 0..1 (brush bottle -> typo), open (bool),
+    // bot (bool: bottle visible), lab 0 "MISTAKE OUT" | 1 "LIQUID PAPER"
+    scene.background = new THREE.Color(0xd9e2d3);
+    lights(scene, { sun: [-3, 6, 5], target: [0, 0.8, -1.2], sunI: 2.3, hemi: 1.0, env: 0.65, box: 5 });
+    const fl = plane(16, 14, mat(0xffffff, { map: TEX.tiles("#d8d2c0", "#b9b19a", [9, 8]), r: 0.4 })); put(fl, 0, 0, -1, 0, -Math.PI / 2); scene.add(fl);
+    add(scene, put(mesh(new THREE.BoxGeometry(16, 4.6, 0.2), mat(0xb9cdb8, { r: 0.9 })), 0, 2.3, -3.2));
+    add(scene, put(rbox(16, 1.0, 0.06, 0x8a6a48, { rad: 0.01 }), 0, 0.5, -3.08)); add(scene, put(rbox(16, 0.07, 0.1, 0x6e5236), 0, 1.02, -3.06));
+    add(scene, put(rbox(1.5, 1.5, 0.08, 0xf4efe2), -1.7, 2.15, -3.07)); const wn = plane(1.36, 1.36, basic(0xffffff, { map: TEX.city(false) })); put(wn, -1.7, 2.15, -3.02); scene.add(wn);
+    add(scene, put(rbox(0.05, 1.36, 0.05, 0xf4efe2), -1.7, 2.15, -3.0), put(rbox(1.36, 0.05, 0.05, 0xf4efe2), -1.7, 2.15, -3.0));
+    for (let i = 0; i < 2; i++) { const x = 1.5 + i * 0.62; add(scene, put(rbox(0.58, 1.5, 0.5, 0x7d8b80, { m: 0.3, r: 0.5 }), x, 0.75, -2.75)); for (let k = 0; k < 4; k++) { add(scene, put(rbox(0.5, 0.31, 0.02, 0x8d9c90, { m: 0.3, r: 0.5 }), x, 0.21 + k * 0.36, -2.49)); add(scene, put(rbox(0.14, 0.03, 0.03, 0xd9dde0, { m: 0.8 }), x, 0.27 + k * 0.36, -2.47)); } }
+    add(scene, put(cyl(0.26, 0.26, 0.05, 0x3a3f45), 1.2, 2.45, -3.05, 0, Math.PI / 2)); add(scene, put(cyl(0.23, 0.23, 0.06, 0xfdfbf2), 1.2, 2.45, -3.04, 0, Math.PI / 2));
+    add(scene, put(rbox(0.02, 0.17, 0.01, 0x222222), 1.2, 2.52, -2.99), put(rbox(0.12, 0.02, 0.01, 0x222222), 1.25, 2.45, -2.99));
+    const wood = mat(0xffffff, { map: TEX.planks("#9a6238", [2, 1]), r: 0.45 });
+    add(scene, put(rbox(1.9, 0.06, 0.95, 0, { material: wood, rad: 0.02 }), 0.05, 0.75, -1.15)); for (const x of [-0.65, 0.75]) add(scene, put(rbox(0.42, 0.7, 0.8, 0, { material: wood, rad: 0.02 }), x, 0.36, -1.2));
+    // typewriter
+    const T = new THREE.Group(); put(T, 0.2, 0.78, -1.2); scene.add(T); const body = 0x2f8f8a;
+    T.add(put(rbox(0.46, 0.07, 0.42, body, { r: 0.35, rad: 0.03 }), 0, 0.045, 0.02)); T.add(put(rbox(0.46, 0.13, 0.2, body, { r: 0.35, rad: 0.04 }), 0, 0.12, -0.09));
+    T.add(put(rbox(0.4, 0.02, 0.2, 0x20302f, { rad: 0.01 }), 0, 0.083, 0.115, 0, 0.12)); T.add(put(rbox(0.2, 0.03, 0.01, 0xe9d9a0, { m: 0.6, r: 0.3 }), 0, 0.14, 0.015));
+    const plat = new THREE.Group(); T.add(plat); plat.add(put(cyl(0.034, 0.034, 0.5, 0x23262b, { r: 0.6 }), 0, 0.215, -0.1, 0, 0, Math.PI / 2)); for (const x of [-0.27, 0.27]) plat.add(put(cyl(0.03, 0.03, 0.035, 0x111418), x, 0.215, -0.1, 0, 0, Math.PI / 2)); plat.add(put(rbox(0.12, 0.012, 0.012, 0xd9dde0, { m: 0.9, r: 0.2 }), -0.26, 0.25, -0.05, 0.6));
+    const keys = []; for (let r = 0; r < 4; r++) for (let k = 0; k < 10; k++) { const q = cyl(0.0145, 0.0145, 0.014, 0xf6f1e0, { r: 0.4, seg: 16 }); put(q, -0.17 + k * 0.036 + r * 0.006, 0.122 - r * 0.012, 0.045 + r * 0.042); T.add(q); keys.push([q, q.position.y]); }
+    T.add(put(rbox(0.22, 0.012, 0.025, 0xf6f1e0), 0, 0.075, 0.213));
+    const page = (st) => canvasTex(780, 1000, (g, w, h) => { g.fillStyle = "#fffdf6"; g.fillRect(0, 0, w, h); g.fillStyle = "#26262c"; g.font = "bold 64px 'Courier New', monospace"; g.textBaseline = "alphabetic";
+      g.fillText("Dear Mr. Smith,", 70, 190); g.fillText("Thank you for", 70, 340); g.fillText("choosing us.", 70, 430); g.fillText("Here is your", 70, 580);
+      g.font = "bold 104px 'Courier New', monospace"; if (st === 0) { g.fillStyle = "#d22f27"; g.fillText("acount", 90, 730); g.fillStyle = "#26262c"; } if (st === 2) g.fillText("account", 90, 730);
+      if (st > 0) { g.save(); g.globalCompositeOperation = "destination-over"; g.restore(); g.strokeStyle = "rgba(190,190,190,0.55)"; g.lineWidth = 5; g.beginPath(); g.ellipse(310, 700, 270, 74, -0.02, 0, 7); g.stroke(); } });
+    const P_ = [0, 1, 2].map(page), pm = mat(0xffffff, { map: P_[0], r: 0.9, side: THREE.DoubleSide }); const pg = plane(0.36, 0.46, pm, true); plat.add(put(pg, 0, 0.42, -0.135, 0, -0.16));
+    // bottle + brush
+    const B = new THREE.Group(); put(B, -0.32, 0.78, -0.95); scene.add(B); const LB = ["MISTAKE OUT", "LIQUID PAPER"].map((s, i) => canvasTex(1024, 300, (g, w, h) => { g.fillStyle = i ? "#17181c" : "#f7f3e4"; g.fillRect(0, 0, w, h); g.fillStyle = i ? "#ffffff" : "#1f5f9e"; g.textAlign = "center"; g.font = "bold 92px Poppins, Arial"; const p = s.split(" "); for (const x of [0.25, 0.75]) { g.fillText(p[0], w * x, 128); g.fillText(p[1], w * x, 230); } }));
+    B.add(put(cyl(0.05, 0.05, 0.1, 0xfdfdfb, { r: 0.12 }), 0, 0.05, 0)); B.add(put(cyl(0.024, 0.05, 0.03, 0xfdfdfb, { r: 0.12 }), 0, 0.115, 0)); const lm = mat(0xffffff, { map: LB[0], r: 0.5 }); B.add(put(cyl(0.0508, 0.0508, 0.066, 0, { material: lm, open: true }), 0, 0.05, 0, Math.PI / 2));
+    const cap = new THREE.Group(); scene.add(cap); cap.add(put(cyl(0.022, 0.027, 0.09, 0x17181c, { r: 0.3 }), 0, 0.05, 0)); cap.add(put(cyl(0.004, 0.004, 0.07, 0xdddddd), 0, -0.03, 0)); cap.add(put(cyl(0.007, 0.004, 0.028, 0xffffff), 0, -0.075, 0));
+    const a = new THREE.Vector3(-0.32, 0.905, -0.95), b = new THREE.Vector3(0.165, 1.148, -1.235);
+    return { update(s) {
+      const d = s.dab ?? 0, e = d * d * (3 - 2 * d); pm.map = P_[s.page ?? 0]; lm.map = LB[s.lab ? 1 : 0];
+      const w = (s.t ?? 0) * 11, i0 = Math.floor(w); keys.forEach(([q, y], i) => (q.position.y = y - ((s.type ?? 0) && (i * 7 + 3) % 40 === (i0 * 13) % 40 ? 0.012 * (1 - (w - i0)) : 0))); plat.position.x = (s.type ?? 0) ? 0.05 - 0.012 * (i0 % 9) : 0;
+      B.visible = s.bot !== false; cap.visible = B.visible; cap.position.lerpVectors(a, b, e); cap.position.y += 0.22 * Math.sin(Math.PI * e) + (s.lift ?? 0); cap.position.x += (s.rub ?? 0) * 0.07 * Math.sin((s.t ?? 0) * 16); cap.rotation.set(1.15 * e, 0, -0.35 * e);
+    } };
+  },
+  bankwindow(scene) {
+    // Street front of a bank: brick wall, big dark-blue painted glass (centre 0, 1.95, -2.0) with gold letters.  state: sign 0 "BAMK" | 1 patch | 2 "BANK"
+    scene.background = new THREE.Color(0xa9cfee);
+    lights(scene, { sun: [-4, 7, 5], target: [0, 1, -2], sunI: 2.6, hemi: 1.0, env: 0.6, box: 6 });
+    const brick = canvasTex(512, 512, (g, w, h) => { g.fillStyle = "#d8cbb8"; g.fillRect(0, 0, w, h); const r = rng(3); for (let j = 0; j < 12; j++) for (let i = -1; i < 7; i++) { g.fillStyle = hexShade("#b5593f", 0.88 + r() * 0.24); g.fillRect(i * 80 + (j % 2) * 40 + 3, j * h / 12 + 3, 74, h / 12 - 6); } noise(g, w, h, 5000, 0.08, 4); }, [4, 2.4]);
+    add(scene, put(mesh(new THREE.BoxGeometry(14, 6, 0.3), mat(0xffffff, { map: brick, r: 0.95 })), 0, 3, -2.3));
+    const pav = plane(16, 9, mat(0xffffff, { map: TEX.concrete("#c9c7c0", [6, 4]) })); put(pav, 0, 0, 1.5, 0, -Math.PI / 2); scene.add(pav);
+    add(scene, put(rbox(2.7, 1.7, 0.2, 0xe9dfc6, { rad: 0.03 }), 0, 2.45, -2.1)); add(scene, put(rbox(3.0, 0.14, 0.4, 0xe9dfc6, { rad: 0.03 }), 0, 1.54, -2.0));
+    const T = [0, 1, 2].map(st => canvasTex(1250, 750, (g, w, h) => { g.fillStyle = "#1d3a66"; g.fillRect(0, 0, w, h); g.strokeStyle = "#f2c14e"; g.lineWidth = 16; g.strokeRect(40, 40, w - 80, h - 80); g.fillStyle = "#f2c14e"; g.textAlign = "center"; g.font = "bold 96px Georgia, serif"; g.fillText("TEXAS", w / 2, 210); g.font = "bold 290px Georgia, serif";
+      const L = ["B", "A", st === 0 ? "M" : st === 1 ? "" : "N", "K"]; L.forEach((c, i) => { g.fillStyle = st === 0 && i === 2 ? "#ff6a4d" : "#f2c14e"; g.fillText(c, 215 + i * 275, 560); }); if (st === 1) { g.fillStyle = "#274a7e"; g.beginPath(); g.ellipse(765, 460, 165, 150, 0, 0, 7); g.fill(); } }));
+    const pm = mat(0xffffff, { map: T[0], r: 0.25 }); add(scene, put(plane(2.5, 1.5, pm), 0, 2.45, -1.99));
+    for (const [x, c] of [[1.55, 0xf2c14e], [1.85, 0x1d3a66]]) { add(scene, put(cyl(0.11, 0.1, 0.22, 0xb9bec6, { m: 0.6, r: 0.4 }), x, 0.11, -1.5)); add(scene, put(cyl(0.1, 0.1, 0.02, c, { r: 0.2 }), x, 0.215, -1.5)); }
+    return { update(s) { pm.map = T[s.sign ?? 0]; } };
+  },
+  bottleline(scene) {
+    // Factory line with white correction-fluid bottles.  state: t (belts move), lab 0/1
+    scene.background = new THREE.Color(0xdfe8ee);
+    lights(scene, { sun: [-4, 7, 5], target: [0, 0.8, -2], sunI: 2.3, hemi: 1.0, env: 0.7, box: 7 });
+    const fl = plane(20, 16, mat(0xffffff, { map: TEX.tiles("#e7ebee", "#cfd6db", [10, 8]), r: 0.35 })); put(fl, 0, 0, -3, 0, -Math.PI / 2); scene.add(fl);
+    add(scene, put(mesh(new THREE.BoxGeometry(20, 6, 0.2), mat(0x9fb9c9, { r: 0.9 })), 0, 3, -7)); for (let i = -3; i <= 3; i++) add(scene, put(rbox(1.5, 1.3, 0.05, 0xf6fbff, { material: mat(0xf6fbff, { e: 0xdff1ff, ei: 0.6 }) }), i * 2.1, 3.4, -6.87));
+    const lab = canvasTex(1024, 300, (g, w, h) => { g.fillStyle = "#17181c"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.textAlign = "center"; g.font = "bold 92px Poppins, Arial"; for (const x of [0.25, 0.75]) { g.fillText("LIQUID", w * x, 128); g.fillText("PAPER", w * x, 230); } });
+    const N = 14, rows = [-1.0, -1.9, -2.8, -3.8, -4.9], all = [], wm = mat(0xfdfdfb, { r: 0.15 }), cm = mat(0x17181c, { r: 0.3 }), lm = mat(0xffffff, { map: lab, r: 0.5 });
+    rows.forEach((z, j) => { add(scene, put(rbox(14, 0.1, 0.5, 0x3b4048, { r: 0.8 }), 0, 0.72, z)); add(scene, put(rbox(14, 0.06, 0.04, 0xf0b532), 0, 0.79, z + 0.26)); for (let i = -3; i <= 3; i++) add(scene, put(rbox(0.08, 0.7, 0.4, 0x7b858f, { m: 0.5 }), i * 1.8, 0.35, z));
+      for (let i = 0; i < N; i++) { const g = new THREE.Group(); g.add(put(cyl(0.12, 0.12, 0.24, 0, { material: wm }), 0, 0.12, 0)); g.add(put(cyl(0.058, 0.12, 0.06, 0, { material: wm }), 0, 0.27, 0)); g.add(put(cyl(0.052, 0.064, 0.2, 0, { material: cm }), 0, 0.4, 0)); g.add(put(cyl(0.122, 0.122, 0.16, 0, { material: lm, open: true }), 0, 0.12, 0, Math.PI / 2)); scene.add(g); all.push([g, i, j, z]); } });
+    return { update(s) { const t = s.t ?? 0; for (const [g, i, j, z] of all) { const L = N * 0.5, x = (((i * 0.5 + t * 0.7 * (j % 2 ? -1 : 1)) % L) + L) % L - L / 2; g.position.set(x, 0.77, z); } } };
   },
   signal(scene) {
     // Street corner with a traffic light (pole front-right). state: lit "r"|"y"|"g"|"" , flip 0..1 (housing turns upside down = green on top),

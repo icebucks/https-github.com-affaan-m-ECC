@@ -227,3 +227,12 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
 - **WTW: Wird eine Figur gezeigt, Schlagwörter in den Himmel (y ≈ 400)**, nicht auf Kopfhöhe.
 - **BE: Domino-Effekt als Wendung** (Part 62): Der Schaden springt im Takt von 0,13 s von Feld zu Feld, der Zähler läuft mit („1 OF 6“ → „6 OF 6 HACKED“). Das ist stärker als ein einzelnes Umschalten und braucht keine Einblendung.
 - **BE: Hand auf einer Wandtafel** immer unten links auf das Feld zeigen lassen (`touch()` in `ep65_v2.py`). So bleiben Name und Symbol sichtbar, und die rechte Spalte ist noch erreichbar.
+
+## 27.12.2026 – Augenbrauen-Fehler behoben, Live-Karte, Fakten bei gesperrten Seiten
+- **WTW: Augenbrauen waren vertauscht** (`blt.py`): „angry“ sah traurig aus, „worried“ wütend. Seit BLT21 richtig. Bei jedem Kontaktbogen kurz prüfen, ob das Gesicht zum Satz passt.
+- **WTW: Erst das Ergebnis, dann die Geschichte:** Hook = Kündigung (0 s) + 47 Mio. $ (3 s), danach erst „the fifties“. Zwei Widersprüche in den ersten 5 s.
+- **WTW: Fehler im Bild lesbar machen:** Das Schild „BAMK“ → „BANK“ und der Brief „acount“ → „account“ zeigen die Idee ohne Erklärung. Die Zuschauer entdecken den Fehler selbst.
+- **WTW: Neue Sets:** `typedesk` (Büro der 50er, Schreibmaschine, Brief in 3 Zuständen, Fläschchen mit Pinsel), `bankwindow` (Schild in 3 Zuständen), `bottleline` (Fließband). `kitchen` hat jetzt `blend` (Mixer statt Mikrowelle), `garage` hat `bottles`.
+- **BE: Kleine Live-Karte über dem Kopf** (`trailmap()` in `ep66_v2.py`): Die Spur wächst mit, man sieht den Kreis kommen, bevor er es merkt. Gut für alles mit Fortschritt oder Weg.
+- **BE: Mitlaufende Landschaft** (`trail()`, `dist()`): Die Figur läuft auf der Stelle, Boden, Bäume und Berge ziehen verschieden schnell vorbei. Schrittlänge = 155 Einheiten pro Zyklus.
+- **Fakten:** Viele Quellseiten sind im Container gesperrt. Dann gezielt per Suche nachfragen und nur verwenden, was mindestens eine benannte Quelle stützt. Unbestätigte Anekdoten weglassen und im Paket vermerken.

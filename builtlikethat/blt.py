@@ -307,7 +307,7 @@ class Guy:
         braise = {"shock": 0.16, "worried": 0.06, "open_wide": 0.12}.get(expr, 0)
         for side in (-1, 1):
             bx = hx + side * ex; byy = ey - er - R * (0.13 + braise)
-            ang = math.radians(bang) * side
+            ang = -math.radians(bang) * side          # angry = inner ends down (was inverted until ep20)
             dx = math.cos(ang) * R * 0.17; dy = math.sin(ang) * R * 0.17
             c.drawLine(bx - dx, byy - dy, bx + dx, byy + dy, P(shade(hc, 0.85) if self.hair != "bald" else (90, 70, 60), stroke=7 * s))
         # nose
