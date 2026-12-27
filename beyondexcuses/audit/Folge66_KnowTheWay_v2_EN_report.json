@@ -1,0 +1,65 @@
+{
+ "video": "Folge66_KnowTheWay_v2_EN",
+ "duration": 12.5,
+ "ui_overlap": {
+  "top tabs": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  },
+  "right buttons": {
+   "share_of_frames": 0.36,
+   "seconds": [
+    5.0,
+    5.25,
+    5.5,
+    5.75,
+    7.5,
+    8.25,
+    8.5,
+    8.75,
+    9.0,
+    9.25,
+    9.5,
+    9.75,
+    10.0,
+    10.25,
+    10.5,
+    10.75,
+    11.0,
+    11.25
+   ]
+  },
+  "bottom caption": {
+   "share_of_frames": 0.0,
+   "seconds": []
+  }
+ },
+ "motion_per_second": [
+  11.9,
+  10.76,
+  11.73,
+  11.13,
+  11.91,
+  11.77,
+  6.8,
+  2.78,
+  3.05,
+  3.74,
+  5.84,
+  24.18
+ ],
+ "dead_seconds": [],
+ "first_second": {
+  "brightness": 153.6369171142578,
+  "contrast": 47.860965728759766,
+  "colourfulness": 74.49660110473633
+ },
+ "loop_difference": 19.2,
+ "font_sizes": [],
+ "audio": {
+  "first_half_s_db": -11.069599151611328,
+  "median_db": -14.436141967773438,
+  "silent_windows": 0,
+  "lufs": -14.3
+ }
+}
