@@ -2369,6 +2369,65 @@ const SETS = {
       for (let i = 0; i < N; i++) { const g = new THREE.Group(); g.add(put(cyl(0.12, 0.12, 0.24, 0, { material: wm }), 0, 0.12, 0)); g.add(put(cyl(0.058, 0.12, 0.06, 0, { material: wm }), 0, 0.27, 0)); g.add(put(cyl(0.052, 0.064, 0.2, 0, { material: cm }), 0, 0.4, 0)); g.add(put(cyl(0.122, 0.122, 0.16, 0, { material: lm, open: true }), 0, 0.12, 0, Math.PI / 2)); scene.add(g); all.push([g, i, j, z]); } });
     return { update(s) { const t = s.t ?? 0; for (const [g, i, j, z] of all) { const L = N * 0.5, x = (((i * 0.5 + t * 0.7 * (j % 2 ? -1 : 1)) % L) + L) % L - L / 2; g.position.set(x, 0.77, z); } } };
   },
+  busstop(scene) {
+    // Suburban street, school bus coming towards the camera (front bumper at z = s.z, body goes to -z).
+    // state: col "#hex" body, txt "#hex" letters, z, x, dark 0..1 (dusk), lamp (bool), flash (bool), stop (bool), wagon (bool: horse cart instead), row (bool: 6 yellow buses), step (t of the horse)
+    scene.background = new THREE.Color(0x9fcaf0);
+    const Lg = lights(scene, { sun: [4, 8, 7], target: [0, 1, -2], sunI: 2.7, hemi: 1.0, env: 0.6, box: 10 }), H0 = Lg.hemi.intensity, S0 = Lg.sun.intensity, E0 = scene.environmentIntensity;
+    const skyM = backdrop(scene, TEX.sky(), -60, 240, 90, 20).material, duskT = TEX.sky("#1a2348", "#c9786a"), dayT = skyM.map;
+    const gr = plane(120, 90, mat(0x86bf64, { r: 1 })); put(gr, 0, -0.01, -25, 0, -Math.PI / 2); scene.add(gr);
+    const rd = plane(7.4, 90, mat(0xffffff, { map: TEX.concrete("#6a6d74", [3, 30]), r: 0.9 })); put(rd, 0.2, 0, -25, 0, -Math.PI / 2); scene.add(rd);
+    for (const x of [-3.6, 4.0]) add(scene, put(rbox(0.25, 0.14, 90, 0xd9d6cc), x, 0.05, -25)); for (const x of [-4.7, 5.1]) { const p = plane(2.0, 90, mat(0xffffff, { map: TEX.concrete("#c9c7c0", [2, 40]) })); put(p, x, 0.01, -25, 0, -Math.PI / 2); scene.add(p); }
+    const winM = [], r = rng(5), HC = [0xf2e3c6, 0xc9dbe6, 0xe9b7a0, 0xd6e3c0];
+    for (const sd of [-1, 1]) for (let i = 0; i < 6; i++) { const g = new THREE.Group(); put(g, sd * 9.2, 0, -9 - i * 7.5); scene.add(g); const c = HC[(i + (sd > 0 ? 2 : 0)) % 4];
+      g.add(put(rbox(5, 3, 5, c, { r: 0.9 }), 0, 1.5, 0)); const rf = cyl(0.05, 3.9, 2, 0x7a4b3a, { seg: 4, r: 0.9 }); put(rf, 0, 4, 0, Math.PI / 4); g.add(rf);
+      for (const x of [-1.3, 1.3]) { const m = mat(0xbfe0fb, { r: 0.2 }); winM.push(m); g.add(put(rbox(0.9, 1.0, 0.06, 0, { material: m }), x, 1.8, 2.53)); }
+      g.add(put(rbox(0.8, 1.7, 0.06, 0x7a3c34), 0, 0.85, 2.53));
+      const tx = sd * 6.1, tz = -5 - i * 7.5; add(scene, put(cyl(0.13, 0.18, 1.7, 0x7a5236), tx, 0.85, tz)); add(scene, put(sph(1.15 + r() * 0.3, 0x5d9e4e, { r: 0.9 }), tx, 2.6, tz)); }
+    const txtT = canvasTex(1400, 300, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = "#ffffff"; g.font = "bold 232px Poppins, Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("SCHOOL BUS", w / 2, h / 2 + 12, w - 30); });
+    const stopT = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#cf2f2a"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "bold 92px Poppins, Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("STOP", w / 2, h / 2 + 6); });
+    const bus = (full) => { const g = new THREE.Group(), bm = mat(0xffffff, { r: 0.4 }), tm = mat(0xffffff, { map: txtT, t: true, r: 0.85 }), bk = 0x1b1c20, hl = mat(0xf7f3df, { r: 0.2, e: 0xfff2c0, ei: 0 }), fl = [0, 1].map(() => mat(0xb02020, { r: 0.3, e: 0xff2a1a, ei: 0 })), gl = mat(0x33485c, { r: 0.08, m: 0.3 });
+      g.add(put(rbox(1.55, 0.8, 1.4, 0, { material: bm, rad: 0.14 }), 0, 1.15, -0.75)); g.add(put(rbox(1.0, 0.56, 0.06, bk, { r: 0.4 }), 0, 1.08, -0.05)); for (let i = 0; i < 5; i++) g.add(put(rbox(0.94, 0.03, 0.03, 0xb9bec6, { m: 0.8, r: 0.3 }), 0, 0.87 + i * 0.105, -0.01));
+      for (const x of [-0.93, 0.93]) { g.add(put(rbox(0.52, 0.42, 1.3, 0, { material: bm, rad: 0.16 }), x, 0.92, -0.75)); g.add(put(cyl(0.17, 0.17, 0.1, 0xc9ced6, { m: 0.7, r: 0.3 }), x, 1.0, -0.1, 0, Math.PI / 2)); g.add(put(cyl(0.14, 0.14, 0.12, 0, { material: hl }), x, 1.0, -0.08, 0, Math.PI / 2)); }
+      g.add(put(rbox(2.4, 0.22, 0.2, bk), 0, 0.52, 0.02));
+      g.add(put(rbox(2.45, 2.2, 6.6, 0, { material: bm, rad: 0.26 }), 0, 1.86, -4.65));
+      g.add(put(rbox(2.06, 0.74, 0.06, bk), 0, 1.93, -1.35)); for (const x of [-0.5, 0.5]) g.add(put(rbox(0.94, 0.64, 0.04, 0, { material: gl }), x, 1.93, -1.31));
+      g.add(put(rbox(2.2, 0.5, 0.2, 0, { material: bm, rad: 0.05 }), 0, 2.62, -1.33)); const tp = plane(2.1, 0.45, tm); put(tp, 0, 2.62, -1.222); g.add(tp);
+      [-0.98, 0.98].forEach((x, i) => { g.add(put(cyl(0.13, 0.13, 0.1, bk), x, 3.0, -1.4, 0, Math.PI / 2)); g.add(put(cyl(0.1, 0.1, 0.12, 0, { material: fl[i] }), x, 3.0, -1.38, 0, Math.PI / 2)); });
+      for (const x of [-1.235, 1.235]) { for (const y of [1.1, 1.45, 2.35]) g.add(put(rbox(0.03, 0.05, 6.3, bk), x, y, -4.65)); for (let i = 0; i < 7; i++) g.add(put(rbox(0.03, 0.6, 0.68, 0, { material: gl }), x, 1.9, -2.1 - i * 0.86)); }
+      for (const x of [-0.98, 0.98]) for (const z of [-0.8, -6.2]) { g.add(put(cyl(0.47, 0.47, 0.32, 0x17181c, { r: 0.9 }), x, 0.47, z, 0, 0, Math.PI / 2)); g.add(put(cyl(0.2, 0.2, 0.34, 0xc9ced6, { m: 0.6 }), x, 0.47, z, 0, 0, Math.PI / 2)); }
+      const st = new THREE.Group(); g.add(st); st.add(put(rbox(0.5, 0.06, 0.05, bk), 1.45, 1.75, -1.6)); st.add(put(cyl(0.36, 0.36, 0.03, 0xffffff, { seg: 8 }), 1.95, 1.75, -1.6, 0, Math.PI / 2, 0)); st.children[1].rotateY(Math.PI / 8); const sm = new THREE.Mesh(new THREE.CircleGeometry(0.32, 8, Math.PI / 8), mat(0xffffff, { map: stopT, r: 0.5 })); put(sm, 1.95, 1.75, -1.575); st.add(sm);
+      g.userData = { bm, tm, hl, fl, st }; return g; };
+    const A = bus(); scene.add(A); const ROW = []; for (let j = 0; j < 2; j++) for (let i = -1; i <= 1; i++) { const b = bus(); put(b, i * 2.75 + (j ? 1.35 : 0), 0, -j * 8.5); b.visible = false; b.userData.bm.color.set("#f5a800"); b.userData.tm.color.set("#0c0c0e"); b.userData.st.visible = false; scene.add(b); ROW.push(b); }
+    // horse cart, side view, facing +x; rim of the cart at y 1.25
+    const W = new THREE.Group(); scene.add(W); const wd = mat(0xffffff, { map: TEX.planks("#a8713f", [2, 1]), r: 0.8 }), hs = 0x8a5630;
+    W.add(put(rbox(1.9, 0.5, 1.0, 0, { material: wd }), -0.85, 1.0, 0)); W.add(put(rbox(1.5, 0.06, 0.06, 0x6b4526), 0.75, 0.86, 0.36), put(rbox(1.5, 0.06, 0.06, 0x6b4526), 0.75, 0.86, -0.36)); const WH = [];
+    for (const [x, z] of [[-1.45, 0.58], [-0.25, 0.58], [-1.45, -0.58], [-0.25, -0.58]]) { const w = new THREE.Group(); put(w, x, 0.45, z); w.add(mesh(new THREE.TorusGeometry(0.4, 0.045, 10, 30), mat(0x5b3a20))); for (let k = 0; k < 4; k++) w.add(put(rbox(0.78, 0.045, 0.035, 0x7a5230), 0, 0, 0, 0, 0, k * Math.PI / 4)); w.add(put(cyl(0.08, 0.08, 0.1, 0x3b2616), 0, 0, 0, 0, Math.PI / 2)); W.add(w); WH.push(w); }
+    const HO = new THREE.Group(); put(HO, 1.35, 0, 0); W.add(HO); HO.add(put(rbox(1.15, 0.56, 0.46, hs, { rad: 0.22 }), 0, 1.12, 0)); HO.add(put(rbox(0.32, 0.8, 0.28, hs, { rad: 0.12 }), 0.62, 1.52, 0, 0, 0, -0.5)); HO.add(put(rbox(0.56, 0.27, 0.25, hs, { rad: 0.1 }), 0.96, 1.84, 0, 0, 0, -0.35)); HO.add(put(rbox(0.16, 0.7, 0.1, 0x33201a, { rad: 0.04 }), 0.46, 1.62, 0, 0, 0, -0.5)); for (const z of [-0.08, 0.08]) HO.add(put(cyl(0.01, 0.045, 0.15, hs), 0.76, 2.04, z)); HO.add(put(sph(0.032, 0x111111), 0.98, 1.92, 0.125)); HO.add(put(rbox(0.12, 0.62, 0.12, 0x33201a, { rad: 0.05 }), -0.62, 1.0, 0, 0, 0, -0.25));
+    const LG = [[0.42, 0.15], [0.42, -0.15], [-0.42, 0.15], [-0.42, -0.15]].map(([x, z]) => { const l = new THREE.Group(); put(l, x, 0.95, z); l.add(put(cyl(0.085, 0.06, 0.85, hs), 0, -0.42, 0)); l.add(put(cyl(0.07, 0.085, 0.12, 0x2a1c14), 0, -0.88, 0)); HO.add(l); return l; });
+    const dayS = new THREE.Color(1, 1, 1), nightS = new THREE.Color(0.75, 0.72, 0.85);
+    return { update(s) { const t = s.t ?? 0, d = s.dark ?? 0, u = A.userData; A.visible = !s.wagon && !s.row; W.visible = !!s.wagon; ROW.forEach((b) => (b.visible = !!s.row));
+      Lg.hemi.intensity = H0 * (1 - 0.8 * d); Lg.sun.intensity = S0 * (1 - 0.93 * d); scene.environmentIntensity = E0 * (1 - 0.8 * d); skyM.map = d > 0.35 ? duskT : dayT; skyM.color.lerpColors(dayS, nightS, d);
+      winM.forEach((m, i) => { m.emissive.set(0xffc860); m.emissiveIntensity = d > 0.35 && i % 3 ? 0.9 * d : 0; });
+      u.bm.color.set(s.col ?? "#f5a800"); u.tm.color.set(s.txt ?? "#0c0c0e"); A.position.set(s.x ?? 0, 0.015 * Math.sin(t * 23) * (s.bump ?? 0.4), s.z ?? 0); u.hl.emissiveIntensity = s.lamp ? 1.6 : 0; u.st.visible = !!s.stop;
+      u.fl.forEach((m, i) => (m.emissiveIntensity = s.flash && Math.floor(t * 3) % 2 === i ? 2.2 : 0));
+      if (s.wagon) { W.position.set(s.x ?? 0, 0, s.z ?? 0); WH.forEach((w) => (w.rotation.z = -t * 2.6)); LG.forEach((l, i) => (l.rotation.z = 0.42 * Math.sin(t * 6 + (i % 3 ? Math.PI : 0)))); HO.position.y = 0.03 * Math.abs(Math.sin(t * 6)); }
+    } };
+  },
+  colorwall(scene) {
+    // 1939 conference room: 50 paint strips (red -> lemon yellow) hang on the wall (centre 0, 2.2, -2.85; 10 x 5).
+    // state: n (visible strips), sel 0..1 (the chosen strip grows, the others fade back)
+    scene.background = new THREE.Color(0xd9d2c0);
+    lights(scene, { sun: [-3, 6, 6], target: [0, 1.4, -2.5], sunI: 2.1, hemi: 1.0, env: 0.65, box: 6 });
+    const fl = plane(14, 14, mat(0xffffff, { map: TEX.planks("#8d5a34", [4, 4]), r: 0.5 })); put(fl, 0, 0, 0, 0, -Math.PI / 2); scene.add(fl);
+    add(scene, put(mesh(new THREE.BoxGeometry(14, 5.4, 0.2), mat(0xd3dccf, { r: 0.95 })), 0, 2.7, -3)); add(scene, put(rbox(14, 0.8, 0.06, 0x6e4a2e, { rad: 0.01 }), 0, 0.4, -2.88)); add(scene, put(rbox(14, 0.08, 0.1, 0x553720), 0, 0.82, -2.87));
+    add(scene, put(rbox(2.72, 2.72, 0.05, 0xf4efe2, { rad: 0.02 }), 0, 2.26, -2.88)); const fr = 0x553720; for (const y of [0.88, 3.64]) add(scene, put(rbox(2.84, 0.07, 0.09, fr), 0, y, -2.86)); for (const x of [-1.4, 1.4]) add(scene, put(rbox(0.07, 2.8, 0.09, fr), x, 2.26, -2.86));
+    const ST = [], SEL = 38, c0 = [[0, 0xb3202a], [0.25, 0xe0432a], [0.5, 0xf07a22], [0.77, 0xf5a800], [1, 0xf7ec4a]].map(([k, c]) => [k, new THREE.Color(c)]);
+    for (let i = 0; i < 50; i++) { const k = i / 49; let a = 0; while (a < 3 && c0[a + 1][0] < k) a++; const c = c0[a][1].clone().lerp(c0[a + 1][1], (k - c0[a][0]) / (c0[a + 1][0] - c0[a][0])); const g = new THREE.Group(), m = mat(c, { r: 0.55 }); g.add(put(rbox(0.21, 0.42, 0.02, 0, { material: m, rad: 0.008 }), 0, -0.21, 0)); g.add(put(sph(0.018, 0xd9dde0, { m: 0.8, r: 0.3 }), 0, -0.02, 0.02)); const x = -1.17 + (i % 10) * 0.26, y = 3.54 - Math.floor(i / 10) * 0.52; put(g, x, y, -2.83); scene.add(g); ST.push([g, x, y, m, c.clone()]); }
+    add(scene, put(rbox(2.6, 0.07, 0.8, 0x7a4f2e, { r: 0.4 }), 0, 0.78, -2.1)); for (const x of [-1.15, 1.15]) add(scene, put(rbox(0.09, 0.75, 0.6, 0x5f3c22), x, 0.38, -2.1)); for (let i = 0; i < 4; i++) add(scene, put(rbox(0.24, 0.008, 0.32, 0xfffdf4), -0.9 + i * 0.6, 0.82, -2.05, 0.3 * (i % 2 ? 1 : -1)));
+    const grey = new THREE.Color(0xe9e4d6);
+    return { update(s) { const t = s.t ?? 0, n = s.n ?? 50, k = s.sel ?? 0; ST.forEach(([g, x, y, m, c], i) => { const u = Math.max(0, Math.min(1, n - i)); g.visible = u > 0; const sc = u * (i === SEL ? 1 + 2.4 * k : 1); g.scale.setScalar(Math.max(0.001, sc)); g.rotation.z = 0.05 * Math.sin(t * 2.2 + i * 1.7) * (1 - k * (i === SEL ? 1 : 0)); m.color.copy(c); if (i !== SEL) m.color.lerp(grey, 0.75 * k); g.position.set(i === SEL ? x + (0 - x) * k : x, i === SEL ? y + (2.95 - y) * k : y, i === SEL ? -2.83 + 0.3 * k : -2.83); }); } };
+  },
   signal(scene) {
     // Street corner with a traffic light (pole front-right). state: lit "r"|"y"|"g"|"" , flip 0..1 (housing turns upside down = green on top),
     // cb 0..1 (colour-blind view: red and green lamps both turn olive), smash 0..1 (red lens broken), irish (green bunting + flags), many (more lights down the street).

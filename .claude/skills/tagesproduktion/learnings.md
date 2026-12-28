@@ -238,3 +238,12 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
 - **Fakten:** Viele Quellseiten sind im Container gesperrt. Dann gezielt per Suche nachfragen und nur verwenden, was mindestens eine benannte Quelle stützt. Unbestätigte Anekdoten weglassen und im Paket vermerken.
 - **WTW: Beschriftung auf runden Flächen** immer in der echten Kameraposition prüfen. Bei BLT21 las man zuerst „ISTAKE OUT“. Nach Änderungen an Sets die betroffenen Bilder in `out/frames_epNN` löschen, sonst zeigt auch der Kontaktbogen den alten Stand.
 - **BE: Coverliste:** Die Zahl vor der Schriftgröße in `EPS_V2` ist die **Part-Nummer** (Folge − 3). Das Titelbild nach dem Bauen ansehen.
+
+## 28.12.2026 – Den Beweis zeigen statt erklären
+- **WTW: Vorher/Nachher im selben Bild:** Bei BLT22 liest man „SCHOOL BUS“ auf dem dunklen Bus kaum, auf dem gelben sofort. Der Zuschauer prüft die Behauptung mit den eigenen Augen. Bei jedem 🛠-Thema zuerst fragen: Kann man den Grund in 3 Sekunden sehen?
+- **WTW: Zweite Wendung im letzten Drittel** („No federal law says …“): hält die Spannung nach der eigentlichen Erklärung.
+- **WTW: Neue Sets:** `busstop` (Schulbus mit `col`, `txt`, `dark` 0..1, `lamp`, `flash`, `stop`, dazu `wagon` = Pferdewagen und `row` = 6 Busse) und `colorwall` (Konferenzraum mit 50 Farbstreifen, `n`, `sel`).
+- **WTW: Kinder als Figuren:** Größe 1,0–1,05 und z ≈ 1,7 lassen das Hauptmotiv dahinter frei.
+- **BE: Hinweis vor der Wendung:** Die 4 übrigen Schrauben liegen ab 3,5 s am Boden, bevor das Regal bei 6,4 s fällt. Wer sie sieht, wartet auf den Knall.
+- **BE: Teile-Animation** (`PARTS`, `CROOK`, `FALL` in `ep67_v2.py`): Jedes Teil hat vier Zustände (Stapel, schief, gefallen, gerade). Wiederverwendbar für alles, was gebaut wird oder zerbricht.
+- **Fakten:** Eine Zahl, die viele Seiten wiederholen („1,24-mal schneller“), ist ohne auffindbare Studie kein Beleg. Weglassen und im Paket vermerken.
