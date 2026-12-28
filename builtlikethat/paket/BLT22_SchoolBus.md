@@ -34,6 +34,6 @@ What color would YOU have picked? 🟢 🔴 ⚪ 🟡 — Follow for tomorrow's "
 
 **Hinweise / bewusst vorsichtig formuliert:**
 - Die oft zitierte Zahl „1,24-mal schneller als Rot“ ist nicht im Video. Eine Originalstudie war nicht zu finden.
-- Ein Bundesgesetz gibt es nicht. Eine Bundesrichtlinie empfiehlt die Farbe aber, und viele Staaten schreiben sie vor (falls jemand in den Kommentaren nachfragt).
+- Ein Bundesgesetz gibt es nicht. Eine Bundesrichtlinie empfiehlt die Farbe aber, und die Regeln machen Staaten und Bezirke selbst (falls jemand in den Kommentaren nachfragt).
 - Die Quellen wurden über Suchergebnisse geprüft, die Seiten selbst sind im Container gesperrt.
 - Der Bus im Video ist ein modernes Modell; Szenen und Raum sind nachgestellt.

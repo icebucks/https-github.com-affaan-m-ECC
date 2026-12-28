@@ -1,0 +1,91 @@
+{
+ "video": "Folge67_NoInstructions_v2_EN",
+ "duration": 12.5,
+ "ui_overlap": {
+  "top tabs": {
+   "share_of_frames": 0.02,
+   "seconds": [
+    11.5
+   ]
+  },
+  "right buttons": {
+   "share_of_frames": 0.92,
+   "seconds": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0,
+    2.25,
+    2.5,
+    2.75,
+    3.0,
+    3.5,
+    3.75,
+    4.0,
+    4.25,
+    4.5,
+    4.75,
+    5.0,
+    5.25,
+    5.5,
+    5.75,
+    6.0,
+    6.25,
+    6.5,
+    6.75,
+    7.0,
+    7.25,
+    7.5,
+    7.75,
+    8.0,
+    8.25,
+    8.5,
+    8.75,
+    9.0,
+    9.5,
+    9.75,
+    10.0,
+    10.25
+   ]
+  },
+  "bottom caption": {
+   "share_of_frames": 0.02,
+   "seconds": [
+    0.0
+   ]
+  }
+ },
+ "motion_per_second": [
+  11.2,
+  3.61,
+  5.3,
+  3.15,
+  4.56,
+  4.23,
+  5.27,
+  1.83,
+  2.78,
+  3.87,
+  2.56,
+  21.57
+ ],
+ "dead_seconds": [],
+ "first_second": {
+  "brightness": 166.72250366210938,
+  "contrast": 54.85673141479492,
+  "colourfulness": 45.67383670806885
+ },
+ "loop_difference": 19.9,
+ "font_sizes": [],
+ "audio": {
+  "first_half_s_db": -14.621252059936523,
+  "median_db": -14.221235275268555,
+  "silent_windows": 0,
+  "lufs": -14.2
+ }
+}
