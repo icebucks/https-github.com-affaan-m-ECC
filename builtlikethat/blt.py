@@ -260,7 +260,7 @@ class Guy:
             S = (tx + side * 48 * s, shy + 14 * s)
             E, Hh = _arm_pts(S, a, e, side, L)
             sleeve = shade(self.suit, 0.95)
-            def arm(S=S, E=E, Hh=Hh, sleeve=sleeve):
+            def arm(S=S, E=E, Hh=Hh, sleeve=sleeve, ow=ow):   # bind ow: the open-mouth code below reuses the name
                 c.drawLine(*S, *E, P(OUTL, stroke=20 * s + 2 * ow)); c.drawLine(*E, *Hh, P(OUTL, stroke=18 * s + 2 * ow))
                 c.drawLine(*S, *E, P(sleeve, stroke=20 * s)); c.drawLine(*E, *Hh, P(sleeve, stroke=18 * s))
                 c.drawCircle(*Hh, 15 * s, P(self.skin)); c.drawCircle(*Hh, 15 * s, P(OUTL, stroke=ow))

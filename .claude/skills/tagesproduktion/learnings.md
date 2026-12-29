@@ -247,3 +247,11 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
 - **BE: Hinweis vor der Wendung:** Die 4 übrigen Schrauben liegen ab 3,5 s am Boden, bevor das Regal bei 6,4 s fällt. Wer sie sieht, wartet auf den Knall.
 - **BE: Teile-Animation** (`PARTS`, `CROOK`, `FALL` in `ep67_v2.py`): Jedes Teil hat vier Zustände (Stapel, schief, gefallen, gerade). Wiederverwendbar für alles, was gebaut wird oder zerbricht.
 - **Fakten:** Eine Zahl, die viele Seiten wiederholen („1,24-mal schneller“), ist ohne auffindbare Studie kein Beleg. Weglassen und im Paket vermerken.
+
+## 29.12.2026 – Thema zum Datum
+- **WTW: Feiertage nutzen:** Das passende „Why“ 1–2 Tage **vor** dem Anlass posten, solange danach gesucht wird. Das Tagespaket nennt dann ausdrücklich das späteste Datum. Kandidaten: Valentinstag (Mitte Februar), 1. April, Ostern, Halloween, Weihnachten.
+- **WTW: Neue Sets:** `timessq` (Nachtstraße, `b` = Ballhöhe 0..1, `lit`, `nb` = Zahl der Glühbirnen, `dim` = Verdunkelung, `ads`, `yr`) und `harbor` (Hafen, `b`, `deck`, `ship`, `sx`, `storm`, `tower`).
+- **WTW: Menge vor einem hohen Motiv:** 5 Figuren unten (Größe 1,2–1,75) lassen das Hauptmotiv in der Bildmitte frei. Arme zum Jubeln mit kleinem Ellbogenwinkel (15) heben, bei 165 liegen sie vor dem Gesicht.
+- **WTW: Fehler in `blt.py` behoben:** Bei offenem Mund (`open_wide`, `shock`) wurden erhobene Arme als dicker schwarzer Balken gezeichnet, weil zwei Stellen denselben Variablennamen `ow` benutzten.
+- **BE: Waagerechter Split** (`ep68_v2.py`): passt für alles, was fährt oder rollt. Oben Fahrbahn y 910, unten y 1400, Trennung y 950, Autos ×1,27. Für die Schlusszeile fährt das untere Auto aus dem Bild.
+- **BE: Größe zuerst prüfen:** Im ersten Entwurf war das untere Drittel leere Straße. Beim Kontaktbogen zuerst fragen, ob das Wichtige mindestens zwei Drittel der Breite füllt.

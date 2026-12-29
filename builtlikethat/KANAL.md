@@ -66,6 +66,7 @@ python3 ../clips/tiktok_upload.py --account builtlikethat draft out/<NAME>.mp4
 | 21 | 🛠 | ✅ Dellen im Golfball (BLT20) | Glatter Ball fliegt etwa halb so weit; Golfer merkten, dass zerkratzte Bälle weiter flogen → Dellen halten die Luft länger am Ball, kleinerer Wirbel, etwa halber Luftwiderstand; Dellenball 1905 patentiert |
 | 22 | 💡 | ✅ Liquid Paper / Tipp-Ex (BLT21) | Sekretärin Bette Nesmith sieht Schildermaler Fehler übermalen, mischt weiße Farbe in der Küche, wird gefeuert, verkauft 1979 für 47,5 Mio. $ an Gillette |
 | 23 | 🛠 | ✅ Gelbe Schulbusse (BLT22) | Wegen der Buchstaben: Schwarz auf diesem Gelb ist in der Dämmerung am besten lesbar; 1939 Konferenz von Frank Cyr, etwa 50 Farben an der Wand, 7 Tage; bis heute kein Bundesgesetz |
+| 24 | 💡 | ✅ Silvester-Ball am Times Square (BLT23) | Idee stammt von Zeitbällen für Schiffe: Ball am Hafenturm fällt täglich zur selben Zeit, damit Uhren stimmen; New York braucht 1907 Ersatz fürs verbotene Feuerwerk; nur 1942/43 kein Ball |
 
 ## Posten
 - 1 Folge/Tag (Start: 3–4 pro Woche, bis sich die Pipeline eingespielt hat).
