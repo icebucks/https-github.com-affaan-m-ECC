@@ -14,7 +14,7 @@ SHOWN = 65                     # TikTok part number (internal episode 68)
 TURN = 6.4
 LAPSE0, LAPSE1 = 2.4, 5.2
 END_T0 = 9.6
-LOOP0 = 11.6
+LOOP0 = 12.0
 SPLITY = 950
 K = 1.27                       # car scale
 LANES = {"h": (0, SPLITY - 5, 910), "s": (SPLITY + 5, 1920, 1400)}          # clip top, clip bottom, road y
@@ -201,7 +201,7 @@ def frame(c, t):
         lapse = seg(x, LAPSE0, LAPSE0 + 0.2) * (1 - seg(x, LAPSE1, LAPSE1 + 0.3)) if t < LOOP0 else 0
         if TURN <= t < 9.3: chip(c, 470, SPLITY, "DAY 30", RED, size=38 + 10 * (1 - seg(t, TURN, TURN + 0.3)))
         else: dd = 1 + int(29 * seg_l(x, LAPSE0, LAPSE1)) if t < LOOP0 else 1; chip(c, 470, SPLITY, f"DAY {dd}" + ("  >>" if lapse > 0.5 else ""), AMBER if lapse > 0.5 else (255, 240, 210), size=34 + 14 * lapse)
-    ca = 1 - seg(t, T_END - 1.3, T_END - 1.1) if t < LOOP0 + 0.5 else 1.0; pop = 1 + 0.3 * (1 - seg(t, TURN, TURN + 0.25)) * (TURN < t < TURN + 0.5)
+    ca = 1.0; pop = 1 + 0.3 * (1 - seg(t, TURN, TURN + 0.25)) * (TURN < t < TURN + 0.5)
     if t < TURN or t >= LOOP0:
         chip(c, 752, 535, "TAPE. PROBLEM SOLVED." if taped(t) > 0.9 else "WARNING LIGHT", GREY if taped(t) > 0.9 else (255, 240, 210), size=25)
         chip(c, 752, 990, "FIXED ON DAY 1 ✓" if x > 2.2 and t < LOOP0 else ("GOES TO THE GARAGE" if x > 1.0 else "WARNING LIGHT"), AMBER if x > 1.0 else (255, 240, 210), size=26)
