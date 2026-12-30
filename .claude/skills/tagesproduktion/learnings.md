@@ -255,3 +255,13 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
 - **WTW: Fehler in `blt.py` behoben:** Bei offenem Mund (`open_wide`, `shock`) wurden erhobene Arme als dicker schwarzer Balken gezeichnet, weil zwei Stellen denselben Variablennamen `ow` benutzten.
 - **BE: Waagerechter Split** (`ep68_v2.py`): passt für alles, was fährt oder rollt. Oben Fahrbahn y 910, unten y 1400, Trennung y 950, Autos ×1,27. Für die Schlusszeile fährt das untere Auto aus dem Bild.
 - **BE: Größe zuerst prüfen:** Im ersten Entwurf war das untere Drittel leere Straße. Beim Kontaktbogen zuerst fragen, ob das Wichtige mindestens zwei Drittel der Breite füllt.
+
+## 30.12.2026 – Ein Riesenobjekt als Hauptfigur
+- **WTW: Gegenstand haushoch zeigen:** Bei BLT24 steht die Flasche als 5 m hohes Objekt zwischen den Figuren. So füllt der Gegenstand das Bild, und Details (Draht, Platte, Korken) sind auch in der Nahaufnahme erklärbar. Gut für alle kleinen 🛠-Themen (Reißverschluss, Schraube, Dosenring).
+- **WTW: Fehlversuche in einer Reihe:** Schnur → Ratten, Draht → schneidet ein, Platte → hält. Drei Versuche im selben Bildausschnitt sind sofort vergleichbar.
+- **WTW: Zuschauer einbeziehen:** Der Korken fliegt auf die Kamera zu und das Bild bekommt Risse (`crack()` in `ep24_champagne.py`).
+- **WTW: Nützlicher Schluss:** Ein Sicherheitstipp für heute Abend ist ein guter Grund zum Teilen.
+- **WTW: Neues Set:** `champ` (Partyraum oder Gewölbekeller mit `cell`; `cage`, `plate`, `str`, `cut`, `fly`, `tw`, `lift`, `pl`, `shk`, `bot`).
+- **BE: Figuren mit S = 1,17** statt 1,5, wenn große Tafeln über den Köpfen und ein Requisit davor stehen (`ep69_v2.py`). Kopf bleibt frei, Sprechblasen bei y 842.
+- **BE: Dinge-Bibliothek:** `item(c, name, x, y, s)` in `ep69_v2.py` zeichnet 12 Alltagsdinge (Milch, Eier, Brot, Käse, Apfel, Banane, Chips, Ente, Kaktus, Donut, Limo, Klopapier).
+- **BE: Running Gag vorbereiten:** Das „Something... white?“ vor der Wendung macht das Klopapier auf dem Frühstückstisch zur Pointe.
