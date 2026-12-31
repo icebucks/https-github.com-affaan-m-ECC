@@ -265,3 +265,12 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
 - **BE: Figuren mit S = 1,17** statt 1,5, wenn große Tafeln über den Köpfen und ein Requisit davor stehen (`ep69_v2.py`). Kopf bleibt frei, Sprechblasen bei y 842.
 - **BE: Dinge-Bibliothek:** `item(c, name, x, y, s)` in `ep69_v2.py` zeichnet 12 Alltagsdinge (Milch, Eier, Brot, Käse, Apfel, Banane, Chips, Ente, Kaktus, Donut, Limo, Klopapier).
 - **BE: Running Gag vorbereiten:** Das „Something... white?“ vor der Wendung macht das Klopapier auf dem Frühstückstisch zur Pointe.
+
+## 31.12.2026 – Zwei Bilder, die sich reimen
+- **WTW: Bild-Parallele als Hook:** BLT25 zeigt drei Läufer im Studio und schneidet auf drei Häftlinge in derselben Aufstellung. Die Pointe ist ohne Ton verständlich. Später dieselbe Parallele noch einmal („we pay“ gegen „forced“). Gut für alle Themen „früher X, heute Y“.
+- **WTW: Datum in der letzten Zeile:** „Don't you quit on January second“ macht das Video aktuell, begrenzt es aber auf 1–2 Tage. Im Tagespaket immer dazuschreiben, bis wann es passt. Messen: Shares und Kommentare von BLT23–25 (Silvester/Neujahr) gegen zeitlose Folgen. Ergebnis: _offen_
+- **WTW: Figur von hinten:** `climber()` in `ep25_treadmill.py` (Kopf mit Haarkreis überdeckt, Nacken, Fäuste vor dem Kopf). `torso_stripes()` legt ein Muster auf jeden Rumpf.
+- **WTW: Neue Sets:** `gym` (Studio bei Nacht oder 60er-Wohnzimmer mit `room`; Bandlauf `v`) und `treadwheel` (Winkel `a`, `part` Trennwände, `wheel: False` + `bench` = Zellenflur).
+- **WTW: Große Maschinen einmal von der Seite zeigen:** Frontal sah das Rad wie eine Treppe aus. Erst die Seitenansicht mit Felge und Speichen macht es als Rad erkennbar.
+- **BE: Sprechblase in die Hälfte der sprechenden Figur:** Lag sie über der anderen, war unklar, wer spricht. Rechte Hälfte: Mitte bei x 655.
+- **BE: Warmes Ende:** In Part 67 teilt sie den Schirm mit ihm, die Trennlinie verschwindet. Messen: Shares Part 67 gegen Part 64–66 (Schadenfreude-Ende). Ergebnis: _offen_
