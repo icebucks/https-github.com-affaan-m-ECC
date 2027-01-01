@@ -69,6 +69,7 @@ python3 ../clips/tiktok_upload.py --account builtlikethat draft out/<NAME>.mp4
 | 24 | 💡 | ✅ Silvester-Ball am Times Square (BLT23) | Idee stammt von Zeitbällen für Schiffe: Ball am Hafenturm fällt täglich zur selben Zeit, damit Uhren stimmen; New York braucht 1907 Ersatz fürs verbotene Feuerwerk; nur 1942/43 kein Ball |
 | 25 | 🛠 | ✅ Drahtkorb am Champagner (BLT24) | Etwa dreifacher Reifendruck, Korken bis 50 mph; Schnur wurde von Ratten gefressen, Hartes schnitt in den Korken → 1844 Metallplatte dazwischen; sechs halbe Drehungen ohne belegten Grund |
 | 26 | 💡 | ✅ Laufband als Gefängnisstrafe (BLT25) | England 1818: Ingenieur baut Stufenrad gegen untätige Gefangene, bis zu 10 Stunden am Tag schweigend vor der Wand, viele Räder mahlten nichts; 1902 abgeschafft; Bill Staub baut in den 60ern eins für zu Hause und läuft noch mit 96 |
+| 27 | 🛠 | ✅ Bürsten an der Rolltreppe (BLT26) | Nicht zum Schuheputzen: Sie kitzeln den Fuß weg vom Spalt zwischen Stufe und Wand; 1898 gab es in London Brandy nach der Fahrt; Unfall 1979 in Birmingham als Anstoß; in der EU seit 2005 Pflicht für neue Rolltreppen |
 
 ## Posten
 - 1 Folge/Tag (Start: 3–4 pro Woche, bis sich die Pipeline eingespielt hat).

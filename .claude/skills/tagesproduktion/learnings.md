@@ -274,3 +274,11 @@ Format: Datum · Kanal · was geändert/ausprobiert · warum · woran messen · 
 - **WTW: Große Maschinen einmal von der Seite zeigen:** Frontal sah das Rad wie eine Treppe aus. Erst die Seitenansicht mit Felge und Speichen macht es als Rad erkennbar.
 - **BE: Sprechblase in die Hälfte der sprechenden Figur:** Lag sie über der anderen, war unklar, wer spricht. Rechte Hälfte: Mitte bei x 655.
 - **BE: Warmes Ende:** In Part 67 teilt sie den Schirm mit ihm, die Trennlinie verschwindet. Messen: Shares Part 67 gegen Part 64–66 (Schadenfreude-Ende). Ergebnis: _offen_
+
+## 01.01.2027 – Ein Versteck im Hintergrund
+- **BE: Zweites Ansehen belohnen:** In Part 68 läuft die gesuchte Pizzeria im Zeitraffer zweimal gut sichtbar hinter ihm vorbei. Der Pin-Kommentar fragt „How many times did he walk past it?“. Messen: Ø-Wiedergabe und Kommentare von Part 68 gegen Part 65–67. Ergebnis: _offen_
+- **BE: Straße als Schleife:** `strip(c, t, off)` in `ep71_v2.py` zeichnet einen 560 Einheiten langen Block (Häuser, Brunnen, Hund, Pizzeria) beliebig oft. Beide Hälften nutzen dieselbe Straße mit eigenem Versatz. Am Ende haben beide denselben Versatz, so wird aus zwei Bildern nahtlos eins. Nichts im Hintergrund darf vom Versatz allein abhängen, sonst springt es dort (die Wolken taten das).
+- **BE: Routenkarte:** `card()` + `along()` zeichnen einen Weg, der mit der Zeit wächst.
+- **WTW: Nahaufnahme als Hook:** BLT26 beginnt mit Schuh und Bürste in Großaufnahme, also einer Bewegung, die jeder kennt. Messen: Zuschauer nach 2 s gegen Folgen mit Figuren-Hook. Ergebnis: _offen_
+- **WTW: Neue Sets:** `escal` (Rolltreppe von vorn, `era` mall/old, `v` = Stufenlauf; Figuren mit `rider()` auf die Stufe stellen) und `escgap` (Stufe, Spalt, Wand in Großaufnahme; `br` Bürste, `bend` Borsten, `cl` Spalt schließen). `shoe()` zeichnet große Schuhe von vorn.
+- **WTW: „Weil“ nur mit Beleg:** Aus „It works so well that Europe makes it a rule“ wurde „Since 2005, every new escalator in Europe must have something like it“. Zwei belegte Fakten ergeben noch keinen belegten Zusammenhang.
